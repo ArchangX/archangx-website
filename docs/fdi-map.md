@@ -26,20 +26,22 @@ One JSON object. Ids are lowercase letters, digits and hyphens, unique within th
 | Key | Type | Meaning |
 |---|---|---|
 | `as_of` | `YYYY-MM-DD` | Date the public sources were last checked. |
-| `quarter` | `"Q4 2026"` | Quarter this edition covers. Optional: if missing, it is derived from `as_of`. |
-| `sectors[]` | `{id, name, color}` | Company sectors, in display order. `color` is `#rrggbb` and must reach 3:1 contrast with the page background (`#f7f8f6`); the validator checks it. |
+| `quarter` | `"2026-Q4"` | Quarter this edition covers (`"Q4 2026"` is also accepted; the page shows "Q4 2026"). Optional: if missing, it is derived from `as_of`. |
+| `sectors[]` | `{id, name, color}` | Company sectors, in display order. `color` is `#rrggbb`. Map lines must reach 3:1 contrast with the page background (`#f7f8f6`) at their resting opacity (WCAG 1.4.11): a colour too light for that is drawn darker on the page, just enough to reach it, and the validator prints the colour it uses. The data keeps its own value. |
 | `regions[]` | `{id, name}` | Investor regions, in display order. |
 | `companies[]` | `{id, name, sector, city?, what?}` | Canadian companies. `sector` is a sector id. `what` is a few words on what the company does. |
-| `investors[]` | `{id, name, region, country?, sources[]}` | Investors and partners outside Canada. `region` is a region id; `country` is shown when the region covers several countries (Europe). `sources` is required for any investor with a link. |
+| `investors[]` | `{id, name, region, country?, type?, sources[], last_verified?}` | Investors and partners outside Canada. `region` is a region id. `country` is shown only in regions whose investors come from several countries (Europe, the Gulf states), not "USA" on every US investor. `type` is a short description (not shown yet). `sources` is required for any investor with a link. `last_verified` is the day the sources were last opened (`YYYY-MM-DD`). |
 | `links[]` | `{investor, company, kind, label, status, date?, ended?, last_verified?, sources?[]}` | One documented deal. `kind` is `equity` or `partnership` (partnership covers contracts, MOUs and offsets: say which in the label). `status` is `active` or `ended`. `date` is when it was announced (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`); `ended` is required when the status is `ended`; `last_verified` is the day the source was last opened (`YYYY-MM-DD`). `sources` on a link takes priority over the investor's sources. |
 | `changelog[]` | `{date, quarter?, summary?, added?[], changed?[], ended?[]}` | One entry per edition, newest shown first. Each list holds short plain-text lines. |
 
-A source is a URL string, or `{"url": "...", "title": "..."}`. The table shows each source as its web address.
+A source is a URL string, or `{"url": "...", "label": "..."}` (`"title"` is accepted for `"label"`). The table shows each
+source as its web address, numbered when two come from the same site ("techcrunch.com (2)"); the label is the tooltip
+and is read out by screen readers. A link without its own `sources` lists all of its investor's sources.
 
 The validator fails on: a missing required field or top-level key, an id that does not resolve, a duplicate id or
 link, an investor with links but no source, a source that is not an `http(s)` URL, a malformed or impossible date,
-an `ended` link without its date, a sector colour below 3:1 contrast, a headline-figure id missing from the data,
-and anything listed under Exclusions.
+an `ended` link without its date, a malformed quarter, a sector colour that is not `#rrggbb`, a headline-figure id
+missing from the data, a missing data file, and anything listed under Exclusions.
 
 ## Headline figures
 
