@@ -1,0 +1,1206 @@
+{
+ "schema": 1,
+ "title": "Foreign capital into Canadian space, defence tech and AI",
+ "as_of": "2026-11-23",
+ "quarter": "2026-Q4",
+ "kinds": {
+  "equity": "Equity investment",
+  "partnership": "Partnership, contract, MOU or offset"
+ },
+ "sectors": [
+  {
+   "id": "space",
+   "name": "Satellite and space",
+   "color": "#2a78d6"
+  },
+  {
+   "id": "defence",
+   "name": "Defence, dual-use and wildfire",
+   "color": "#eb6834"
+  },
+  {
+   "id": "ai",
+   "name": "AI",
+   "color": "#1baf7a"
+  }
+ ],
+ "regions": [
+  {
+   "id": "us",
+   "name": "United States"
+  },
+  {
+   "id": "uk",
+   "name": "United Kingdom"
+  },
+  {
+   "id": "eu",
+   "name": "Europe"
+  },
+  {
+   "id": "kr",
+   "name": "South Korea"
+  },
+  {
+   "id": "jp",
+   "name": "Japan"
+  },
+  {
+   "id": "gulf",
+   "name": "Gulf states"
+  },
+  {
+   "id": "multi",
+   "name": "NATO vehicles"
+  }
+ ],
+ "companies": [
+  {
+   "id": "kepler",
+   "name": "Kepler Communications",
+   "city": "Toronto",
+   "sector": "space",
+   "what": "optical data relay, compute in orbit"
+  },
+  {
+   "id": "ghgsat",
+   "name": "GHGSat",
+   "city": "Montréal",
+   "sector": "space",
+   "what": "emissions monitoring satellites"
+  },
+  {
+   "id": "northstar",
+   "name": "NorthStar Earth & Space",
+   "city": "Montréal",
+   "sector": "space",
+   "what": "space situational awareness"
+  },
+  {
+   "id": "wyvern",
+   "name": "Wyvern",
+   "city": "Edmonton",
+   "sector": "space",
+   "what": "hyperspectral imaging"
+  },
+  {
+   "id": "mda",
+   "name": "MDA Space",
+   "city": "Brampton",
+   "sector": "space",
+   "what": "satellites and space robotics"
+  },
+  {
+   "id": "telesat",
+   "name": "Telesat",
+   "city": "Ottawa",
+   "sector": "space",
+   "what": "Lightspeed LEO network"
+  },
+  {
+   "id": "mls",
+   "name": "Maritime Launch Services",
+   "city": "Nova Scotia",
+   "sector": "space",
+   "what": "commercial spaceport"
+  },
+  {
+   "id": "reaction",
+   "name": "Reaction Dynamics",
+   "city": "Longueuil",
+   "sector": "space",
+   "what": "launch vehicles"
+  },
+  {
+   "id": "dominion",
+   "name": "Dominion Dynamics",
+   "city": "Ottawa",
+   "sector": "defence",
+   "what": "Arctic and space defence systems"
+  },
+  {
+   "id": "fireswarm",
+   "name": "FireSwarm Solutions",
+   "city": "",
+   "sector": "defence",
+   "what": "heavy-lift wildfire drones"
+  },
+  {
+   "id": "bombardier",
+   "name": "Bombardier",
+   "city": "Montréal",
+   "sector": "defence",
+   "what": "Global 6500, the GlobalEye airframe"
+  },
+  {
+   "id": "pvlabs",
+   "name": "PV Labs",
+   "city": "",
+   "sector": "defence",
+   "what": "EO/IR imaging sensors"
+  },
+  {
+   "id": "cohere",
+   "name": "Cohere",
+   "city": "Toronto",
+   "sector": "ai",
+   "what": "enterprise and sovereign AI"
+  },
+  {
+   "id": "waabi",
+   "name": "Waabi",
+   "city": "Toronto",
+   "sector": "ai",
+   "what": "autonomous trucking"
+  },
+  {
+   "id": "tenstorrent",
+   "name": "Tenstorrent",
+   "city": "",
+   "sector": "ai",
+   "what": "AI chips"
+  }
+ ],
+ "investors": [
+  {
+   "id": "ia",
+   "name": "IA Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital, seed to growth",
+   "sources": [
+    {
+     "label": "Kepler: US$92M Series C led by IA Ventures (Apr 2023)",
+     "url": "https://kepler.space/kepler-raises-92-million-usd-series-c-to-complete-internet-ready-optical-constellation-3/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "spacecap",
+   "name": "Space Capital",
+   "country": "USA",
+   "region": "us",
+   "type": "Specialist space VC, seed stage",
+   "sources": [
+    {
+     "label": "GHGSat: Series B closed at US$45M (Jul 2021)",
+     "url": "https://www.newswire.ca/news-releases/ghgsat-completes-series-b-funding-and-accelerates-commercialization-844365558.html"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "nvidia",
+   "name": "NVIDIA (NVentures)",
+   "country": "USA",
+   "region": "us",
+   "type": "Corporate venture and strategic partner",
+   "sources": [
+    {
+     "label": "Pulse 2.0: Cohere Series E initial close (Oct 2026)",
+     "url": "https://pulse2.com/cohere-announces-series-e-initial-close-targeting-up-to-c7-billion-at-c35-7-billion-valuation/"
+    },
+    {
+     "label": "Waabi: US$750M Series C and Uber partnership (Jan 2026)",
+     "url": "https://waabi.ai/insights/waabi-secures-1-billion-in-new-funding-to-lead-physical-ai-revolution"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "costanoa",
+   "name": "Costanoa Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital, early stage",
+   "sources": [
+    {
+     "label": "Wikipedia: Kepler Communications funding history",
+     "url": "https://en.wikipedia.org/wiki/Kepler_Communications"
+    },
+    {
+     "label": "Kepler: US$92M Series C led by IA Ventures (Apr 2023)",
+     "url": "https://kepler.space/kepler-raises-92-million-usd-series-c-to-complete-internet-ready-optical-constellation-3/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "squadra",
+   "name": "Squadra Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital, national security",
+   "sources": [
+    {
+     "label": "SpaceQ: Wyvern raises US$6M led by Squadra Ventures (Oct 2024)",
+     "url": "https://spaceq.ca/wyvern-raises-additional-8-2m-to-penetrate-deeper-in-the-u-s-market/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "uncork",
+   "name": "Uncork Capital",
+   "country": "USA",
+   "region": "us",
+   "type": "Seed venture capital",
+   "sources": [
+    {
+     "label": "MaC Venture Capital: Wyvern raises US$7M (Nov 2022)",
+     "url": "https://macventurecapital.com/wyvern-raises-7-million-for-hyperspectral-imaging-constellation/"
+    },
+    {
+     "label": "SpaceQ: Wyvern raises US$6M led by Squadra Ventures (Oct 2024)",
+     "url": "https://spaceq.ca/wyvern-raises-additional-8-2m-to-penetrate-deeper-in-the-u-s-market/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "yc",
+   "name": "Y Combinator",
+   "country": "USA",
+   "region": "us",
+   "type": "Accelerator",
+   "sources": [
+    {
+     "label": "Payload: Wyvern seed history, MaC and Y Combinator",
+     "url": "https://payloadspace.com/?p=8515"
+    },
+    {
+     "label": "SpaceQ: Wyvern raises US$6M led by Squadra Ventures (Oct 2024)",
+     "url": "https://spaceq.ca/wyvern-raises-additional-8-2m-to-penetrate-deeper-in-the-u-s-market/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "canaan",
+   "name": "Canaan Partners",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital",
+   "sources": [
+    {
+     "label": "Kepler: US$92M Series C led by IA Ventures (Apr 2023)",
+     "url": "https://kepler.space/kepler-raises-92-million-usd-series-c-to-complete-internet-ready-optical-constellation-3/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "tribe",
+   "name": "Tribe Capital",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital, growth",
+   "sources": [
+    {
+     "label": "Wikipedia: Kepler Communications funding history",
+     "url": "https://en.wikipedia.org/wiki/Kepler_Communications"
+    },
+    {
+     "label": "Kepler: US$92M Series C led by IA Ventures (Apr 2023)",
+     "url": "https://kepler.space/kepler-raises-92-million-usd-series-c-to-complete-internet-ready-optical-constellation-3/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "cartesian",
+   "name": "Cartesian Capital Group",
+   "country": "USA",
+   "region": "us",
+   "type": "Private equity",
+   "sources": [
+    {
+     "label": "Via Satellite: NorthStar closes US$35M Series C (Jan 2023)",
+     "url": "https://www.satellitetoday.com/finance/2023/01/05/northstar-earth-space-closes-35m-series-c-funding-round/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "mac",
+   "name": "MaC Venture Capital",
+   "country": "USA",
+   "region": "us",
+   "type": "Seed venture capital",
+   "sources": [
+    {
+     "label": "Payload: Wyvern seed history, MaC and Y Combinator",
+     "url": "https://payloadspace.com/?p=8515"
+    },
+    {
+     "label": "MaC Venture Capital: Wyvern raises US$7M (Nov 2022)",
+     "url": "https://macventurecapital.com/wyvern-raises-7-million-for-hyperspectral-imaging-constellation/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "bessemer",
+   "name": "Bessemer Venture Partners",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital",
+   "sources": [
+    {
+     "label": "BCI: Dominion Dynamics raises C$21M seed (Jan 2026)",
+     "url": "https://www.bci.ca/dominion-dynamics-raises-21m-cad-seed-round/"
+    },
+    {
+     "label": "SpaceQ: Dominion Dynamics closes C$139M Series A (Jun 2026)",
+     "url": "https://spaceq.ca/dominion-dynamics-closes-139m-series-a-for-arctic-and-space-defence-systems/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "valor",
+   "name": "Valor Equity Partners",
+   "country": "USA",
+   "region": "us",
+   "type": "Growth equity",
+   "sources": [
+    {
+     "label": "SpaceQ: Dominion Dynamics closes C$139M Series A (Jun 2026)",
+     "url": "https://spaceq.ca/dominion-dynamics-closes-139m-series-a-for-arctic-and-space-defence-systems/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "khosla",
+   "name": "Khosla Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital",
+   "sources": [
+    {
+     "label": "Waabi: US$750M Series C and Uber partnership (Jan 2026)",
+     "url": "https://waabi.ai/insights/waabi-secures-1-billion-in-new-funding-to-lead-physical-ai-revolution"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "g2",
+   "name": "G2 Venture Partners",
+   "country": "USA",
+   "region": "us",
+   "type": "Venture capital",
+   "sources": [
+    {
+     "label": "Waabi: US$750M Series C and Uber partnership (Jan 2026)",
+     "url": "https://waabi.ai/insights/waabi-secures-1-billion-in-new-funding-to-lead-physical-ai-revolution"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "amd",
+   "name": "AMD Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Corporate venture",
+   "sources": [
+    {
+     "label": "TechCrunch: Cohere at US$7B valuation, partners with AMD (Sep 2025)",
+     "url": "https://techcrunch.com/2025/09/24/cohere-hits-7b-valuation-a-month-after-its-last-raise-partners-with-amd/"
+    },
+    {
+     "label": "TechCrunch: Cohere raises US$500M Series D (Jul 2024)",
+     "url": "https://techcrunch.com/2024/07/22/cohere-raises-500m-to-beat-back-generative-ai-rivals"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "salesforce",
+   "name": "Salesforce Ventures",
+   "country": "USA",
+   "region": "us",
+   "type": "Corporate venture",
+   "sources": [
+    {
+     "label": "TechCrunch: Cohere at US$7B valuation, partners with AMD (Sep 2025)",
+     "url": "https://techcrunch.com/2025/09/24/cohere-hits-7b-valuation-a-month-after-its-last-raise-partners-with-amd/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "cisco",
+   "name": "Cisco Investments",
+   "country": "USA",
+   "region": "us",
+   "type": "Corporate venture",
+   "sources": [
+    {
+     "label": "TechCrunch: Cohere raises US$500M Series D (Jul 2024)",
+     "url": "https://techcrunch.com/2024/07/22/cohere-raises-500m-to-beat-back-generative-ai-rivals"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "bezos",
+   "name": "Bezos Expeditions",
+   "country": "USA",
+   "region": "us",
+   "type": "Family office",
+   "sources": [
+    {
+     "label": "HPCwire: Tenstorrent closes US$693M Series D (Dec 2024)",
+     "url": "https://hpcwire.com/bigdatawire/this-just-in/tenstorrent-closes-693m-series-d-funding-led-by-samsung-securities-and-afw-partners"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "ogci",
+   "name": "Climate Investment (formerly OGCI Climate Investments)",
+   "country": "UK",
+   "region": "uk",
+   "type": "Climate fund",
+   "sources": [
+    {
+     "label": "SatNews: GHGSat Series A2 led by OGCI Climate Investments (Sep 2018)",
+     "url": "https://satnews.com/2018/09/26/financial-backing-for-ghgsat-from-ogci-climate-investments/"
+    },
+    {
+     "label": "GHGSat: Series B closed at US$45M (Jul 2021)",
+     "url": "https://www.newswire.ca/news-releases/ghgsat-completes-series-b-funding-and-accelerates-commercialization-844365558.html"
+    },
+    {
+     "label": "GHGSat: Series C1 closed at US$44M (2023)",
+     "url": "https://www.newswire.com/news/ghgsat-completes-series-c1-funding-to-accelerate-commercialization-22122875"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "bullhound",
+   "name": "Bullhound Capital",
+   "country": "UK",
+   "region": "uk",
+   "type": "Growth investor",
+   "sources": [
+    {
+     "label": "Pulse 2.0: Cohere Series E initial close (Oct 2026)",
+     "url": "https://pulse2.com/cohere-announces-series-e-initial-close-targeting-up-to-c7-billion-at-c35-7-billion-valuation/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "baillie",
+   "name": "Baillie Gifford and XTX Markets",
+   "country": "UK",
+   "region": "uk",
+   "type": "Asset manager and trading firm",
+   "sources": [
+    {
+     "label": "insideHPC: Tenstorrent Series D investor list (Dec 2024)",
+     "url": "https://insidehpc.com/2024/12/tenstorrent-closes-693m-series-d-round"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "lakestar",
+   "name": "Lakestar",
+   "country": "Switzerland",
+   "region": "eu",
+   "type": "Venture capital, deep tech and defence",
+   "sources": [
+    {
+     "label": "SpaceQ: Dominion Dynamics closes C$139M Series A (Jun 2026)",
+     "url": "https://spaceq.ca/dominion-dynamics-closes-139m-series-a-for-arctic-and-space-defence-systems/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "lff",
+   "name": "Luxembourg Future Fund",
+   "country": "Luxembourg",
+   "region": "eu",
+   "type": "Sovereign co-investment fund",
+   "sources": [
+    {
+     "label": "Luxembourg Space Agency: Luxembourg invests in NorthStar (2021)",
+     "url": "https://space-agency.public.lu/en/news-media/news/2021/NorthStar.html"
+    },
+    {
+     "label": "Via Satellite: NorthStar closes US$35M Series C (Jan 2023)",
+     "url": "https://www.satellitetoday.com/finance/2023/01/05/northstar-earth-space-closes-35m-series-c-funding-round/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "lssdf",
+   "name": "Luxembourg Space Sector Development Fund",
+   "country": "Luxembourg",
+   "region": "eu",
+   "type": "Space fund backed by SES and the government",
+   "sources": [
+    {
+     "label": "Via Satellite: NorthStar closes US$35M Series C (Jan 2023)",
+     "url": "https://www.satellitetoday.com/finance/2023/01/05/northstar-earth-space-closes-35m-series-c-funding-round/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "kongsberg",
+   "name": "Kongsberg (Kongsberg Canada)",
+   "country": "Norway",
+   "region": "eu",
+   "type": "Defence prime",
+   "sources": [
+    {
+     "label": "Fasken: FireSwarm receives ITB investment from Kongsberg Canada (May 2026)",
+     "url": "https://www.fasken.com/en/experience/2026/05/fireswarm-solutions-receives-itb-investment-from-kongsberg-canada"
+    },
+    {
+     "label": "SpaceQ: TKMS submarine win reshapes offsets for the Canadian space sector (Jul 2026)",
+     "url": "https://spaceq.ca/tkms-submarine-win-reshapes-defence-offsets-for-canadian-space-sector/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "schwarz",
+   "name": "Schwarz Group",
+   "country": "Germany",
+   "region": "eu",
+   "type": "Strategic investor, retail and cloud",
+   "sources": [
+    {
+     "label": "Pulse 2.0: Cohere Series E initial close (Oct 2026)",
+     "url": "https://pulse2.com/cohere-announces-series-e-initial-close-targeting-up-to-c7-billion-at-c35-7-billion-valuation/"
+    },
+    {
+     "label": "TechCrunch: Why Cohere is merging with Aleph Alpha (Apr 2026)",
+     "url": "https://techcrunch.com/2026/04/25/why-cohere-is-merging-with-aleph-alpha/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "db",
+   "name": "Deutsche Bahn Digital Ventures",
+   "country": "Germany",
+   "region": "eu",
+   "type": "Corporate venture",
+   "sources": [
+    {
+     "label": "Wikipedia: Kepler Communications funding history",
+     "url": "https://en.wikipedia.org/wiki/Kepler_Communications"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "thales",
+   "name": "Thales Alenia Space and Telespazio",
+   "country": "France and Italy",
+   "region": "eu",
+   "type": "Strategic investors (Space Alliance)",
+   "sources": [
+    {
+     "label": "SatNews: NorthStar shareholder financing and investor list (Jul 2024)",
+     "url": "https://satnews.com/2024/07/16/northstar-earth-space-secures-financing-names-a-new-cfo/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "isar",
+   "name": "Isar Aerospace",
+   "country": "Germany",
+   "region": "eu",
+   "type": "Launch company in the NATO Innovation Fund portfolio",
+   "sources": [
+    {
+     "label": "NATO Innovation Fund: Isar signs contract with Maritime Launch Services (Jul 2026)",
+     "url": "https://www.nif.fund/news/nato-innovation-fund-portfolio-company-isar-signs-contract-with-maritime-launch-services-to-advance-orbital-launch-capability-from-canada/"
+    },
+    {
+     "label": "SpaceQ: TKMS submarine win reshapes offsets for the Canadian space sector (Jul 2026)",
+     "url": "https://spaceq.ca/tkms-submarine-win-reshapes-defence-offsets-for-canadian-space-sector/"
+    },
+    {
+     "label": "Defence Industry Europe: TKMS and Isar Aerospace cooperate on Canadian launch (May 2026)",
+     "url": "https://defence-industry.eu/tkms-and-isar-aerospace-cooperate-on-new-launch-infrastructure-for-canadas-space-capabilities/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "saab",
+   "name": "Saab",
+   "country": "Sweden",
+   "region": "eu",
+   "type": "Defence prime",
+   "sources": [
+    {
+     "label": "Government of Canada: Saab named preferred supplier for airborne early warning (May 2026)",
+     "url": "https://www.canada.ca/en/defence-investment-agency/news/2026/05/the-government-of-canada-selects-preferred-supplier-for-airborne-early-warning-and-control-discussions.html"
+    },
+    {
+     "label": "The Aviationist: Canada begins talks with Saab for GlobalEye (May 2026)",
+     "url": "https://theaviationist.com/2026/05/28/canada-begins-talks-with-saab-for-globaleye/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "hanwha",
+   "name": "Hanwha (Systems, Ocean, Aerospace)",
+   "country": "South Korea",
+   "region": "kr",
+   "type": "Defence and space group",
+   "sources": [
+    {
+     "label": "Hanwha: MOUs with Algoma Steel, Telesat, MDA Space, Cohere and PV Labs (Jan 2026)",
+     "url": "https://www.hanwha.com/newsroom/news/press-releases/hanwha-expands-industrial-alliance-with-canadian-companies-in-support-of-canadas-patrol-submarine-project.do"
+    },
+    {
+     "label": "SpaceQ: TKMS submarine win reshapes offsets for the Canadian space sector (Jul 2026)",
+     "url": "https://spaceq.ca/tkms-submarine-win-reshapes-defence-offsets-for-canadian-space-sector/"
+    },
+    {
+     "label": "Korea Times: Korean firms review Canada investment plans (Jul 2026)",
+     "url": "https://koreatimes.co.kr/business/companies/20260723/korean-firms-review-canada-investment-plans-after-submarine-bid-loss"
+    },
+    {
+     "label": "Seoul Economic Daily: Hanwha Aerospace and Maritime Launch Services (May 2026)",
+     "url": "https://en.sedaily.com/finance/2026/05/28/hanwha-plays-space-launch-card-in-canadian-submarine-bid"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "samsung",
+   "name": "Samsung (Securities, Catalyst Fund)",
+   "country": "South Korea",
+   "region": "kr",
+   "type": "Strategic and financial investor",
+   "sources": [
+    {
+     "label": "HPCwire: Tenstorrent closes US$693M Series D (Dec 2024)",
+     "url": "https://hpcwire.com/bigdatawire/this-just-in/tenstorrent-closes-693m-series-d-funding-led-by-samsung-securities-and-afw-partners"
+    },
+    {
+     "label": "TechCrunch: Tenstorrent lands US$100M from Hyundai and Samsung (Aug 2023)",
+     "url": "https://techcrunch.com/2023/08/04/ai-chip-startup-tenstorrent-lands-100m-investment-from-hyundai-and-samsung"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "afw",
+   "name": "AFW Partners",
+   "country": "South Korea",
+   "region": "kr",
+   "type": "Venture capital",
+   "sources": [
+    {
+     "label": "HPCwire: Tenstorrent closes US$693M Series D (Dec 2024)",
+     "url": "https://hpcwire.com/bigdatawire/this-just-in/tenstorrent-closes-693m-series-d-funding-led-by-samsung-securities-and-afw-partners"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "hyundai",
+   "name": "Hyundai Motor Group and Kia",
+   "country": "South Korea",
+   "region": "kr",
+   "type": "Strategic investor",
+   "sources": [
+    {
+     "label": "TechCrunch: Tenstorrent lands US$100M from Hyundai and Samsung (Aug 2023)",
+     "url": "https://techcrunch.com/2023/08/04/ai-chip-startup-tenstorrent-lands-100m-investment-from-hyundai-and-samsung"
+    },
+    {
+     "label": "HPCwire: Tenstorrent closes US$693M Series D (Dec 2024)",
+     "url": "https://hpcwire.com/bigdatawire/this-just-in/tenstorrent-closes-693m-series-d-funding-led-by-samsung-securities-and-afw-partners"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "lg",
+   "name": "LG Electronics",
+   "country": "South Korea",
+   "region": "kr",
+   "type": "Strategic investor",
+   "sources": [
+    {
+     "label": "HPCwire: Tenstorrent closes US$693M Series D (Dec 2024)",
+     "url": "https://hpcwire.com/bigdatawire/this-just-in/tenstorrent-closes-693m-series-d-funding-led-by-samsung-securities-and-afw-partners"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "jef",
+   "name": "Japan Energy Fund",
+   "country": "Japan",
+   "region": "jp",
+   "type": "Energy-transition fund",
+   "sources": [
+    {
+     "label": "GHGSat: Series C1 closed at US$44M (2023)",
+     "url": "https://www.newswire.com/news/ghgsat-completes-series-c1-funding-to-accelerate-commercialization-22122875"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "fujitsu",
+   "name": "Fujitsu",
+   "country": "Japan",
+   "region": "jp",
+   "type": "Strategic investor",
+   "sources": [
+    {
+     "label": "TechCrunch: Cohere raises US$500M Series D (Jul 2024)",
+     "url": "https://techcrunch.com/2024/07/22/cohere-raises-500m-to-beat-back-generative-ai-rivals"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "p7",
+   "name": "Prosperity7 Ventures (Aramco)",
+   "country": "Saudi Arabia",
+   "region": "gulf",
+   "type": "Corporate venture",
+   "sources": [
+    {
+     "label": "Pulse 2.0: Cohere Series E initial close (Oct 2026)",
+     "url": "https://pulse2.com/cohere-announces-series-e-initial-close-targeting-up-to-c7-billion-at-c35-7-billion-valuation/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "adia",
+   "name": "Abu Dhabi Investment Authority",
+   "country": "UAE",
+   "region": "gulf",
+   "type": "Sovereign fund",
+   "sources": [
+    {
+     "label": "Fortune: Waabi Series C investor list (Jan 2026)",
+     "url": "https://fortune.com/2026/01/28/waabi-fundraise-valuation-1-billion-partners-with-uber-robotaxis-self-driving/"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "diana",
+   "name": "NATO DIANA",
+   "country": "NATO",
+   "region": "multi",
+   "type": "Accelerator that pays under contract",
+   "sources": [
+    {
+     "label": "National Defence: Canada advances defence innovation through NATO DIANA (Mar 2026)",
+     "url": "https://www.canada.ca/en/department-national-defence/maple-leaf/defence/2026/03/canada-advances-defence-innovation-through-nato-diana.html"
+    },
+    {
+     "label": "Fasken: FireSwarm receives ITB investment from Kongsberg Canada (May 2026)",
+     "url": "https://www.fasken.com/en/experience/2026/05/fireswarm-solutions-receives-itb-investment-from-kongsberg-canada"
+    },
+    {
+     "label": "CB Insights: NorthStar Earth & Space investors",
+     "url": "https://www.cbinsights.com/company/norstar-space-data/financials"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  },
+  {
+   "id": "nif",
+   "name": "NATO Innovation Fund",
+   "country": "24 NATO allies",
+   "region": "multi",
+   "type": "Multi-sovereign venture fund",
+   "sources": [
+    {
+     "label": "Prime Minister of Canada: 2026 NATO Summit backgrounder (Jul 2026)",
+     "url": "https://www.pm.gc.ca/en/news/backgrounders/2026/07/08/prime-minister-carney-secures-new-defence-partnerships-2026-nato"
+    },
+    {
+     "label": "NATO Innovation Fund: Isar signs contract with Maritime Launch Services (Jul 2026)",
+     "url": "https://www.nif.fund/news/nato-innovation-fund-portfolio-company-isar-signs-contract-with-maritime-launch-services-to-advance-orbital-launch-capability-from-canada/"
+    },
+    {
+     "label": "NATO: Innovation Fund makes first investments (Jun 2024)",
+     "url": "https://www.nato.int/cps/en/natohq/news_226752.htm"
+    }
+   ],
+   "last_verified": "2026-11-23"
+  }
+ ],
+ "links": [
+  {
+   "investor": "ia",
+   "company": "kepler",
+   "kind": "equity",
+   "label": "Led US$92M Series C (2023); investor since the seed round",
+   "status": "active"
+  },
+  {
+   "investor": "spacecap",
+   "company": "ghgsat",
+   "kind": "equity",
+   "label": "Series B (2020 to 2021)",
+   "status": "active"
+  },
+  {
+   "investor": "nvidia",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Returning investor, Series E (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "nvidia",
+   "company": "waabi",
+   "kind": "equity",
+   "label": "Series C (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "costanoa",
+   "company": "kepler",
+   "kind": "equity",
+   "label": "Led Series A (2018); joined Series C",
+   "status": "active"
+  },
+  {
+   "investor": "squadra",
+   "company": "wyvern",
+   "kind": "equity",
+   "label": "Led US$6M round (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "uncork",
+   "company": "wyvern",
+   "kind": "equity",
+   "label": "Led US$7M seed-plus (2022)",
+   "status": "active"
+  },
+  {
+   "investor": "yc",
+   "company": "wyvern",
+   "kind": "equity",
+   "label": "Winter 2022 batch",
+   "status": "active"
+  },
+  {
+   "investor": "canaan",
+   "company": "kepler",
+   "kind": "equity",
+   "label": "Series C (2023)",
+   "status": "active"
+  },
+  {
+   "investor": "tribe",
+   "company": "kepler",
+   "kind": "equity",
+   "label": "Led Series B (2021); joined Series C",
+   "status": "active"
+  },
+  {
+   "investor": "cartesian",
+   "company": "northstar",
+   "kind": "equity",
+   "label": "Led US$35M Series C (2023)",
+   "status": "active"
+  },
+  {
+   "investor": "mac",
+   "company": "wyvern",
+   "kind": "equity",
+   "label": "Led seed (2021)",
+   "status": "active"
+  },
+  {
+   "investor": "bessemer",
+   "company": "dominion",
+   "kind": "equity",
+   "label": "Seed and Series A (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "valor",
+   "company": "dominion",
+   "kind": "equity",
+   "label": "Series A (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "khosla",
+   "company": "waabi",
+   "kind": "equity",
+   "label": "Co-led US$750M Series C (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "g2",
+   "company": "waabi",
+   "kind": "equity",
+   "label": "Co-led US$750M Series C (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "amd",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Series D (2024); returned in 2025",
+   "status": "active"
+  },
+  {
+   "investor": "salesforce",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Returning investor (2025)",
+   "status": "active"
+  },
+  {
+   "investor": "cisco",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "bezos",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "ogci",
+   "company": "ghgsat",
+   "kind": "equity",
+   "label": "Led Series A2 (2018); Series B and C1",
+   "status": "active"
+  },
+  {
+   "investor": "bullhound",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "New investor, Series E (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "baillie",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "lakestar",
+   "company": "dominion",
+   "kind": "equity",
+   "label": "Series A (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "lff",
+   "company": "northstar",
+   "kind": "equity",
+   "label": "Co-investor from 2021; Series C (2023)",
+   "status": "active"
+  },
+  {
+   "investor": "lssdf",
+   "company": "northstar",
+   "kind": "equity",
+   "label": "Series C (2023)",
+   "status": "active"
+  },
+  {
+   "investor": "kongsberg",
+   "company": "fireswarm",
+   "kind": "partnership",
+   "label": "Offset (ITB) investment (May 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "schwarz",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Leads Series E; €500M committed (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "db",
+   "company": "kepler",
+   "kind": "equity",
+   "label": "Strategic investor, Series A (2018)",
+   "status": "active"
+  },
+  {
+   "investor": "thales",
+   "company": "northstar",
+   "kind": "equity",
+   "label": "Earlier rounds",
+   "status": "active"
+  },
+  {
+   "investor": "isar",
+   "company": "mls",
+   "kind": "partnership",
+   "label": "US$112.5M, 10-year launch-complex contract (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "saab",
+   "company": "bombardier",
+   "kind": "partnership",
+   "label": "GlobalEye on the Global 6500 (preferred supplier, May 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "telesat",
+   "kind": "partnership",
+   "label": "MOU on K-LEO and Lightspeed terminals (Jan 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "mda",
+   "kind": "partnership",
+   "label": "MOU on K-LEO satellites (Jan 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "cohere",
+   "kind": "partnership",
+   "label": "MOU on marine AI (Jan 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "pvlabs",
+   "kind": "partnership",
+   "label": "MOU on EO/IR sensors (Jan 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "mls",
+   "kind": "partnership",
+   "label": "MOU on launch (reported May 2026)",
+   "status": "active"
+  },
+  {
+   "investor": "hanwha",
+   "company": "reaction",
+   "kind": "partnership",
+   "label": "MOU on a venture investment platform (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "samsung",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "Co-led US$693M Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "afw",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "Co-led Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "hyundai",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "US$50M in 2023; Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "lg",
+   "company": "tenstorrent",
+   "kind": "equity",
+   "label": "Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "jef",
+   "company": "ghgsat",
+   "kind": "equity",
+   "label": "Series C1 (2023)",
+   "status": "active"
+  },
+  {
+   "investor": "fujitsu",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Series D (2024)",
+   "status": "active"
+  },
+  {
+   "investor": "p7",
+   "company": "cohere",
+   "kind": "equity",
+   "label": "Returning investor, Series E (2026)",
+   "status": "active"
+  },
+  {
+   "investor": "adia",
+   "company": "waabi",
+   "kind": "equity",
+   "label": "Series C (2026), through a subsidiary",
+   "status": "active"
+  },
+  {
+   "investor": "diana",
+   "company": "fireswarm",
+   "kind": "partnership",
+   "label": "2026 Challenge Programme",
+   "status": "active"
+  },
+  {
+   "investor": "diana",
+   "company": "northstar",
+   "kind": "partnership",
+   "label": "Accelerator programme (Dec 2025)",
+   "status": "active"
+  },
+  {
+   "investor": "nif",
+   "company": "mls",
+   "kind": "partnership",
+   "label": "Through portfolio company Isar Aerospace",
+   "status": "active"
+  }
+ ],
+ "changelog": [
+  {
+   "date": "2026-11-23",
+   "quarter": "2026-Q4",
+   "summary": "First release: 42 investors and partners, 49 links, 15 companies."
+  }
+ ]
+}
