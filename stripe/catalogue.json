@@ -23,7 +23,7 @@
       "capacity": 100,
       "sales_end": { "toronto": "2027-03-31", "montreal": "2027-04-30" },
       "status": "on_sale",
-      "includes": ["Day 1 conference and exhibition hall", "Opening keynote and eight panels", "Lunch, breaks and the evening celebration", "Day 2 hackathon as a spectator"]
+      "includes": ["Day 1 conference and exhibition hall", "Opening keynote and ten panels", "Lunch, breaks and the evening celebration", "Day 2 hackathon as a spectator"]
     },
     {
       "key": "summit-standard",
@@ -32,7 +32,7 @@
       "price": "895.00",
       "capacity": 150,
       "status": "on_sale",
-      "includes": ["Day 1 conference and exhibition hall", "Opening keynote and eight panels", "Lunch, breaks and the evening celebration", "Day 2 hackathon as a spectator"]
+      "includes": ["Day 1 conference and exhibition hall", "Opening keynote and ten panels", "Lunch, breaks and the evening celebration", "Day 2 hackathon as a spectator"]
     },
     {
       "key": "summit-student",
@@ -52,7 +52,7 @@
       "price": "149.00",
       "capacity": null,
       "status": "on_sale",
-      "includes": ["Live stream of the keynote and all eight panels", "Recordings for 30 days after the event", "Online access to the hackathon demos and prizes"]
+      "includes": ["Live stream of the keynote and all ten panels", "Recordings for 30 days after the event", "Online access to the hackathon demos and prizes"]
     },
     {
       "key": "hackathon",

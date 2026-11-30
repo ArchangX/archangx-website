@@ -398,8 +398,10 @@ ol.timeline h3 + p { margin-top: 6px; color: var(--muted); font-size: 16px; }
 .notice { display: grid; gap: 8px; padding: 20px 24px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--polar) 40%, transparent);
           background: color-mix(in srgb, var(--polar) 7%, var(--card)); }
 .notice b { font: 700 12px/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--polar-ink); }
-.night .notice { background: var(--glass); border-color: color-mix(in srgb, var(--polar) 45%, transparent); }
-.night .notice b { color: var(--polar); }
+:is(.night, .page-hero) .notice { background: var(--glass); border-color: color-mix(in srgb, var(--polar) 45%, transparent); }
+:is(.night, .page-hero) .notice b { color: var(--polar); }
+/* a row of tags, e.g. the hackathon tracks */
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .flow.stages { counter-reset: stage; }
 .flow.stages span::before { counter-increment: stage; content: counter(stage) " "; color: var(--flame-ink); font-weight: 800; }
 .night a.card .more { color: var(--wing-bright); }

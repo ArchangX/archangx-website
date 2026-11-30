@@ -68,6 +68,8 @@ def card(tk, lang, kind_label):
     note_html = f'<p class="note">{e(tk["note"])}</p>' if tk.get("note") else ""
     if status == "on_sale":
         action = f'<a class="btn" href="{e(tk["url"])}" rel="noopener">{e(kind_label)}</a>'
+    elif status == "coming_soon" and tk.get("cta_url"):  # before sales open, e.g. "Register free until ..."
+        action = f'<a class="btn" href="{e(tk["cta_url"])}">{e(tk.get("cta_label") or t(lang, "notify"))}</a>'
     elif status == "coming_soon":
         action = f'<a class="btn ghost" href="mailto:{e(SUPPORT)}?subject={e(SUBJECT)}%20{e(tk["key"])}">{e(t(lang, "notify"))}</a>'
     else:
