@@ -24,13 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "site" / "data" / "fdi-map.json"
 PAGE = ROOT / "site" / "fdi-map.html"
 PAGE_BG = "#f7f8f6"  # --paper in site/assets/style.css: line colours must reach 3:1 against it (WCAG 1.4.11)
+LINE_OPACITY = 0.8   # opacity of a map line at rest (.fdi-svg .ln in style.css)
 
 # Which ids the three headline figures use. Change these only if the ids in the data change.
 FIGURES = {
     "space_sector": "space",          # figure 1 and 3: the satellite and space sector
     "us_region": "us",                # figure 1: the United States
     "defence_sector": "defence",      # figure 2: defence, dual-use and wildfire
-    "partner_regions": ["europe", "south-korea"],  # figure 2
+    "partner_regions": ["eu", "kr"],  # figure 2: Europe and South Korea
     "ai_sector": "ai",                # figure 3
 }
 
@@ -58,6 +59,7 @@ def has_excluded(text):
     return any(hashlib.sha256(w.encode()).hexdigest() in EXCLUDED_HASHES for w in words)
 DATE_FULL = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 DATE_ANY = re.compile(r"^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$")
+QUARTER = re.compile(r"^(?:Q([1-4]) (\d{4})|(\d{4})-Q([1-4]))$")  # "Q4 2026" or "2026-Q4"
 MONTHS = "January February March April May June July August September October November December".split()
 
 esc = lambda s: html.escape(str(s), quote=True)
@@ -78,11 +80,11 @@ def check_date(value, where, problems, full=False):
 
 
 def source_urls(obj):
-    """Sources may be plain URLs or {"url": ..., "title": ...} objects."""
+    """Sources may be plain URLs or {"url": ..., "label": ...} objects ("title" is accepted for "label")."""
     out = []
     for s in obj.get("sources") or []:
         url = s.get("url") if isinstance(s, dict) else s
-        title = s.get("title") if isinstance(s, dict) else None
+        title = (s.get("label") or s.get("title")) if isinstance(s, dict) else None
         out.append((url, title))
     return out
 
@@ -99,6 +101,27 @@ def contrast(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+def rgb(hex_colour):
+    h = hex_colour.lstrip("#")
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def blend(hex_colour, alpha, bg=PAGE_BG):
+    """The colour seen when hex_colour is drawn at this opacity over bg."""
+    return "#" + "".join(f"{round(alpha * c + (1 - alpha) * b):02x}" for c, b in zip(rgb(hex_colour), rgb(bg)))
+
+
+def draw_colour(hex_colour):
+    """The colour the page draws for a sector: the data colour, darkened just enough that a map line at rest
+    (LINE_OPACITY over the page background) reaches 3:1 contrast (WCAG 1.4.11). The data file keeps its colour."""
+    base = rgb(hex_colour)
+    for step in range(101):
+        c = "#" + "".join(f"{round(v * (1 - step / 100)):02x}" for v in base)
+        if contrast(blend(c, LINE_OPACITY), PAGE_BG) >= 3:
+            return c
+    return "#000000"
+
+
 def validate(d, raw_text):
     problems, warnings = [], []
     for key in ("as_of", "sectors", "regions", "companies", "investors", "links", "changelog"):
@@ -107,8 +130,8 @@ def validate(d, raw_text):
     if problems:
         return problems, warnings
     check_date(d["as_of"], "as_of", problems, full=True)
-    if "quarter" in d and not re.match(r"^Q[1-4] \d{4}$", str(d["quarter"])):
-        problems.append(f"quarter: {d['quarter']!r} is not like 'Q4 2026'")
+    if "quarter" in d and not QUARTER.match(str(d["quarter"])):
+        problems.append(f"quarter: {d['quarter']!r} is not like '2026-Q4' or 'Q4 2026'")
 
     # private keys anywhere in the file
     def walk(node, path):
@@ -147,14 +170,18 @@ def validate(d, raw_text):
         c = s.get("color", "")
         if not re.match(r"^#[0-9a-fA-F]{6}$", c):
             problems.append(f"sectors ({s.get('id')}): color {c!r} is not #rrggbb")
-        elif contrast(c, PAGE_BG) < 3:
-            problems.append(f"sectors ({s.get('id')}): color {c} has {contrast(c, PAGE_BG):.2f}:1 contrast with the page; needs 3:1")
+        elif draw_colour(c).lower() != c.lower():
+            drawn = draw_colour(c)
+            warnings.append(f"sectors ({s.get('id')}): color {c} is too light for map lines ({contrast(blend(c, LINE_OPACITY), PAGE_BG):.2f}:1 "
+                            f"at rest; needs 3:1), so the page draws it as {drawn} ({contrast(blend(drawn, LINE_OPACITY), PAGE_BG):.2f}:1)")
     for c in d["companies"]:
         if c.get("sector") not in ids["sectors"]:
             problems.append(f"companies ({c.get('id')}): sector {c.get('sector')!r} does not resolve")
     for inv in d["investors"]:
         if inv.get("region") not in ids["regions"]:
             problems.append(f"investors ({inv.get('id')}): region {inv.get('region')!r} does not resolve")
+        if inv.get("last_verified") not in (None, ""):
+            check_date(inv["last_verified"], f"investors ({inv.get('id')}).last_verified", problems, full=True)
 
     linked = set()
     seen_links = set()
@@ -203,6 +230,8 @@ def validate(d, raw_text):
             problems.append(f"changelog[{i}]: needs a 'date' or a 'quarter'")
         if e.get("date"):
             check_date(e["date"], f"changelog[{i}].date", problems, full=True)
+        if e.get("quarter") and not QUARTER.match(str(e["quarter"])):
+            problems.append(f"changelog[{i}].quarter: {e['quarter']!r} is not like '2026-Q4' or 'Q4 2026'")
 
     for key in ("space_sector", "defence_sector", "ai_sector"):
         if FIGURES[key] not in ids["sectors"]:
@@ -219,11 +248,20 @@ class Model:
     def __init__(self, d):
         self.d = d
         self.sectors = {s["id"]: s for s in d["sectors"]}
+        self.colour = {s["id"]: draw_colour(s["color"]) for s in d["sectors"]}  # as drawn: reaches 3:1
         self.regions = {r["id"]: r for r in d["regions"]}
         self.companies = {c["id"]: c for c in d["companies"]}
         self.investors = {i["id"]: i for i in d["investors"]}
         self.links = d["links"]
         self.active = [l for l in self.links if l["status"] == "active"]
+        # a country is worth showing only where the region covers several (Europe, the Gulf), not "USA" 19 times
+        countries = defaultdict(set)
+        for i in d["investors"]:
+            countries[i["region"]].add(i.get("country") or "")
+        self.multi_country = {r for r, cs in countries.items() if len(cs) > 1}
+
+    def country(self, inv):
+        return inv.get("country") if inv["region"] in self.multi_country else ""
 
     def sector_of(self, link):
         return self.companies[link["company"]]["sector"]
@@ -283,9 +321,15 @@ def figures(m):
     return out
 
 
+def nice_quarter(q):
+    """'2026-Q4' and 'Q4 2026' both display as 'Q4 2026'."""
+    mt = QUARTER.match(str(q))
+    return f"Q{mt.group(1) or mt.group(4)} {mt.group(2) or mt.group(3)}" if mt else str(q)
+
+
 def quarter_label(d):
     if d.get("quarter"):
-        return d["quarter"]
+        return nice_quarter(d["quarter"])
     y, mth, _ = (int(p) for p in d["as_of"].split("-"))
     return f"Q{(mth - 1) // 3 + 1} {y}"
 
@@ -307,7 +351,16 @@ def host(url):
 
 
 def sources_html(urls):
-    return " ".join(f'<a href="{esc(u)}" rel="noopener" title="{esc(t or host(u))}">{esc(host(u))}</a>' for u, t in urls) or "–"
+    """Each source shows as its web address ("techcrunch.com (2)" for a second one from the same site); its label is
+    the tooltip and is read out by screen readers, so links that look alike still say where they go."""
+    out, seen = [], Counter()
+    for u, t in urls:
+        h = host(u)
+        seen[h] += 1
+        text = h if seen[h] == 1 else f"{h} ({seen[h]})"
+        extra = f'<span class="sr-only">: {esc(t)}</span>' if t else ""
+        out.append(f'<a href="{esc(u)}" rel="noopener" title="{esc(t or h)}">{esc(text)}{extra}</a>')
+    return " ".join(out) or "–"
 
 
 def link_sources(m, l):
@@ -332,7 +385,7 @@ def render_figures(m):
 
 
 def render_legend(m):
-    items = [f'<li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" stroke="{esc(s["color"])}" '
+    items = [f'<li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" stroke="{esc(m.colour[s["id"]])}" '
              f'stroke-width="3"/></svg>{esc(s["name"])}</li>' for s in m.d["sectors"]]
     items += ['<li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" class="lg-line"/></svg>Equity investment</li>',
               '<li><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" class="lg-line dashed"/></svg>Partnership, contract, MOU or offset</li>']
@@ -397,7 +450,7 @@ def render_map(m):
         xm = (XL + XR) / 2
         cls = f'ln k-{l["kind"]}' + (" ended" if l["status"] == "ended" else "")
         out.append(f'<path class="{cls}" data-i="{esc(l["investor"])}" data-c="{esc(l["company"])}" '
-                   f'stroke="{esc(m.sectors[m.sector_of(l)]["color"])}" '
+                   f'stroke="{esc(m.colour[m.sector_of(l)])}" '
                    f'd="M{XL + 6} {y1:.1f} C{xm:.1f} {y1:.1f} {xm:.1f} {y2:.1f} {XR - 7} {y2:.1f}"/>')
     out.append('</g>')
     for kind, obj, y, n in left:
@@ -405,8 +458,9 @@ def render_map(m):
             out.append(f'<text class="grp-head" x="{XL}" y="{y + 22}" text-anchor="end">{esc(obj["name"].upper())} · {n}</text>')
             continue
         k = deg_i[obj["id"]]
-        country = f'<tspan class="muted"> {esc(obj["country"])}</tspan>' if obj.get("country") else ""
-        label = f'{obj["name"]}{", " + obj["country"] if obj.get("country") else ""}, {m.regions[obj["region"]]["name"]}: {k} link{"s" if k != 1 else ""}'
+        cty = m.country(obj)
+        country = f'<tspan class="muted"> {esc(cty)}</tspan>' if cty else ""
+        label = f'{obj["name"]}{", " + cty if cty else ""}, {m.regions[obj["region"]]["name"]}: {k} link{"s" if k != 1 else ""}'
         out.append(f'<g class="node inv" data-id="{esc(obj["id"])}" tabindex="0" role="button" aria-pressed="false" aria-label="{esc(label)}">'
                    f'<rect class="hit" x="0" y="{y - 11}" width="{XL + 10}" height="{ROW}"/>'
                    f'<text x="{XL - 12}" y="{y + 5}" text-anchor="end">{esc(obj["name"])}{country}</text>'
@@ -442,11 +496,11 @@ def render_table(m):
     for l in sorted(m.links, key=lambda l: (reg_order[m.region_of(l)], m.investors[l["investor"]]["name"].lower(), co_order[l["company"]])):
         inv, co = m.investors[l["investor"]], m.companies[l["company"]]
         sec = m.sectors[co["sector"]]
-        where = m.regions[inv["region"]]["name"] + (f' ({inv["country"]})' if inv.get("country") else "")
+        where = m.regions[inv["region"]]["name"] + (f' ({m.country(inv)})' if m.country(inv) else "")
         when = f' <span class="muted">({esc(nice_date(l["date"]))})</span>' if l.get("date") else ""
         status = "Active" if l["status"] == "active" else f'Ended{" " + esc(nice_date(l["ended"])) if l.get("ended") else ""}'
         kind_svg = f'<svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" class="lg-line{" dashed" if l["kind"] == "partnership" else ""}"/></svg>'
-        sec_svg = f'<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="{esc(sec["color"])}"/></svg>'
+        sec_svg = f'<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="{esc(m.colour[co["sector"]])}"/></svg>'
         rows.append(
             f'<tr data-i="{esc(inv["id"])}" data-c="{esc(co["id"])}" data-region="{esc(inv["region"])}" data-sector="{esc(co["sector"])}" '
             f'data-kind="{esc(l["kind"])}"{" class=ended" if l["status"] == "ended" else ""}>'
@@ -465,7 +519,8 @@ def render_changelog(m):
     items = []
     entries = sorted(m.d["changelog"], key=lambda e: e.get("date") or "", reverse=True)
     for e in entries:
-        head = " · ".join(x for x in (e.get("quarter"), nice_date(e["date"]) if e.get("date") else None) if x)
+        head = " · ".join(x for x in (nice_quarter(e["quarter"]) if e.get("quarter") else None,
+                                      nice_date(e["date"]) if e.get("date") else None) if x)
         parts = [f'<h3>{esc(head)}</h3>']
         if e.get("summary"):
             parts.append(f'<p>{esc(e["summary"])}</p>')
@@ -504,6 +559,9 @@ def main():
     check = "--check" in args
     data_file = Path(args[args.index("--data") + 1]) if "--data" in args else DATA
     write = not check and (data_file == DATA or "--write" in args)
+    if not data_file.exists():
+        sys.exit(f"{data_file.relative_to(ROOT) if data_file.is_relative_to(ROOT) else data_file}: data file not found. "
+                 "The FDI map page is generated from it (docs/fdi-map.md); add it before deploying.")
     raw = data_file.read_text(encoding="utf-8")
     try:
         d = json.loads(raw)
