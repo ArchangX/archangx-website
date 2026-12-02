@@ -12,7 +12,7 @@ No invitee is named as a speaker; add names only after each one confirms.
 | End | Thu 15 July 2027, 18:00 (America/Toronto). Hackathon 08:30-18:00 |
 | Location | Montreal, Quebec. Venue to be announced (choose "Location TBD") |
 | Visibility | Private until the venue and keynote are confirmed, then Public |
-| Tickets | Free: Canadian Space Agency, Telesat and MDA Space staff (official email), students worldwide (online) and the hackathon. Paid tier: industry and investors (price to be set); sponsors get exhibition space |
+| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Free: Canadian Space Agency, Telesat and MDA Space staff (official email; this continues in 2027), students worldwide (online) and the hackathon. Sponsors get exhibition space |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
 | Hosts | ArchangX (calendar), Shahin Vakilinia |
@@ -28,27 +28,29 @@ We open with a welcome and land acknowledgement from an Indigenous fire-stewards
 
 **Day 1 · Wednesday 14 July · Conference and exhibition**
 
-- 08:45 Welcome and land acknowledgement
 - 08:00 Registration and coffee; exhibition hall opens
+- 08:45 Welcome and land acknowledgement
 - 09:00 Opening keynote: *Metatron, a protocol stack for data centres in orbit*, by Shahin Vakilinia (ArchangX). Live on the digital twin: a fire ignites, the satellite detects it, a 149-byte alert reaches the ground in about 90 seconds, and AI agents explain every step.
-- 09:50 Panel 1 · **Qubits in Orbit**: where quantum computing helps space data centres and where it doesn't; post-quantum cryptography and quantum key distribution between satellites
-- 10:55 Panel 2 · **From Space Weather to Sovereignty**: risk and resilience for orbital data centres, from geomagnetic storms and radiation to debris, insurance and data residency
-- 11:45 Panel 3 · **Data Platforms in Orbit**: from Kafka to the lakehouse when the network keeps disconnecting
-- 13:30 Panel 4 · **Power, Heat and Silicon**: radiation-tolerant GPUs and TPUs, high-voltage DC, thermal design, optical terminals
-- 14:20 Panel 5 · **Macro-Agents and Skills**: agentic AI that runs infrastructure, observing and recommending without commanding
-- 15:25 Panel 6 · **After Kubernetes**: orchestrating clusters that lose contact for an hour at a time
-- 16:15 Panel 7 · **AI Sovereignty, 6G and Self-Organizing Networks**: who controls data, models and networks when compute moves to orbit, and Metatron's Canada-first connectivity plan
-- 17:05 Panel 8 · **Fire, From Lightning to War**: onboard wildfire detection, early warning in the North, and a global fire index
-- 10:35 Break and poster session · 12:30 Lunch and a fireside conversation · 15:05 Break and a fireside conversation (partners to be announced)
+- 09:45 Panel 1 · **Qubits in Orbit**: where quantum computing helps space data centres and where it doesn't; post-quantum cryptography and quantum key distribution between satellites
+- 10:30 Panel 2 · **From Space Weather to Sovereignty**: risk and resilience for orbital data centres, from geomagnetic storms and radiation to debris, insurance and data residency
+- 11:25 Panel 3 · **Data Platforms in Orbit**: from Kafka to the lakehouse when the network keeps disconnecting
+- 12:10 Panel 4 · **Power, Heat and Silicon**: radiation-tolerant GPUs and TPUs, high-voltage DC, thermal design, optical terminals
+- 13:45 Panel 5 · **Macro-Agents and Skills**: agentic AI that runs infrastructure, observing and recommending without commanding
+- 14:30 Panel 6 · **After Kubernetes**: orchestrating clusters that lose contact for an hour at a time
+- 15:25 Panel 7 · **AI Sovereignty, 6G and Self-Organizing Networks**: who controls data, models and networks when compute moves to orbit, and Metatron's Canada-first connectivity plan
+- 16:10 Panel 8 · **Fire, From Lightning to War**: onboard wildfire detection, early warning in the North, and a global fire index
+- 16:55 Panel 9 · **Procurement: Aerospace and Data Centres in Canada**: how agencies, primes, operators and start-ups buy and sell space and data-centre capacity in Canada, the Industrial and Technological Benefits (ITB) Policy, and winning a first government or prime contract
+- 17:40 Panel 10 · **Venture Capital in Aerospace**: what the next wave of Canadian space companies needs from investors, and how public and private capital work together
+- 11:10 Break and poster session · 12:50 Lunch and a fireside conversation · 15:10 Break and a fireside conversation (partners to be announced)
 - All day: exhibition hall with the live digital twin, partner booths and a poster session for research and student work
-- 17:50 Closing: **Zero Wildfire 2030**
+- 18:20 Closing: **Zero Wildfire 2030**
 - 19:00 Evening celebration (families welcome)
 
-**Day 2 · Thursday 15 July · Hackathon on the Metatron digital twin**
+**Day 2 · Thursday 15 July · Hackathon: build with Metatron agents**
 
-Five tracks: fire detection, energy dispatch, agentic operations, data platform and security. Prizes. Open to students and professionals, on site in Montreal or online from anywhere.
+Teams work on the Metatron space data centre digital twin together with Metatron's AI agents, in two challenges, entered together or separately. Troubleshoot: we inject faults, and you use the agents to find the root cause, explain it and propose a safe fix. Build: develop an application that runs on the Metatron data centre. Five tracks: fire detection, energy dispatch, agentic operations, data platform and security. Awards for the winning teams in each challenge, plus a people's choice award; prize details to be announced. Open to students and professionals, on site in Montreal or online from anywhere. Teams of one to five.
 
-**Registration.** Register with your work or university email. Free for Canadian Space Agency, Telesat and MDA Space staff, for students worldwide (online) and for the hackathon; industry and investors join on a paid tier, and sponsors get exhibition space. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
+**Registration.** Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at CA$2,499. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you. Register with your work or university email. Free for Canadian Space Agency, Telesat and MDA Space staff (this continues in 2027), for students worldwide (online) and for the hackathon; sponsors get exhibition space. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
 
 Questions: contact@archangx.com · www.archangx.com
 
