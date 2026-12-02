@@ -50,6 +50,8 @@ We open with a welcome and land acknowledgement from an Indigenous fire-stewards
 
 Teams work on the Metatron space data centre digital twin together with Metatron's AI agents, in two challenges, entered together or separately. Troubleshoot: we inject faults, and you use the agents to find the root cause, explain it and propose a safe fix. Build: develop an application that runs on the Metatron data centre. Five tracks: fire detection, energy dispatch, agentic operations, data platform and security. Awards for the winning teams in each challenge, plus a people's choice award; prize details to be announced. Open to students and professionals, on site in Montreal or online from anywhere. Teams of one to five.
 
+**Workshops.** Six workshops alongside the hackathon, each on one part of the Metatron stack, worked through on the digital twin: orbit, structures, power and heat; compute, storage and network hardware; links, protocols and platform; data platform; AI, agents and applications; and the seven planes that cut across every layer (security, sovereignty, regulation, risk, the digital twin, operations and governance). Times, rooms and hosts to be announced.
+
 **Registration.** Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at CA$2,499. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you. Register with your work or university email. Free for Canadian Space Agency, Telesat and MDA Space staff (this continues in 2027), for students worldwide (online) and for the hackathon; sponsors get exhibition space. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
 
 Questions: contact@archangx.com · www.archangx.com
@@ -60,7 +62,7 @@ Luma already asks for name and email. Add these:
 
 1. **Organization** (short text, required)
 2. **Job title or role** (short text, required)
-3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 hackathon online
+3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 hackathon online · Day 2 workshops
 4. **Topics you care about most** (checkboxes, optional): Quantum · Risk and space weather · Data platforms · Power and hardware · Agentic AI · Orchestration · Sovereignty, 6G and telecom · Wildfire detection
 5. **Are you interested in exhibiting, sponsoring or presenting a poster?** (checkboxes, optional): Exhibit · Sponsor · Poster · None
 6. **Joining the evening celebration?** (multiple choice, optional): Yes · Yes, with family (number of guests) · No
@@ -83,6 +85,7 @@ university email addresses; please register again with one of those."
 - [ ] Confirm the Indigenous fire-stewardship speaker for 08:45
 - [ ] Confirm the venue and capacity
 - [ ] Confirm Day 2 hours (draft: 08:30 check-in, 09:00 kickoff, 16:00 submissions close, 17:30 prizes, 18:00 close)
+- [ ] Confirm workshop times, rooms and hosts
 - [ ] Check that contact@archangx.com exists, or change it to shahin.vakilinia@archangx.com
 - [ ] Add speaker names only after each one confirms
 - [ ] Add the Luma link to the website (Exhibitions page) after publishing
