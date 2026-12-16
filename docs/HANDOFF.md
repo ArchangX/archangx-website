@@ -56,6 +56,11 @@ Waiting for the user's answers:
 
 4. **Which approach**, now that there are only two events, paid passes only and receipts only (see below)?
 
+5. **Badges** (raised 2026-12-15): the user may want printed attendee badges. They need each attendee's name,
+   organization and role before the event. In the full system this is a small addition: a "Print badges" page in
+   `admin.html` (printable sheet, QR with the check-in code) and staff-created tickets for speakers and staff. With
+   Payment Links or Luma it means a CSV export and a mail merge. Not implemented.
+
 Re-evaluation (2026-12-15). Without free passes, company invoices or future events, the custom system's advantages
 shrink to cost, purchase on archangx.com and data ownership. The options:
 - **Stripe Payment Links only** (Phase 0, kept for both events): lowest cost and no backend. Stripe sends the receipt
