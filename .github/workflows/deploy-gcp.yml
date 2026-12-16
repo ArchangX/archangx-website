@@ -96,6 +96,7 @@ jobs:
           EMAIL_MODE: "${{ vars.EMAIL_MODE || 'log' }}"
           EMAIL_ALLOWLIST: "${{ vars.EMAIL_ALLOWLIST }}"
           MAIL_FROM: "${{ vars.MAIL_FROM || 'tickets@archangx.com' }}"
+          MAIL_USER: "${{ vars.MAIL_USER }}"
           SERVICE_ACCOUNT_EMAIL: "${{ vars.RUNTIME_SA }}"
           SHEET_ID: "${{ vars.SHEET_ID }}"
           ADMIN_DOMAIN: "archangx.com"

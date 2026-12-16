@@ -37,7 +37,7 @@ export class GmailMailer implements Mailer {
       url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(sa)}:signJwt`,
       method: "POST",
       data: { payload: JSON.stringify({
-        iss: sa, sub: this.config.mailFrom, scope: "https://www.googleapis.com/auth/gmail.send",
+        iss: sa, sub: this.config.mailUser, scope: "https://www.googleapis.com/auth/gmail.send",
         aud: "https://oauth2.googleapis.com/token", iat, exp: iat + 3600,
       }) },
     });

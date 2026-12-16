@@ -142,13 +142,16 @@ Two projects, so a test can never touch real attendees and each has its own free
 Change a secret: `gcloud secrets versions add stripe-secret-key --data-file=-`, then redeploy (Actions → deploy-gcp → Run).
 
 ### Email from tickets@archangx.com (Google Workspace admin, one time)
-1. Create the mailbox or group alias `tickets@archangx.com` (a user, so it can send; replies go to
-   contact@archangx.com).
-2. Find the client id: `gcloud iam service-accounts describe tickets-api@<project>.iam.gserviceaccount.com --format='value(oauth2ClientId)'`.
+1. admin.google.com → Directory → Users → the mailbox that will send → *Add alternate emails*: `tickets` (an alias is
+   free). In that mailbox's Gmail: Settings → Accounts → *Send mail as* → add `tickets@archangx.com`; otherwise Gmail may
+   send from the mailbox's own address.
+2. Client id: Google Cloud console → IAM & Admin → Service Accounts → *OAuth 2 Client ID* of `tickets-api@…`. Staging and
+   production each have their own.
 3. admin.google.com → Security → Access and data control → API controls → **Manage domain-wide delegation** → Add
-   new: that client id, scope `https://www.googleapis.com/auth/gmail.send`. Only this scope: the API can send mail
-   as tickets@, nothing else.
-4. Set the GitHub variable `EMAIL_MODE=gmail`. Until then the API only logs emails (`EMAIL_MODE=log`).
+   new: that client id, scope `https://www.googleapis.com/auth/gmail.send`. Only this scope: the API can then send mail
+   as any archangx.com mailbox, but can't read any.
+4. GitHub environment variables: `MAIL_USER` = the mailbox (not the alias), `EMAIL_MODE=gmail`, and for staging
+   `EMAIL_ALLOWLIST=@archangx.com`. Redeploy. Until then the API only logs emails (`EMAIL_MODE=log`).
 
 Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit.
 
@@ -180,6 +183,7 @@ script prints the first eight.
 | `PAGES_ONLY` | `on`: deploy only the website, without the API, ticketing or the staff page. Delete it to turn ticketing on |
 | `SITE_URL` | the script's value at first; the environment's own address once its DNS works |
 | `EMAIL_MODE` | `log` at first, then `gmail` (§3, Email) |
+| `MAIL_USER` | the mailbox that has `tickets@archangx.com` as an alias |
 | `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`; everyone else is only logged. Empty in production |
 | `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-15`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
 | `STRIPE_TAX_RATES` | §4 (tax rates of the same Stripe account as the key) |
