@@ -1,0 +1,135 @@
+---
+import Base from "../layouts/Base.astro";
+import RegisterDialog from "../components/RegisterDialog.astro";
+import TicketPicker from "../components/TicketPicker";
+import { apiEnabled } from "../lib/api";
+import { buildDate, fromPrice, passesFree, paymentLinks, tierViews } from "../data/tickets";
+
+// Built every night (deploy workflow), so the page switches from "free until 31 December" to paid passes by itself.
+// BUILD_DATE=2027-01-02 npm run build previews the page as it will look on that day.
+const now = buildDate();
+const free = passesFree(now);
+const views = tierViews(now).filter(t => t.mode === "free" || t.mode === "paid");
+const fromDate = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const priceLabel = (t: (typeof views)[number]) =>
+  t.mode === "free" ? (t.kind === "paid" && t.freeUntil ? `Free until ${fromDate(t.freeUntil)}, then ${t.displayPrice}` : "Free") : t.displayPrice;
+const description = free
+  ? "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Register free until 31 December 2026 with your work or university email."
+  : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Summit passes from " + fromPrice + ", including the workshops, the hackathon and the evening celebration.";
+---
+<Base title={"Metatron Summit 2027 — ArchangX"} description={description} path="summit-2027.html" ogDescription={"Toronto 21–22 June and Montreal 14–15 July 2027: data centres in orbit, the Metatron digital twin live, ten panels, workshops and a hackathon with Metatron agents."} nav="summit-2027.html">
+<div class="wrap page-hero">
+  <div class="crumbs"><a href="index.html">Home</a> / <a href="exhibitions.html">Exhibitions</a> / Metatron Summit 2027</div>
+  <span class="eyebrow">Toronto 21–22 June · Montreal 14–15 July 2027</span>
+  <h1>Metatron Summit: data centres <span class="flame-text">in orbit</span></h1>
+  <p>Two days on the stack that puts data centres in orbit and the wildfire mission that proves it: a live digital twin demonstration, ten panels, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. Held twice, in Toronto and in Montreal, with the same programme. Venues to be announced.</p>
+  {free
+    ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at {fromPrice}. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
+    : <div class="notice"><b>Tickets</b><p>Summit passes start at {fromPrice} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Promo codes for partners and groups are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
+  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
+</div>
+
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Toronto · June 2027</span><h2>Mon 21 – Tue 22 June</h2>
+      <p>Conference and exhibition on Monday 21 June, National Indigenous Peoples Day; hackathon and workshops on Tuesday 22 June. Venue to be announced.</p></div>
+    <div class="head"><span class="eyebrow">Montreal · July 2027</span><h2>Wed 14 – Thu 15 July</h2>
+      <p>Conference and exhibition on Wednesday 14 July; hackathon and workshops on Thursday 15 July. Venue to be announced.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Opening</span><h2>National Indigenous Peoples Day</h2>
+      <p>In Toronto, 21 June is National Indigenous Peoples Day. In both cities we open at 08:45 with a welcome and land acknowledgement from an Indigenous fire-stewardship leader, on the communities that live on the front line of wildfire.</p></div>
+    <div class="head"><span class="eyebrow">09:00–09:40 · Opening keynote</span><h2>Metatron, a protocol stack for data centres in orbit</h2>
+      <p>Shahin Vakilinia, ArchangX. Live on the <a href="digital-twin.html">digital twin</a>: a fire ignites, the satellite detects it, a 149-byte alert reaches the ground in about a minute and a half, and the agents explain every step.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Day 1 · Toronto Mon 21 June · Montreal Wed 14 July</span><h2>Ten panels</h2>
+      <p>Conference and exhibition, at the same local times (Eastern Time) in both cities. Doors open at 08:00, with breaks at 11:10 and 15:10 and lunch at 12:50. Speakers will be announced as they confirm. <a href="exhibitions.html#programme">Full programme</a>.</p></div>
+    <div class="cards">
+      <div class="card"><span class="tag">Panel 1 · 09:45–10:25</span><h3>Qubits in Orbit</h3><p>Where quantum computing helps space data centres and where classical solvers already win. Post-quantum cryptography on hardware whose keys can never be replaced, and quantum key distribution over optical links between satellites.</p></div>
+      <div class="card"><span class="tag">Panel 2 · 10:30–11:10</span><h3>From Space Weather to Sovereignty</h3><p>The risk register for an orbital data centre: geomagnetic storms, radiation and silent data corruption, debris, launch, and data residency during a storm reroute. Loss modelling, insurance and who pays.</p></div>
+      <div class="card"><span class="tag">Panel 3 · 11:25–12:05</span><h3>Data Platforms in Orbit</h3><p>From Kafka to the lakehouse when the network doesn't work: event streaming, delay-tolerant bridges, lakehouse tables, catalogues, caching, governance and lineage.</p></div>
+      <div class="card"><span class="tag">Panel 4 · 12:10–12:50</span><h3>Power, Heat and Silicon</h3><p>Radiation-tolerant GPUs and TPUs, high-voltage DC and solid-state conversion, thermal buffers and radiators, optical terminals, and what terrestrial AI data centres can teach space.</p></div>
+      <div class="card"><span class="tag">Panel 5 · 13:45–14:25</span><h3>Macro-Agents and Skills</h3><p>How a few people can run hundreds of satellites with agentic AI that observes and recommends but never commands, and how zero trust applies to the agents themselves.</p></div>
+      <div class="card"><span class="tag">Panel 6 · 14:30–15:10</span><h3>After Kubernetes</h3><p>Orchestrating clusters that lose contact for an hour: WebAssembly, unikernels, edge Kubernetes, delay-aware and energy-aware scheduling, and GitOps without a reachable control plane.</p></div>
+      <div class="card"><span class="tag">Panel 7 · 15:25–16:05</span><h3>AI Sovereignty, 6G and Self-Organizing Networks</h3><p>Who controls data, models and networks when compute moves to orbit: sovereign ground cores, non-terrestrial 6G, self-healing networks, and Metatron's Canada-first connectivity plan, starting in Saskatchewan.</p></div>
+      <div class="card"><span class="tag">Panel 8 · 16:10–16:50</span><h3>Fire, From Lightning to War</h3><p>Onboard wildfire detection, early warning in the North and a global fire index aiming at zero uncontrolled fire. Fire that is seen cannot be hidden.</p></div>
+      <div class="card"><span class="tag">Panel 9 · 16:55–17:35</span><h3>Procurement: Aerospace and Data Centres in Canada</h3><p>How agencies, primes, operators and start-ups buy and sell space and data-centre capacity in Canada. Sovereign procurement, supplier qualification for space-grade hardware, the Industrial and Technological Benefits (ITB) Policy, and how Canadian data centres can become customers of compute in orbit. What it takes for a Canadian start-up to win its first government or prime contract.</p></div>
+      <div class="card"><span class="tag">Panel 10 · 17:40–18:20</span><h3>Venture Capital in Aerospace</h3><p>What the next wave of Canadian space companies needs from investors. On 30 November 2026, Toronto's Kepler Communications closed a C$615 million Series D led by Georgian, with the Canada Infrastructure Bank, Export Development Canada and the Business Development Bank of Canada participating. What that round means for the sector: what investors look for, how public and private capital work together, and how founders can build in Canada and scale globally. Background: our <a href="fdi-map.html">FDI map</a> of who backs Canadian space, defence tech and AI from abroad.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap cards">
+    <div class="card"><span class="tag">All day</span><h3>Exhibition hall</h3><p>The live digital twin, partner booths, and a poster session for research papers and student work.</p></div>
+    <div class="card"><span class="tag">12:50 · 15:10</span><h3>Fireside conversations</h3><p>Shorter sessions with one industry partner each, at lunch and the afternoon break, to be announced.</p></div>
+    <div class="card"><span class="tag">18:20 · 19:00</span><h3>Zero Wildfire 2030, then the evening</h3><p>Closing session on the goal of zero uncontrolled wildfire by 2030, followed by an evening celebration. Families welcome.</p></div>
+  </div>
+</section>
+
+<section class="block" id="hackathon">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Day 2 · Toronto Tue 22 June · Montreal Thu 15 July</span><h2>Hackathon: build with Metatron agents</h2>
+      <p>Teams work on the Metatron space data centre digital twin together with Metatron's AI agents. The agents watch every layer of the data centre and explain what they see; your job is to use them to find and fix problems, and to build new applications that run on the stack.</p>
+      <p>Five tracks:</p>
+      <ul class="tag-row"><li class="tag">Fire detection</li><li class="tag">Energy dispatch</li><li class="tag">Agentic operations</li><li class="tag">Data platform</li><li class="tag">Security</li></ul>
+      <p>08:30 check-in · 09:00 kickoff · 09:30 hacking starts · 12:30 lunch · 16:00 submissions close · 16:15 demos · 17:30 judging and prizes · 18:00 close.</p>
+      <p>Two challenges, entered together or separately:</p></div>
+    <div class="cards">
+      <div class="card"><span class="tag">Challenge</span><h3>Troubleshoot</h3><p>We inject faults into the digital twin (power, heat, links, data, security). Use the Metatron agents to find the root cause, explain it and propose a safe fix. Agents recommend; people decide.</p></div>
+      <div class="card"><span class="tag">Challenge</span><h3>Build</h3><p>Develop an application that runs on the Metatron data centre, for example wildfire detection, Arctic early warning, energy dispatch, data that survives dropped links, or zero-trust security.</p></div>
+      <div class="card"><span class="tag">Awards</span><h3>Awards</h3><p>Awards for the winning teams in each challenge, plus a people's choice award. Prize details to be announced.</p></div>
+      <div class="card"><span class="tag">On site or online</span><h3>Who can take part</h3><p>Open to everyone with a Summit pass, on site in Toronto or Montréal. Teams of one to five. You will receive access to the digital twin and the agent toolkit before the event, with a briefing and mentor office hours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="workshops">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Day 2 · Toronto Tue 22 June · Montreal Thu 15 July</span><h2>Workshops: the Metatron stack, layer by layer</h2>
+      <p>Six workshops alongside the hackathon. Each takes one part of the <a href="technology-stack.html">Metatron stack</a>, from orbit and power up to data, AI and agents, and works through it on the digital twin. For hackathon teams and for anyone who wants to go further than the panels. Times, rooms and hosts to be announced.</p></div>
+    <div class="cards wide">
+      <div class="card"><span class="tag">Workshop 1 · L01–L05</span><h3>Orbit, structures, power and heat</h3><p>The physical base: the site and orbit environment, structures and racks, power conversion and distribution, energy generation and storage, and cooling. <a href="technology-stack.html#band1">The layers</a>.</p></div>
+      <div class="card"><span class="tag">Workshop 2 · L06–L08</span><h3>Compute, storage and network hardware</h3><p>The hardware inside the data centre: compute, storage, and the network fabric that connects them. <a href="technology-stack.html#band3">The layers</a>.</p></div>
+      <div class="card"><span class="tag">Workshop 3 · L09–L13</span><h3>Links, protocols and platform</h3><p>How the satellites connect and run software: radio, optical links and spectrum; protocols, routing and transport; firmware, operating systems and virtualization; platform services; and observability and operations. <a href="technology-stack.html#band4">The layers</a>.</p></div>
+      <div class="card"><span class="tag">Workshop 4 · L14–L16</span><h3>Data platform</h3><p>Data ingestion and streaming; storage, the lakehouse and caching; and data governance, catalogue and quality. <a href="technology-stack.html#band5">The layers</a>.</p></div>
+      <div class="card"><span class="tag">Workshop 5 · L17–L21</span><h3>AI, agents and applications</h3><p>AI models and perception, MLOps and the model lifecycle, agentic AI and assurance, APIs and integration, and the applications people use. <a href="technology-stack.html#band6">The layers</a>.</p></div>
+      <div class="card"><span class="tag">Workshop 6 · Every layer</span><h3>The seven planes</h3><p>What cuts across every layer: security and zero trust, sovereignty and data governance, regulation and compliance, risk and resilience, the digital twin and simulation, mission and service operations, and programme and engineering governance. <a href="technology-stack.html#planes">The planes</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block night" id="register">
+  <div class="wrap">
+    <div class="head"><span class="tag">{free ? "Registration" : "Tickets"}</span><h2>{free ? "Register with your work email" : "Passes and registration"}</h2>
+      {free
+        ? <p>Registration is free for everyone until 31 December 2026. Register with a work or university email; personal addresses (Gmail, Outlook, Yahoo and similar) are not accepted. From 1 January 2027, Summit passes start at {fromPrice} plus tax, with promo codes for partners and groups, and sponsors get exhibition space. We review each registration and confirm by email.</p>
+        : <p>Summit passes start at {fromPrice} plus tax and include both days (conference and exhibition, workshops and hackathon) and the evening celebration. Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Enter promo codes on the payment page; Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>}
+    </div>
+    {apiEnabled
+      ? <TicketPicker client:load initial={views} />
+      : <div class="cards tier-cards">{views.map(t => (
+          <div class="card tier">
+            <span class="tag">{t.cityName} · {t.dates}</span>
+            <h3>{t.name}</h3>
+            <p class="price">{priceLabel(t)}</p>
+            <p>{t.summary}</p>
+            {t.mode === "paid"
+              ? (paymentLinks[t.id]
+                  ? <a class="btn" href={paymentLinks[t.id]}>Buy pass</a>
+                  : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent("Summit pass: " + t.name)}`}>Contact us to buy</a>)
+              : <button class="btn" type="button" data-open-register data-pass={t.name} data-city={t.cityName}>Register</button>}
+          </div>))}
+        </div>}
+  </div>
+</section>
+
+{!apiEnabled && <RegisterDialog free={free} />}
+</Base>

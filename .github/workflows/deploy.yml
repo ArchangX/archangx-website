@@ -1,9 +1,16 @@
-# Every push to main publishes site/ to GitHub Pages (www.archangx.com). Free, no servers.
+# Interim hosting: GitHub Pages, as before the move to Google Cloud. Every push to main (and a nightly rebuild, so
+# date-dependent text such as "free until 31 December" changes on its own) builds the Astro site in web/ and
+# publishes web/dist to www.archangx.com. Free, no servers.
+#
+# Cutover to Firebase Hosting (docs/TICKETING.md, "Go live"): set the repository variable HOSTING=firebase.
+# This workflow then stops and deploy-gcp.yml takes over.
 name: deploy
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "10 5 * * *" # 00:10 in Toronto (winter time), every day
   workflow_dispatch: {}
 
 permissions:
@@ -17,19 +24,29 @@ concurrency:
 
 jobs:
   build:
+    if: vars.HOSTING != 'firebase'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check every linked file exists
-        run: python3 tools/check_site.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - name: FDI map data is valid and the page matches it
         run: python3 tools/fdi_map.py --check
+      - name: Build the site
+        working-directory: web
+        # No PUBLIC_API_BASE: GitHub Pages has no API, so the Summit page uses the Phase 0 form and Payment Links
+        run: npm ci && npm run build
+      - name: Check every linked file exists
+        run: python3 tools/check_site.py web/dist
       - name: Add content hashes to asset URLs, so visitors get changed CSS and images without clearing their cache
-        run: bash tools/fingerprint_assets.sh site
+        run: bash tools/fingerprint_assets.sh web/dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: web/dist
 
   # Deploying is a separate job so that, if it fails, "Re-run failed jobs" deploys the one artifact already uploaded.
   # Re-running the upload in the same run adds a second "github-pages" artifact, and deploy-pages refuses to choose.

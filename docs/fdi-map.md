@@ -6,10 +6,10 @@ A refresh touches data only.
 
 | File | Role |
 |---|---|
-| `site/data/fdi-map.json` | The data: the single source of truth, also published for download. Edit this. |
+| `web/public/data/fdi-map.json` | The data: the single source of truth, also published for download. Edit this. |
 | `tools/fdi_map.py` | Validates the data and writes the generated blocks of the page. Python 3, standard library only. |
-| `site/fdi-map.html` | The page. Text between `<!-- fdi-...:start -->` and `<!-- fdi-...:end -->` is generated: never edit it by hand. |
-| `tools/fdi_map_png.mjs` | Dev-only: writes `site/assets/fdi-map-post.png` (2400 × 3000, for posts) and `site/assets/fdi-map-og.png` (1200 × 630, the link preview). |
+| `web/src/pages/fdi-map.astro` | The page. Text between `<!-- fdi-...:start -->` and `<!-- fdi-...:end -->` is generated: never edit it by hand. |
+| `tools/fdi_map_png.mjs` | Dev-only: writes `web/public/assets/fdi-map-post.png` (2400 × 3000, for posts) and `web/public/assets/fdi-map-og.png` (1200 × 630, the link preview). |
 | `.github/workflows/deploy.yml` | Runs `python3 tools/fdi_map.py --check` before every deploy: invalid data or a stale page stops the deploy. |
 
 ```bash

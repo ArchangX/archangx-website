@@ -1,4 +1,4 @@
-"""FDI map: validates site/data/fdi-map.json and writes the generated parts of site/fdi-map.html.
+"""FDI map: validates web/public/data/fdi-map.json and writes the generated parts of web/src/pages/fdi-map.astro.
 
     python tools/fdi_map.py            validate, then rewrite the blocks between the markers
     python tools/fdi_map.py --check    validate, and exit 1 if the page is out of date (run in CI)
@@ -21,9 +21,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "site" / "data" / "fdi-map.json"
-PAGE = ROOT / "site" / "fdi-map.html"
-PAGE_BG = "#f7f8f6"  # --paper in site/assets/style.css: line colours must reach 3:1 against it (WCAG 1.4.11)
+DATA = ROOT / "web" / "public" / "data" / "fdi-map.json"
+PAGE = ROOT / "web" / "src" / "pages" / "fdi-map.astro"
+PAGE_BG = "#f7f8f6"  # --paper in web/public/assets/style.css: line colours must reach 3:1 against it (WCAG 1.4.11)
 LINE_OPACITY = 0.8   # opacity of a map line at rest (.fdi-svg .ln in style.css)
 
 # Which ids the three headline figures use. Change these only if the ids in the data change.

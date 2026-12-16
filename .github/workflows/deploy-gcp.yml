@@ -1,0 +1,152 @@
+# Google Cloud: the tickets API on Cloud Run and the site on Firebase Hosting, which forwards /api/** to the API.
+#
+#   pull request            tests only, plus the branch rule: feature -> staging -> main
+#   push to staging         tests, then deploys the STAGING project (repository variable STAGING=on)
+#   push to main, nightly   tests, then deploys PRODUCTION (repository variable HOSTING=firebase)
+#
+# An environment with PAGES_ONLY=on gets only the website, without ticketing: it needs no billing account.
+#
+# Staging and production are separate Google Cloud projects. Each has a GitHub environment of the same name that holds
+# its variables (list: docs/TICKETING.md, "Deploy"). No keys are stored: GitHub signs in with Workload Identity
+# Federation, and each project accepts only its own environment, so a staging job can't touch production.
+name: deploy-gcp
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request: {}
+  schedule:
+    - cron: "15 5 * * *" # nightly rebuild of production, so date-dependent page text stays current
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gcp-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # never stop a deploy half-way
+
+env:
+  REGION: northamerica-northeast1
+  SERVICE: tickets-api
+
+jobs:
+  branch-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only staging may be merged into main
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$BASE" = main ] && { [ "$HEAD" != staging ] || [ "$SAME_REPO" != true ]; }; then
+            echo "::error::Pull requests into main must come from staging. Merge '$HEAD' into staging first."
+            exit 1
+          fi
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: API tests and type check
+        working-directory: api
+        run: npm ci && npm run typecheck && npm test
+      - name: FDI map data is valid and the page matches it
+        run: python3 tools/fdi_map.py --check
+      - name: Build the site and check its links
+        working-directory: web
+        env:
+          PUBLIC_API_BASE: /api
+        run: npm ci && npm run build && npx astro check && python3 ../tools/check_site.py dist
+
+  deploy:
+    needs: test
+    if: >-
+      github.event_name != 'pull_request' &&
+      ((github.ref == 'refs/heads/staging' && vars.STAGING == 'on') ||
+       (github.ref == 'refs/heads/main' && vars.HOSTING == 'firebase'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Settings for the API (non-secret; secrets come from Secret Manager)
+        if: vars.PAGES_ONLY != 'on'
+        run: |
+          cat > "$RUNNER_TEMP/api-env.yaml" <<'YAML'
+          SITE_URL: "${{ vars.SITE_URL }}"
+          STORE: "firestore"
+          EMAIL_MODE: "${{ vars.EMAIL_MODE || 'log' }}"
+          EMAIL_ALLOWLIST: "${{ vars.EMAIL_ALLOWLIST }}"
+          MAIL_FROM: "${{ vars.MAIL_FROM || 'tickets@archangx.com' }}"
+          SERVICE_ACCOUNT_EMAIL: "${{ vars.RUNTIME_SA }}"
+          SHEET_ID: "${{ vars.SHEET_ID }}"
+          ADMIN_DOMAIN: "archangx.com"
+          ADMIN_EMAILS: "${{ vars.ADMIN_EMAILS }}"
+          STRIPE_TAX_RATES: '${{ vars.STRIPE_TAX_RATES || '{}' }}'
+          STRIPE_AUTOMATIC_TAX: "false"
+          TASKS_AUDIENCE: "${{ vars.TASKS_AUDIENCE }}"
+          TASKS_SERVICE_ACCOUNT: "${{ vars.SCHEDULER_SA }}"
+          TEST_NOW: "${{ vars.TEST_NOW }}"
+          YAML
+      - name: Build the API image and deploy it to Cloud Run (skipped on the nightly rebuild)
+        if: github.event_name != 'schedule' && vars.PAGES_ONLY != 'on'
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          RUNTIME_SA: ${{ vars.RUNTIME_SA }}
+        run: |
+          image="$REGION-docker.pkg.dev/$PROJECT/tickets/tickets-api:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --tag "$image" api
+          docker push "$image"
+          # public API: --no-invoker-iam-check rather than --allow-unauthenticated, which the default policy of a
+          # Google Workspace organization refuses (no "allUsers" members)
+          gcloud run deploy "$SERVICE" --image "$image" --region "$REGION" --project "$PROJECT" \
+            --service-account "$RUNTIME_SA" --env-vars-file "$RUNNER_TEMP/api-env.yaml" \
+            --set-secrets "STRIPE_SECRET_KEY=stripe-secret-key:latest,STRIPE_WEBHOOK_SECRET=stripe-webhook-secret:latest" \
+            --no-invoker-iam-check --min-instances 0 --max-instances 3 --memory 512Mi --cpu 1 --timeout 60 --quiet
+      - name: Build the site
+        working-directory: web
+        env:
+          PUBLIC_API_BASE: ${{ vars.PAGES_ONLY != 'on' && '/api' || '' }}
+          PUBLIC_STAGING: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
+          BUILD_DATE: ${{ vars.TEST_NOW }}
+          PUBLIC_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
+          PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+        run: npm ci && npm run build && python3 ../tools/check_site.py dist && bash ../tools/fingerprint_assets.sh dist
+      - name: Deploy the site to Firebase Hosting (and the Firestore rules)
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          PAGES_ONLY: ${{ vars.PAGES_ONLY }}
+        run: |
+          only=hosting,firestore:rules
+          if [ "$PAGES_ONLY" = on ]; then # no API to forward to, and no database
+            only=hosting
+            node -e 'const fs = require("fs"), c = JSON.parse(fs.readFileSync("firebase.json", "utf8")); delete c.hosting.rewrites; delete c.firestore; fs.writeFileSync("firebase.json", JSON.stringify(c, null, 2));'
+          fi
+          npx --yes firebase-tools@latest deploy --only "$only" --project "$PROJECT" --non-interactive
+      - name: The site and the API answer
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          PAGES_ONLY: ${{ vars.PAGES_ONLY }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors -o /dev/null "https://$PROJECT.web.app/summit-2027.html"
+          [ "$PAGES_ONLY" = on ] || curl -fsS --retry 5 --retry-all-errors "https://$PROJECT.web.app/api/health"

@@ -1,0 +1,256 @@
+# Tickets: Stripe, Google Cloud and the website
+
+How Metatron Summit 2027 passes are sold, issued, emailed and checked in; what to set up in Stripe, Google Cloud,
+Google Workspace and DNS; how to deploy; and how to run it day to day. Decision records: D12 and D13 in
+[DECISIONS.md](DECISIONS.md).
+
+## 1. How it works
+
+```mermaid
+flowchart LR
+  V[Visitor] -->|www.archangx.com| H[Firebase Hosting<br/>static Astro site]
+  H -->|/api/**| R[Cloud Run<br/>tickets-api]
+  R --> F[(Firestore<br/>orders, tickets, seats)]
+  R -->|Checkout Session| S[Stripe Checkout]
+  V -->|pays, enters promo code| S
+  S -->|webhook| R
+  S -->|receipt| B[Buyer]
+  R -->|Gmail API as tickets@| A[Attendees: ticket, QR, .ics]
+  R --> G[Google Sheet: staff log]
+  St[Staff] -->|Google sign-in| AD[admin.html] --> R
+  CS[Cloud Scheduler] -->|daily| R
+```
+
+| Who | Keeps | Sends |
+|---|---|---|
+| **Stripe** | Payments, promo-code redemptions, refunds, tax, payouts | Receipt (with the tax lines), refund receipt |
+| **Firestore** | Orders, tickets, attendee details, seat counts, check-ins | — |
+| **Tickets API** | The sales rules (`api/src/tiers.json`) | Order confirmation, the ticket (QR code + calendar file), badge-details reminders, cancellation, reminders 7 days and 1 day before |
+
+**Scope (decided 2026-12-15).** Two events only (Toronto and Montreal), paid passes only (discounts through Stripe
+promo codes; no free tiers), a Stripe receipt for buyers (no company invoices), and printed badges.
+
+**A ticket's life.** Stripe confirms payment (webhook) → one ticket per attendee is created, numbered
+`MS27-TOR-000123`, confirmed at once and emailed. Until the end of 31 December 2026 passes are free (`freeUntil`):
+registering issues the ticket the same way. Speakers, staff, sponsors, press and volunteers get tickets that staff
+create in `admin.html`. Each ticket has two
+random codes: a **manage token** (only in the emailed link, `ticket.html#…`, where the attendee sees the ticket and
+edits their details) and a **check-in code** (in the QR code and printed under it; it means something only to the
+staff check-in page). The QR code holds no personal data.
+
+**Receipts.** Stripe emails the buyer a receipt for every purchase, with the tax lines (Settings → Customer emails →
+*Successful payments* must be on), and our order confirmation links to it too. No invoices are created. Refunds
+produce Stripe's refund receipt.
+
+**Badges** (4 × 3 in): the large first line is the attendee's *name on badge* (or first name), then the full name,
+organization, job title, a colour band (attendee, speaker, staff, sponsor, press, volunteer) and the QR code, the
+same one as on the ticket, so the badge works at check-in. Attendees check their badge details on their ticket page
+by the **badge deadline**, `badgeDeadlineDays` (14) before their city's event; reminders go to those with
+incomplete details 7 and 2 days before it. Staff print badges in `admin.html` → Badges (§6).
+
+**Tiers** are in [`api/src/tiers.json`](../api/src/tiers.json), the only place to change what is sold. The API, every
+page that mentions a price, and Stripe (through `npm run stripe:sync`) follow it.
+
+| Field | Meaning |
+|---|---|
+| `price` | Cents, before tax. `lookupKey` names the Stripe Price that is charged |
+| `salesStart`, `salesEnd` | First and last day on sale, Toronto time. Without `salesEnd`: until the event starts |
+| `freeUntil` | Free registration until the end of this day, then paid |
+| `capacity`, `maxPerOrder` | Seats for this tier; passes per order |
+| `staffTickets` | Tickets staff create for this city use this tier's seats (one tier per city) |
+| `review` | Staff approve each ticket before it is issued; off for all passes |
+
+**The prices, seats and dates there are placeholders until the business confirms them** (2026-12-16): early bird
+CA$695, 100 seats per city, from 1 January to 31 March (Toronto) and 30 April (Montreal); standard CA$895, 150 seats.
+
+**Change tickets or prices.** Edit `tiers.json` on a feature branch; run `npm test` in `api/`; put the sandbox key in
+`api/.env` and run `npm run stripe:sync` (dry run), then `npm run stripe:sync -- --write`; merge to `staging` and check
+the page. Before merging to `main`, run it with the live key and `--write --live`. Adding a ticket type is one more entry
+in the file. Never change the `id` or `lookupKey` of a tier that has been sold.
+
+**Contact details first.** The site asks for the buyer's name, work email, organization and phone and each attendee's
+details, and saves them as a *pending* order before it opens Stripe. An unfinished checkout stays in Firestore as
+*expired*, with the contact details.
+
+**Tax.** Admission to an event is taxed where the event takes place: 13% HST for Toronto; 5% GST + 9.975% QST for
+Montreal. The API therefore applies fixed Stripe Tax Rates per city (`STRIPE_TAX_RATES`), not Stripe Tax, which
+uses the buyer's address. **Confirm the GST/HST and QST registrations, rates and receipt wording with the
+accountant before 1 January.**
+
+## 2. Phase 0, for 1 January 2027: Stripe Payment Links (no backend)
+
+The site still runs on GitHub Pages. The Summit page shows the passes. Until 31 December they open the existing FormSubmit
+form; from 1 January they link to a Stripe Payment Link. The page is rebuilt every night, so on 1 January it switches from
+"free until 31 December" to prices on its own (preview: `BUILD_DATE=2027-01-02 npm run build` in `web/`).
+
+1. **Stripe account**: create it at dashboard.stripe.com (Canada, CAD), complete business verification and add the
+   bank account for payouts. Start today: verification can take days.
+2. **Settings → Business**: legal name, address, support email `contact@archangx.com`. **Settings → Customer
+   emails**: turn on *Successful payments* and *Refunds* (this is the buyer's receipt). Add the GST/HST and QST
+   numbers to the receipt if the accountant asks for them (Settings → Business → Tax details).
+3. **Tax Rates** (Product catalogue → Tax rates, or *More → Tax rates*): `HST ON 13%`, `GST 5%`, `QST 9.975%`,
+   **exclusive**, jurisdiction Ontario / Canada / Quebec. Note their ids (`txr_…`).
+4. **Products and prices**: `npm run stripe:sync` creates them from `tiers.json` (§1, "Change tickets or prices").
+5. **Promo codes** (Product catalogue → Coupons → New): percentage or amount off, *Apply to specific products*,
+   then *Add promotion code*: the code customers type (e.g. `PARTNER20`), with expiry, maximum redemptions and
+   first-time-customer limits as needed.
+6. **Payment Links** (Payment Links → New), one per product: quantity adjustable (1–10); *Allow promotion codes*;
+   *Collect tax*: pick the tax rate(s) for that city; *Collect customers' addresses* (billing); *Require phone
+   number*; custom fields with keys `organization` (Organization) and
+   `jobtitle` (Job title); *Limit the number of payments* to the capacity; after payment, redirect to
+   `https://www.archangx.com/summit-2027.html?paid=1#register` (the form opens to collect each attendee's details,
+   including the name on their badge). Leave *Create an invoice* off: the receipt is enough.
+7. Put each link's URL in `paymentLink` of its tier in `api/src/tiers.json`, merge, and the page shows **Buy
+   pass**. (Without a link the button reads "Contact us to buy".)
+8. **Test**: switch to a Stripe *sandbox*, buy with card `4242 4242 4242 4242` and a 100% promo code, check the
+   receipt, tax line and redirect. Stripe does not allow test purchases with real cards in live mode: place one
+   live order with a 100% promo code (no card), then check the first real sale.
+
+Sales are visible in the Stripe Dashboard (Payments, Payment Links, Coupons). Attendee details arrive by email
+from FormSubmit, as today. When Phase 2 goes live, `npm run backfill` (§6) imports every Payment Link purchase into
+Firestore and emails those buyers their QR tickets.
+
+## 3. Google Cloud setup (one time per environment)
+
+| Environment | Project | Address | Stripe | Deployed by |
+|---|---|---|---|---|
+| Staging | `archangx-staging` | https://staging.archangx.com | sandbox | push to `staging` |
+| Production | `archangx-website` | https://www.archangx.com | live | push to `main` |
+
+Two projects, so a test can never touch real attendees and each has its own free Firestore quota. Region:
+`northamerica-northeast1` (Montréal), so attendee data stays in Canada.
+
+1. **Billing account**: https://console.cloud.google.com/billing → create one for archangx.com. Cloud Run and the
+   `/api` forwarding need it even when everything stays within the free quotas.
+2. **Run the setup script** in [Cloud Shell](https://shell.cloud.google.com), signed in as an owner:
+   ```bash
+   git clone -b feature/ticketing-astro-stripe https://github.com/ArchangX/archangx-website.git
+   bash archangx-website/tools/setup_gcp.sh staging      # later: production
+   ```
+   It creates the project, budget alert, Firestore, service accounts, keyless GitHub sign-in, Stripe webhook, secrets
+   and Firebase site. It asks for the Stripe key and stores it only in Secret Manager, then prints the GitHub
+   variables (§5) and the DNS record. It is safe to run again.
+   **No billing account yet?** `bash archangx-website/tools/setup_gcp.sh staging pages-only` publishes only the website,
+   without ticketing (`PAGES_ONLY=on`). Once billing exists, run it without `pages-only`, add the new variables and
+   delete `PAGES_ONLY`.
+3. **Staff sign-in**: Firebase console → Authentication → *Get started* → **Google** → enable; then Settings →
+   Authorized domains: add the environment's address.
+4. **Staff Sheet** (optional): create a Google Sheet with a first tab named `Log` and the header row from
+   `api/src/sheets.ts` (`HEADER`); share it as **Editor** with the `tickets-api@…` service account; its id (from the
+   URL) is `SHEET_ID`.
+
+Change a secret: `gcloud secrets versions add stripe-secret-key --data-file=-`, then redeploy (Actions → deploy-gcp → Run).
+
+### Email from tickets@archangx.com (Google Workspace admin, one time)
+1. Create the mailbox or group alias `tickets@archangx.com` (a user, so it can send; replies go to
+   contact@archangx.com).
+2. Find the client id: `gcloud iam service-accounts describe tickets-api@<project>.iam.gserviceaccount.com --format='value(oauth2ClientId)'`.
+3. admin.google.com → Security → Access and data control → API controls → **Manage domain-wide delegation** → Add
+   new: that client id, scope `https://www.googleapis.com/auth/gmail.send`. Only this scope: the API can send mail
+   as tickets@, nothing else.
+4. Set the GitHub variable `EMAIL_MODE=gmail`. Until then the API only logs emails (`EMAIL_MODE=log`).
+
+Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit.
+
+## 4. Stripe for Phase 2 (in addition to §2)
+
+- **API key** (Developers → API keys). Staging: the sandbox secret key is fine. Production: a **restricted key** with
+  *Checkout Sessions* write, *Prices* and *Products* read, *Refunds* write, *Payment Links*, *Promotion codes*,
+  *PaymentIntents* and *Charges* read, and *Webhook Endpoints* write (only for the setup script; remove it afterwards).
+  Never commit keys.
+- **Webhook**: the setup script creates it, with the address `https://<project>.web.app/api/stripe/webhook`.
+- **Tax Rate ids** go in the GitHub variable `STRIPE_TAX_RATES`, e.g.
+  `{"toronto":["txr_HST"],"montreal":["txr_GST","txr_QST"]}`.
+- **Develop and test in a Stripe sandbox**, never with live keys.
+
+## 5. Deploy
+
+**Branches: feature → staging → main, always by pull request.** A check fails any pull request into `main` that does
+not come from `staging`.
+
+**Switches** (GitHub → Settings → Secrets and variables → Actions → Variables): `STAGING=on` starts staging
+deploys; `HOSTING=firebase` starts production deploys on Google Cloud, **only at cutover** (below).
+
+**Variables of each GitHub environment** (Settings → Environments → `staging` / `production`; none is secret). The setup
+script prints the first eight.
+
+| Variable | Value |
+|---|---|
+| `GCP_PROJECT_ID`, `WIF_PROVIDER`, `DEPLOY_SA`, `RUNTIME_SA`, `SCHEDULER_SA`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` | from the script |
+| `PAGES_ONLY` | `on`: deploy only the website, without the API, ticketing or the staff page. Delete it to turn ticketing on |
+| `SITE_URL` | the script's value at first; the environment's own address once its DNS works |
+| `EMAIL_MODE` | `log` at first, then `gmail` (§3, Email) |
+| `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`; everyone else is only logged. Empty in production |
+| `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-15`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
+| `STRIPE_TAX_RATES` | §4 (tax rates of the same Stripe account as the key) |
+| `TASKS_AUDIENCE` | `tickets-reminders` |
+| `SHEET_ID`, `ADMIN_EMAILS` | optional; `ADMIN_EMAILS` adds staff outside @archangx.com |
+
+**What the workflows do.**
+- `deploy.yml` (GitHub Pages) runs on every push to `main` and nightly while `HOSTING` is not `firebase`. It
+  builds the site without an API, so the site is Phase 0.
+- `deploy-gcp.yml` tests every pull request and every push to `staging` or `main`, then deploys that branch's
+  environment if its switch is on: the API to Cloud Run, the site and Firestore rules to Firebase Hosting.
+  Production is also rebuilt every night.
+- Staging shows a "test site" bar on every page and is hidden from search engines.
+
+**Go live (cutover from GitHub Pages to Firebase Hosting)**
+1. Finish §3 and §4 and set the variables, except `HOSTING`.
+2. Set `HOSTING=firebase` and run *Actions → deploy-gcp → Run workflow* on `main`. The old Pages site stays up until
+   the DNS changes. Check `https://archangx-website.web.app` and
+   `https://archangx-website.web.app/api/health`.
+3. **Cloud Scheduler** (reminders):
+   ```bash
+   URL=$(gcloud run services describe tickets-api --region=northamerica-northeast1 --format='value(status.url)')
+   gcloud scheduler jobs create http ticket-reminders --location=northamerica-northeast1 --schedule="0 9 * * *" --time-zone=America/Toronto \
+     --uri="$URL/api/tasks/reminders" --http-method=POST --oidc-service-account-email=tickets-scheduler@archangx-website.iam.gserviceaccount.com --oidc-token-audience=tickets-reminders
+   ```
+4. **Domain**: Firebase console → Hosting → *Add custom domain* `www.archangx.com`. Firebase shows the DNS records to
+   add. At Squarespace (Domains → archangx.com → DNS), **replace only the `www` record**, adding exactly what
+   Firebase shows (and the TXT record it asks for to verify, as a *new* record). **Never change or delete the MX
+   records or the existing TXT records: Google Workspace email depends on them.** The certificate is issued
+   automatically (minutes to a few hours).
+5. From now on, pushes to `main` deploy to Google Cloud and the GitHub Pages workflow stops.
+   In GitHub → Settings → Pages, you can then unpublish the Pages site.
+6. Run `npm run backfill` (§6) to bring in Phase 0 purchases, then deactivate the Payment Links in Stripe and clear
+   `paymentLink` in `tiers.json`.
+7. Live test: one order with a 100% promo code (no card), check the emails, check in the QR at `admin.html`, cancel
+   it. Then check the first real sale.
+
+**Roll back.** Site: `npx firebase-tools hosting:rollback` (or Firebase console → Hosting → release history →
+Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the previous revision. Code: `git revert
+<commit> && git push`. Back to GitHub Pages entirely: unset `HOSTING` and point `www` back to
+`archangx.github.io` (docs/DEPLOYMENT.md).
+
+## 6. Operations
+
+| Task | Where |
+|---|---|
+| Speaker, staff, sponsor, press or volunteer ticket | `admin.html` → Tickets → *Add speaker or staff ticket*: city, badge type, name, email (any address), organization, job title; optionally email the ticket. Confirmed at once; takes a seat but is never refused for capacity |
+| Change a badge type (e.g. a paying attendee who also speaks) | `admin.html` → Tickets → the *Badge* menu on the ticket's row |
+| Print badges in advance | After the badge deadline: `admin.html` → Badges → city → *Not printed yet* → paper (*Letter sheet, 6 badges of 4 × 3 in*, for ready-made perforated badge sheets, or *one per page* for a label printer) → *Print*. In the print dialog: scale 100%, headers and footers off. Then *Mark as printed*. A badge whose details change afterwards comes back on the *Not printed yet* list |
+| Print badges at the door | `admin.html` → Check-in → *Print each badge on check-in* (a 4 × 3 in label printer set as the default printer), or *Print badge* after a scan. Bookmark `admin.html#checkin` on the door laptop |
+| Cancel a paid ticket, with refund of its share | `admin.html` → Cancel → confirm refund. Refunding a whole order in the Stripe Dashboard cancels all its tickets automatically |
+| Resend a ticket | `admin.html` → Resend ("email failed" marks tickets whose email bounced) |
+| Promo codes | Stripe Dashboard → Coupons. Use per code is in `admin.html` → Overview |
+| Change prices, seats, dates or ticket types | `tiers.json`, then `npm run stripe:sync` (§1) |
+| Read the data as tables | `admin.html` → Export CSV, or the staff Sheet; raw data in the Google Cloud console → Firestore |
+| Export attendees | `admin.html` → Export CSV (also the staff Sheet) |
+| Door check-in | `admin.html` → Check-in → choose the city → *Scan QR codes* (Chrome on Android or desktop), or type the check-in code printed under the QR |
+| Phase 0 import | `cd api && npm run backfill` (dry run), then `npm run backfill -- --write`; needs the same env as the service (`.env` with `STORE=firestore`, live restricted key, `EMAIL_MODE=gmail`) and `gcloud auth application-default login` |
+| Logs | Cloud Run → tickets-api → Logs; Stripe → Developers → Webhooks → event deliveries (retry from there) |
+
+**Local development.** Demo mode, with no accounts: see [HANDOFF.md](HANDOFF.md), "Run it locally". It uses
+an in-memory store, prints emails, shows a fake checkout page, can pretend another date with `NOW`, and gives staff
+access with `DEV_ADMIN_TOKEN`. With real Stripe: put a sandbox key in `api/.env` and run
+`stripe listen --forward-to localhost:8080/api/stripe/webhook` for webhooks. Tests: `cd api && npm test`.
+
+## 7. Cost
+
+| Item | Cost |
+|---|---|
+| Stripe | 2.9% + CA$0.30 per domestic card payment; +0.8% international cards; +2% if currency conversion. No monthly fee. Fees are not returned on refunds |
+| Cloud Run, Firestore, Secret Manager, Cloud Scheduler, Firebase Hosting | Within the free quotas at Summit volumes: about US$0–5 a month. Budget alert at 10 a month (in the billing account's currency) per project |
+| Gmail, Sheets, Firebase Auth | Included (Workspace) / free |
+
+Compared with Luma: Luma Plus is US$59 a month with no platform fee (the free plan takes 5%) and includes check-in and reminders; it is the fallback if this system is not ready in time.
