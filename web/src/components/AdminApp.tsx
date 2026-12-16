@@ -22,11 +22,18 @@ interface Summary {
   promoCodes: { code: string; orders: number; discount: number }[];
 }
 
+// Local demo only (api/.env DEV_ADMIN_TOKEN): skips Google sign-in. Never set in CI builds.
+const DEV_TOKEN = import.meta.env.PUBLIC_DEV_ADMIN_TOKEN ?? "";
+
 export default function AdminApp() {
+  if (DEV_TOKEN) return <Staff email="local demo (no sign-in)" token={async () => DEV_TOKEN} onSignOut={null} />;
+  return <SignedIn />;
+}
+
+function SignedIn() {
   const auth = useMemo(() => (firebaseConfig.apiKey ? getAuth(initializeApp(firebaseConfig)) : null), []);
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<"overview" | "tickets" | "checkin">("tickets");
 
   useEffect(() => {
     if (!auth) { setReady(true); return; }
@@ -42,6 +49,11 @@ export default function AdminApp() {
     provider.setCustomParameters({ hd: "archangx.com", prompt: "select_account" });
     return <p><button className="btn" type="button" onClick={() => signInWithPopup(auth, provider).catch(e => alert(e.message))}>Sign in with your ArchangX Google account</button></p>;
   }
+  return <Staff email={user.email ?? ""} token={token} onSignOut={() => signOut(auth)} />;
+}
+
+function Staff({ email, token, onSignOut }: { email: string; token: TokenFn; onSignOut: (() => void) | null }) {
+  const [tab, setTab] = useState<"overview" | "tickets" | "checkin">("tickets");
   return (
     <div className="admin">
       <div className="admin-bar">
@@ -51,7 +63,7 @@ export default function AdminApp() {
               {t === "checkin" ? "Check-in" : t[0].toUpperCase() + t.slice(1)}</button>
           ))}
         </div>
-        <span className="muted small">{user.email} · <button type="button" className="linkish" onClick={() => signOut(auth)}>Sign out</button></span>
+        <span className="muted small">{email}{onSignOut && <> · <button type="button" className="linkish" onClick={onSignOut}>Sign out</button></>}</span>
       </div>
       {tab === "overview" && <Overview token={token} />}
       {tab === "tickets" && <Tickets token={token} />}

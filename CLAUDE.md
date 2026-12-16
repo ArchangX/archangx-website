@@ -2,6 +2,9 @@
 
 Guidance for Claude Code (and people) working in this repository.
 
+> **Work in progress (December 2026):** Summit ticketing and the move to Astro/Google Cloud are on branch
+> `feature/ticketing-astro-stripe`. Status, open decisions and the remaining steps: `docs/HANDOFF.md`.
+
 ## What this is
 The ArchangX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
 file, plus a small tickets API (`api/`, Node/TypeScript on Cloud Run, Firestore, Stripe) for Summit ticket sales.

@@ -247,9 +247,10 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Phase 0 import | `cd api && npm run backfill` (dry run), then `npm run backfill -- --write`; needs the same env as the service (`.env` with `STORE=firestore`, live restricted key, `EMAIL_MODE=gmail`) and `gcloud auth application-default login` |
 | Logs | Cloud Run → tickets-api → Logs; Stripe → Developers → Webhooks → event deliveries (retry from there) |
 
-**Local development.** `cd api && cp .env.example .env && npm ci && npm run dev` (in-memory store, emails printed);
-`stripe listen --forward-to localhost:8080/api/stripe/webhook` for webhooks with a sandbox key. In another terminal:
-`cd web && npm ci && PUBLIC_API_BASE=http://localhost:8080/api npm run dev`. Tests: `cd api && npm test`.
+**Local development.** Demo mode, with no accounts: see [HANDOFF.md](HANDOFF.md), "Run it locally". It uses
+an in-memory store, prints emails, shows a fake checkout page, can pretend another date with `NOW`, and gives staff
+access with `DEV_ADMIN_TOKEN`. With real Stripe: put a sandbox key in `api/.env` and run
+`stripe listen --forward-to localhost:8080/api/stripe/webhook` for webhooks. Tests: `cd api && npm test`.
 
 ## 7. Cost
 

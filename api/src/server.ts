@@ -8,6 +8,8 @@ import { googleVerifier } from "./auth.js";
 import { loadConfig } from "./config.js";
 import { makeMailer } from "./email/mailer.js";
 import { stripePayments } from "./payments.js";
+import { devPayments } from "./payments-dev.js";
+import type { Verifier } from "./auth.js";
 import { makeSheetLog } from "./sheets.js";
 import { TicketService } from "./service.js";
 import type { Store } from "./store.js";
@@ -15,7 +17,8 @@ import { FirestoreStore } from "./store-firestore.js";
 import { MemoryStore } from "./store-memory.js";
 
 const config = loadConfig();
-if (!config.stripeSecretKey) console.warn("STRIPE_SECRET_KEY is not set: checkout will fail");
+if (config.dev.on) console.warn("LOCAL DEMO MODE: fake Stripe checkout, in-memory data, emails printed here" + (config.dev.now ? `, pretending it is ${config.dev.now}` : ""));
+else if (!config.stripeSecretKey) console.warn("STRIPE_SECRET_KEY is not set: checkout will fail");
 initializeApp();
 let store: Store;
 if (config.store === "memory") {
@@ -26,7 +29,13 @@ if (config.store === "memory") {
   store = new FirestoreStore(db);
 }
 const service = new TicketService({
-  config, store, payments: stripePayments(config), mailer: makeMailer(config), sheet: makeSheetLog(config),
+  config, store, payments: config.dev.on ? devPayments(config) : stripePayments(config), mailer: makeMailer(config), sheet: makeSheetLog(config),
+  clock: config.dev.now ? () => new Date(config.dev.now + "T12:00:00-05:00") : undefined,
 });
-const app = createApp(service, googleVerifier(config), config);
+const google = googleVerifier(config);
+// local demo: "Bearer <DEV_ADMIN_TOKEN>" counts as a staff sign-in
+const verifier: Verifier = config.dev.adminToken
+  ? { staff: async h => (h === `Bearer ${config.dev.adminToken}` ? "demo@archangx.com" : google.staff(h)), scheduler: h => google.scheduler(h) }
+  : google;
+const app = createApp(service, verifier, config);
 serve({ fetch: app.fetch, port: config.port }, info => console.log(`tickets API on :${info.port} (store: ${config.store}, email: ${config.emailMode})`));

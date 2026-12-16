@@ -29,6 +29,11 @@ export interface Config {
   /** Cloud Scheduler calls /api/tasks/* with an OIDC token for this audience and service account. */
   tasksAudience: string;
   tasksServiceAccount: string;
+  /**
+   * Local demo only (STORE=memory and no Stripe key): a fake Stripe checkout page, an optional pretend date (NOW) and a
+   * staff token (DEV_ADMIN_TOKEN) instead of Google sign-in. Never on in production: Cloud Run always uses Firestore.
+   */
+  dev: { on: boolean; now: string; adminToken: string; apiUrl: string };
 }
 
 const list = (v: string | undefined) => (v ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -54,5 +59,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminDomain: (env.ADMIN_DOMAIN ?? "archangx.com").toLowerCase(),
     tasksAudience: env.TASKS_AUDIENCE ?? "",
     tasksServiceAccount: env.TASKS_SERVICE_ACCOUNT ?? "",
+    dev: (() => {
+      const on = env.STORE === "memory" && !env.STRIPE_SECRET_KEY;
+      return { on, now: on ? env.NOW ?? "" : "", adminToken: on ? env.DEV_ADMIN_TOKEN ?? "" : "",
+        apiUrl: (env.API_URL ?? `http://localhost:${env.PORT ?? 8080}`).replace(/\/$/, "") };
+    })(),
   };
 }

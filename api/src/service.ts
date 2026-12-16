@@ -64,6 +64,7 @@ export function readDetails(r: Record<string, unknown>, tier: Tier, required: bo
 
 export class TicketService {
   constructor(private d: Deps) {}
+  get payments() { return this.d.payments; }
   private get now() { return this.d.clock?.() ?? new Date(); }
 
   // ---- public: tiers, checkout, registration -------------------------------------------------------------
@@ -162,6 +163,12 @@ export class TicketService {
   }
 
   // ---- Stripe webhooks -------------------------------------------------------------------------------------
+
+  /** Local demo: what the fake Stripe page does when the buyer clicks Pay (the same path as a real webhook). */
+  async devPay(orderId: string): Promise<string> {
+    return this.handleEvent({ id: "evt_dev_" + token(8), type: "checkout.session.completed",
+      data: { object: { id: "cs_dev_" + orderId, payment_status: "paid", metadata: { orderId } } } } as unknown as Stripe.Event);
+  }
 
   /** Checks the Stripe-Signature header; throws if the body was not sent by Stripe. */
   verifyWebhook(raw: string, signature: string): Stripe.Event { return this.d.payments.verifyWebhook(raw, signature); }

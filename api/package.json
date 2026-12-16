@@ -6,12 +6,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "backfill": "tsx src/scripts/backfill-payment-links.ts"
+    "backfill": "node --env-file-if-exists=.env --import tsx src/scripts/backfill-payment-links.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",

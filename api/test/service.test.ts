@@ -244,3 +244,11 @@ describe("email files", () => {
     expect(out.split("\r\n").every(l => Buffer.byteLength(l) <= 75)).toBe(true);
   });
 });
+
+describe("local demo mode", () => {
+  it("is off unless the store is in memory and there is no Stripe key", () => {
+    expect(loadConfig({ STORE: "memory" }).dev.on).toBe(true);
+    expect(loadConfig({ STORE: "memory", STRIPE_SECRET_KEY: "rk_test_x" }).dev.on).toBe(false);
+    expect(loadConfig({ DEV_ADMIN_TOKEN: "x", NOW: "2027-01-02" }).dev).toMatchObject({ on: false, adminToken: "", now: "" });
+  });
+});

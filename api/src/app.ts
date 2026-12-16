@@ -114,6 +114,33 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     return c.json(await service.reminders());
   });
 
+  // ---- local demo only: a fake Stripe Checkout page (config.dev.on is never true on Cloud Run) ----
+  if (config.dev.on) {
+    const pay = service.payments as unknown as { quote(id: string, promo: string): import("./types.js").PaidInfo | null; setPromo(id: string, p: string): void };
+    const cad = (n: number) => (n / 100).toLocaleString("en-CA", { style: "currency", currency: "CAD" });
+    app.get("/api/dev/checkout/:id", c => {
+      const id = c.req.param("id"), promo = c.req.query("promo") ?? "";
+      const q = pay.quote(id, promo);
+      if (!q) return c.text("Unknown order", 404);
+      return c.html(`<!doctype html><meta name="viewport" content="width=device-width"><title>Demo checkout</title>
+<body style="font:16px system-ui;max-width:460px;margin:40px auto;padding:0 16px">
+<p style="background:#fff3cd;padding:10px;border-radius:8px">Local demo: this page stands in for Stripe Checkout. No card, no money.</p>
+<h2>Pay ArchangX</h2><table style="width:100%">
+<tr><td>Subtotal</td><td align=right>${cad(q.amountSubtotal)}</td></tr>
+<tr><td>Discount ${q.promotionCode ?? ""}</td><td align=right>-${cad(q.amountDiscount)}</td></tr>
+<tr><td>Tax</td><td align=right>${cad(q.amountTax)}</td></tr><tr><th align=left>Total</th><th align=right>${cad(q.amountTotal)}</th></tr></table>
+<form method=get style="margin:16px 0"><input name=promo placeholder="Promo code (try PARTNER10)" value="${promo.replace(/"/g, "")}"> <button>Apply</button></form>
+<form method=post action="/api/dev/checkout/${id}?promo=${encodeURIComponent(promo)}"><button style="font-size:18px;padding:10px 24px">Pay ${cad(q.amountTotal)}</button></form>
+<p><a href="${config.siteUrl}/summit-2027.html#register">Cancel</a></p></body>`);
+    });
+    app.post("/api/dev/checkout/:id", async c => {
+      const id = c.req.param("id");
+      pay.setPromo(id, c.req.query("promo") ?? "");
+      await service.devPay(id);
+      return c.redirect(`${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(id)}#register`);
+    });
+  }
+
   app.notFound(c => c.json({ error: "Not found" }, 404));
   return app;
 }
