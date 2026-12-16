@@ -32,7 +32,8 @@ For whoever continues this work, person or Claude session. Read this first, then
 | Database | Yes: Firestore (Stripe = money, Firestore = attendees), Cloud Run API, all on Google Cloud in Montréal |
 | Frontend | Astro + React islands (not a full React or Next.js app) |
 | 1 January | Phase 0: Stripe Payment Links, no backend |
-| Receipts | Stripe sends the receipt and invoice (`invoice_creation`); the API sends confirmations, tickets with QR codes, reminders |
+| Scope (2026-12-15) | Only **two events**: Summit Toronto and Summit Montreal 2027. No later events planned for this system |
+| Receipts (2026-12-15) | **A receipt is enough; no company invoices.** Stripe's automatic email receipt covers it. To do: drop `invoice_creation` and `tax_id_collection` from Checkout, and the purchase-order (`invoice.paid`) path |
 | **No free passes (2026-12-15, later decision)** | All passes will be paid; discounts only through **promo codes**. The free tiers in `tiers.json` (partner agencies, hackathon, online), the free review step and the "free until 31 December" text are to be removed or changed: see "Pending change: no free passes" below. Not implemented yet |
 | Tax | Fixed tax rates per event city (Ontario HST 13%; Quebec GST 5% + QST 9.975%), not Stripe Tax; to be confirmed by the accountant |
 
@@ -52,6 +53,18 @@ Waiting for the user's answers:
 1. Does free registration until 31 December stop now or at the end of the month?
 2. Are the hackathon and student/online passes paid, at their own price, or dropped?
 3. Should partner promo codes be locked to email domains?
+
+4. **Which approach**, now that there are only two events, paid passes only and receipts only (see below)?
+
+Re-evaluation (2026-12-15). Without free passes, company invoices or future events, the custom system's advantages
+shrink to cost, purchase on archangx.com and data ownership. The options:
+- **Stripe Payment Links only** (Phase 0, kept for both events): lowest cost and no backend. Stripe sends the receipt
+  and handles promo codes and capacity. No QR tickets: check names at the door from a Stripe export; reminders by hand.
+- **Luma Plus**: the same Stripe fees plus US$59/month for the months of sales. Ready-made QR tickets, check-in,
+  reminders and named attendees; no work.
+- **The full system on this branch**: the same Stripe fees, QR tickets and own data, but Google Cloud setup and
+  upkeep for two events.
+- **Eventbrite**: about CA$90 more per CA$2,499 pass than the others. Only worth it for its discovery.
 
 Then:
 - `api/src/tiers.json`: remove the free tiers or turn them into paid tiers with their own `lookupKey` and price; set
