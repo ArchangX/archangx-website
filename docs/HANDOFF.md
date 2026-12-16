@@ -138,8 +138,10 @@ python tools/check_site.py && python tools/fdi_map.py --check
 
 ## Notes for a Claude session picking this up
 - Read `CLAUDE.md`, then this file, then `docs/TICKETING.md`.
-- Commit only as the GitHub user `alisha-monark` (`gh auth switch -u alisha-monark`) and never credit Claude in
-  commits or pull requests (the user's own rule).
+- In this repository, use only the GitHub account `sharabiani-archangx` for git, pushes and pull requests
+  (`gh auth switch -u sharabiani-archangx`; the repo-local `user.name` is `sharabiani-archangx` and `user.email`
+  is `353878582+sharabiani-archangx@users.noreply.github.com`). Never credit Claude in commits or pull requests.
+  The first two commits on this branch were authored as `alisha-monark`, before this rule.
 - A push to `main` deploys to production: work on the feature branch and merge through a pull request.
 - `api/src/tiers.json` is the single source for tiers, used by both the API and the page. The charged price is
   the Stripe Price found by `lookupKey`.
