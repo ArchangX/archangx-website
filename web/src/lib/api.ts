@@ -32,4 +32,5 @@ export interface TierView {
 }
 
 export const money = (cents: number, currency = "cad") =>
-  new Intl.NumberFormat("en-CA", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), trailingZeroDisplay: "stripIfInteger" }) // "CA$695"
+   .format(cents / 100);

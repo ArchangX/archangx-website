@@ -247,6 +247,7 @@ footer.site p { margin-inline: auto; font-size: 14px; }
 /* literal colour: older browsers don't pass :root variables to ::backdrop */
 :is(dialog#register-dialog, dialog.modal)::backdrop { background: rgba(11, 17, 14, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 :is(dialog#register-dialog, dialog.modal) :is(form.contact, .contact) { margin: 0; box-shadow: var(--shadow-lg); }
+.night dialog p.muted { color: var(--muted); } /* dialogs are light, also inside a dark section */
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 24px; line-height: 1;
                 background: none; border: 0; cursor: pointer; color: var(--muted); transition: background-color .2s; }

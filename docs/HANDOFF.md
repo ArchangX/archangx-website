@@ -11,7 +11,7 @@ For whoever continues this work, person or Claude session. Read this first, then
   mode. Tax rates are not set up.
 - **Branches:** feature → staging → main, by pull request.
 - **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
-  `archangx-staging` (created; no billing yet, so it starts pages-only, without ticketing). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
+  `archangx-staging`, live with ticketing at https://staging.archangx.com (emails are only logged; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
 - **Database:** Firestore confirmed as the recommendation: free at this size, while Cloud SQL has no free tier.
 - **When the prices are final:** also update the Luma texts in `docs/events/` (and on Luma); they still say CA$2,499.
 - **Before 31 December:** `main` must be updated, or the live page keeps offering free registration after 1 January.
