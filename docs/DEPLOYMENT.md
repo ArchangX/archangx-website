@@ -1,5 +1,8 @@
 # Deployment: how www.archangx.com is set up
 
+> This describes the GitHub Pages hosting used until the cutover to Google Cloud. The Firebase Hosting and Cloud Run
+> setup, the DNS change for the cutover and the rollback to GitHub Pages are in [TICKETING.md](TICKETING.md), section 5.
+
 Everything below has been done once; this page records it so it can be checked or rebuilt.
 
 ## 1. GitHub repository and Pages
@@ -8,7 +11,7 @@ Everything below has been done once; this page records it so it can be checked o
 |---|---|
 | Repository | https://github.com/ArchShahin/archangx-website (public; Pages is free for public repos) |
 | Pages source | **GitHub Actions** (Settings → Pages → Build and deployment) |
-| Custom domain | `www.archangx.com` (also in `site/CNAME`) |
+| Custom domain | `www.archangx.com` (also in `web/public/CNAME`) |
 | Enforce HTTPS | on (certificate issued 2026-10-27) |
 | Workflow | `.github/workflows/deploy.yml`, runs on every push to `main` and on demand (Actions → deploy → Run workflow) |
 
@@ -69,5 +72,5 @@ gh api repos/ArchShahin/archangx-website/pages --jq '{cert: .https_certificate.s
 nslookup -type=CNAME www.archangx.com nsb1.squarespacedns.com    # -> archshahin.github.io
 curl -sI https://www.archangx.com | head -1                       # -> HTTP/2 200
 curl -sI http://archangx.com | grep -i location                   # -> https://www.archangx.com/
-python tools/check_site.py                                        # -> 0 problems
+(cd web && npm ci && npm run build) && python tools/check_site.py   # -> 0 problems
 ```

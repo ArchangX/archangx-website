@@ -9,7 +9,7 @@ Autopilot, kept in git history under the tag `pipeline-v1`. The goal turned out 
 **Decision.** Plain HTML and CSS, no backend.
 **Why.** Nothing on the site needs a server: content changes by commit, and the contact form can compose an email
 in the visitor's own mail app. A cluster would cost about US$110-150 a month and need upkeep for no benefit.
-**Revisit when.** The site needs logins, stored submissions or dynamic data.
+**Revisit when.** The site needs logins, stored submissions or dynamic data. *(Revisited: superseded by D12 and D13.)*
 
 ## D2. GitHub Pages, not Cloud Run or GKE (2026-10-26)
 
@@ -19,7 +19,7 @@ service accounts and Workload Identity Federation), GitHub Pages (US$0, no cloud
 **Why.** Lowest cost and fewest moving parts; HTTPS, CDN and deploys are built in; the code and the hosting live in
 one place. Trade-off: the repository must be public on a free GitHub account, which is fine for a public website.
 **Revisit when.** The site needs server-side code (Cloud Run is the next step up; the setup is in git history at
-commit `0717764`).
+commit `0717764`). *(Revisited: superseded by D13.)*
 
 ## D3. DNS stays at Squarespace (2026-10-26)
 
@@ -97,7 +97,7 @@ to match; redraw them from their source if one exists. The Space Data Centre rep
 **Context.** The FDI map (`fdi-map.html`) shows foreign investors and partners and the Canadian space, defence-tech
 and AI companies they back. It is refreshed every quarter, and its figures must never drift from the data or be
 typed by hand. The site has no build step (D1) and no third-party scripts (D4).
-**Decision.** `site/data/fdi-map.json` is the single source of truth and is published for download.
+**Decision.** `web/public/data/fdi-map.json` is the single source of truth and is published for download.
 `tools/fdi_map.py` (Python standard library) validates it and writes the map (inline SVG), the table, the counts and
 the three headline figures into marked blocks of the page, the same pattern as the ticket cards. CI runs it with
 `--check`, so invalid data or a stale page stops the deploy. A short inline script adds highlighting, the details
@@ -107,3 +107,40 @@ validator also rejects private research fields and an excluded name, because the
 **Revisit when.** The data outgrows a single page (hundreds of links), or a French version is added: the visible
 strings are in `tools/fdi_map.py` and the page.
 
+
+## D12. Tickets: Stripe for payments, Firestore for attendees (2026-12-15)
+
+**Context.** From 1 January 2027 Summit passes are paid (from CA$2,499), with several tiers, promo codes, free tiers
+for partner agencies, students and the hackathon, and a review of each registration.
+**Options.** Shopify (a retail store: tickets need a third-party app, a monthly plan and a second storefront);
+Luma (tiers, coupons, approval and check-in built in; 5% platform fee on the free plan, or US$59/month for Luma Plus;
+the buyer leaves our site and the data lives at Luma); Stripe alone (payments, promo codes, tax, invoices, but no
+attendee records, free tiers, review or check-in); Stripe plus our own small backend.
+**Decision.** Stripe Checkout for payments, promo codes, receipts and invoices; a small API on Cloud Run with
+Firestore for orders, tickets, seat counts and check-in; email from tickets@archangx.com through the Gmail API.
+Stripe stays the source of truth for money, Firestore for attendees; webhooks keep them in step. For 1 January,
+before the API is live, Stripe Payment Links sell the passes (Phase 0). Fixed tax rates per city, because event
+admission is taxed where the event is held. Details: `docs/TICKETING.md`.
+**Why.** No platform fee, purchase on our own domain, our own attendee data, automatic domain-based free tiers, and
+the same system serves later events. Google Cloud keeps attendee data in Canada (Montréal) for about US$0-5 a month.
+**Trade-off.** We build and maintain check-in, emails and the admin page that Luma would provide; Luma Plus remains
+the fallback.
+**D4 still holds.** Stripe Checkout is a redirect to Stripe's page, not a script on ours. The only third-party code
+on our pages is Firebase Auth on `admin.html`, which only staff open.
+**Revisit when.** Ticketing needs seating plans, multi-currency, or an event-platform audience (then compare with
+Luma or Eventbrite again).
+
+## D13. Astro on Firebase Hosting, replacing hand-copied HTML on GitHub Pages (2026-12-15)
+
+**Context.** Tickets need server code (D1 and D2 said: revisit then). Copying the header and footer into every page
+had become error-prone.
+**Decision.** The site is an Astro project in `web/`, built to static HTML with the same URLs (`about.html`; build
+format "file"). A shared layout (`web/src/layouts/Base.astro`) and one nav list (`web/src/data/nav.ts`) replace the
+copied header and footer. React is used only for the interactive parts (ticket picker, ticket page, admin page),
+as Astro islands; every other page ships no JavaScript beyond what it had. Hosting moves to Firebase Hosting, which
+forwards `/api/**` to Cloud Run on the same domain. Until the cutover, GitHub Pages keeps publishing the same build
+without the API (Phase 0), and a nightly rebuild keeps date-dependent text current. Supersedes D1 and D2.
+**Why.** One build serves both phases. The pages stay static and fast, and their output is identical to the old
+HTML (verified page by page). The site, API and data all live in one Google Cloud project, deployed with keyless
+GitHub sign-in (Workload Identity Federation).
+**Revisit when.** The site needs server-rendered pages, or a French version (Astro i18n routing).

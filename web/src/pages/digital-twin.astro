@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title={"Digital Twin — ArchangX"} description={"A coupled digital twin of the space data centre: orbit, power, thermal, compute and network models with dispatch controllers, fault detection and what-if analysis."} path="digital-twin.html" nav="digital-twin.html">
+<div class="wrap page-hero">
+  <div class="crumbs"><a href="index.html">Home</a> / Digital Twin</div>
+  <span class="eyebrow">Digital Twin</span>
+  <h1>Test the data centre <span class="flame-text">before it flies</span></h1>
+  <p>A coupled digital twin of the space data centre technology stack: change one subsystem and see its effect on all the others, long before hardware is qualified.</p>
+</div>
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Coupled models</span><h2>Five models, one orbit-day</h2>
+      <p>Sunlight sets the power budget, power sets what compute can run, compute sets the heat to reject, and passes set when results can come down. The twin runs them together.</p></div>
+    <div class="models">
+      <div class="model"><b>Orbit</b><span>sunlight, eclipse, passes</span></div>
+      <div class="model"><b>Power</b><span>generation and storage</span></div>
+      <div class="model"><b>Thermal</b><span>radiators and heat load</span></div>
+      <div class="model"><b>Compute</b><span>workloads and nodes</span></div>
+      <div class="model"><b>Network</b><span>links and downlink</span></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap cards">
+    <div class="card"><h3>Dispatch controllers</h3><p>Compare strategies for when and where workloads run, across many scenarios, before choosing one for flight.</p></div>
+    <div class="card"><h3>Fault detection and recovery</h3><p>Inject faults and watch the system detect, isolate and recover, with every event logged.</p></div>
+    <div class="card"><h3>Risk and resilience</h3><p>Space weather, debris, radiation and charging become twin faults (radiation retries, link outages, degraded radiators, lost compute nodes) to measure consequences.</p></div>
+    <div class="card"><h3>Telemetry sync and what-if</h3><p>The twin follows telemetry and answers "what if" questions about the same system it mirrors.</p></div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Connected to the stack and to wildfire detection</span><h2>Why the twin matters for fire</h2>
+      <p>Detection only helps if the data centre has the power, cooling and link time to run it at the moment a fire starts. The twin shows when it will, and what to change when it won't.</p></div>
+    <div class="cards" style="grid-template-columns:1fr">
+      <a class="card" href="technology-stack.html"><h3>The stack it models</h3><span class="more">Technology Stack →</span></a>
+      <a class="card" href="guardian.html"><h3>The product it protects</h3><span class="more">Metatron Guardian →</span></a>
+    </div>
+  </div>
+</section>
+<section class="block night" id="guardian">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Metatron Guardian</span><h2>Two selectable demonstrations</h2>
+      <p>The twin carries one demonstration for each <a href="guardian.html">Guardian</a> product. Both run on synthetic events, clearly marked as synthetic: they show how the platform behaves, not what any flight hardware has detected.</p></div>
+    <div class="cards wide">
+      <div class="card product uriel"><span class="tag">Guardian Uriel · synthetic data</span><h3>Wildfire intelligence</h3>
+        <ul class="ticks"><li>Earth map with simulated wildfire detections</li><li>Thermal anomaly visualization</li><li>Confidence and severity indicators</li><li>Satellite-to-ground event flow, from ignition to a signed alert</li></ul>
+        <p><a href="wildfire.html">About Guardian Uriel</a></p></div>
+      <div class="card product aurora"><span class="tag">Guardian Aurora · conceptual, synthetic data</span><h3>Arctic early warning</h3>
+        <ul class="ticks"><li>Arctic-centred visualization</li><li>Conceptual satellite observation coverage</li><li>Synthetic warning-event lifecycle</li><li>Data provenance and authorized-review status</li></ul>
+        <p>No realistic trajectories, targeting solutions or interception calculations. <a href="guardian-aurora.html">About Guardian Aurora</a></p></div>
+    </div>
+  </div>
+</section>
+</Base>

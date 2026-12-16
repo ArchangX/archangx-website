@@ -1,0 +1,119 @@
+// HTTP routes. Every path starts with /api, so Firebase Hosting can send /api/** to this Cloud Run service and the
+// site and API share one origin (no CORS). CORS_ORIGINS is only needed when they are on different hosts.
+import { Hono, type Context } from "hono";
+import { cors } from "hono/cors";
+import type { Verifier } from "./auth.js";
+import type { Config } from "./config.js";
+import { HttpError, type TicketService } from "./service.js";
+
+/** Small fixed-window limit per client IP for the public write endpoints. */
+function limiter(perMinute: number) {
+  const hits = new Map<string, { n: number; until: number }>();
+  return (ip: string) => {
+    const t = Date.now();
+    const h = hits.get(ip);
+    if (!h || t > h.until) { hits.set(ip, { n: 1, until: t + 60_000 }); if (hits.size > 10_000) hits.clear(); return true; }
+    return ++h.n <= perMinute;
+  };
+}
+
+const clientIp = (c: Context) => (c.req.header("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
+
+export function createApp(service: TicketService, verifier: Verifier, config: Config) {
+  const app = new Hono();
+  const allow = limiter(20);
+
+  if (config.corsOrigins.length) {
+    app.use("/api/*", cors({ origin: config.corsOrigins, allowHeaders: ["Content-Type", "Authorization"], allowMethods: ["GET", "POST", "PUT"] }));
+  }
+  app.use("/api/*", async (c, next) => {
+    await next();
+    if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store");
+    c.res.headers.set("X-Content-Type-Options", "nosniff");
+  });
+
+  app.onError((err, c) => {
+    if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
+    console.error(err);
+    return c.json({ error: "Something went wrong. Please try again, or email contact@archangx.com." }, 500);
+  });
+
+  const body = async (c: Context) => {
+    try { return await c.req.json(); } catch { throw new HttpError(400, "The request body must be JSON."); }
+  };
+  const limited = (c: Context) => { if (!allow(clientIp(c))) throw new HttpError(429, "Too many requests. Please wait a minute."); };
+
+  // ---- public ----
+  app.get("/api/health", c => c.json({ ok: true }));
+  app.get("/api/tiers", async c => {
+    const res = c.json({ tiers: await service.listTiers() });
+    res.headers.set("Cache-Control", "public, max-age=30");
+    return res;
+  });
+  app.post("/api/checkout", async c => { limited(c); return c.json(await service.checkout(await body(c))); });
+  app.post("/api/register", async c => {
+    limited(c);
+    const b = await body(c);
+    if (b && typeof b === "object" && (b as Record<string, unknown>)._honey) return c.json({ number: "", status: "pending_review" }); // bots
+    return c.json(await service.register(b), 201);
+  });
+
+  // ---- an attendee's own ticket (the token is in the emailed link) ----
+  app.get("/api/ticket/:token", async c => c.json(await service.getOwnTicket(c.req.param("token"))));
+  app.put("/api/ticket/:token", async c => { limited(c); return c.json(await service.updateOwnTicket(c.req.param("token"), await body(c))); });
+  app.get("/api/ticket/:token/qr.png", async c => {
+    const png = await service.ownQr(c.req.param("token"));
+    return c.body(new Uint8Array(png), 200, { "Content-Type": "image/png", "Cache-Control": "private, no-store" });
+  });
+  app.get("/api/ticket/:token/calendar.ics", async c => c.body(await service.ownIcs(c.req.param("token")), 200, {
+    "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="metatron-summit-2027.ics"',
+  }));
+
+  // ---- Stripe ----
+  app.post("/api/stripe/webhook", async c => {
+    const raw = await c.req.text();
+    let ev;
+    try {
+      ev = service.verifyWebhook(raw, c.req.header("stripe-signature") ?? "");
+    } catch {
+      return c.json({ error: "bad signature" }, 400);
+    }
+    return c.json({ received: true, result: await service.handleEvent(ev) });
+  });
+
+  // ---- staff ----
+  const staff = async (c: Context) => {
+    const who = await verifier.staff(c.req.header("authorization"));
+    if (!who) throw new HttpError(403, "Sign in with an ArchangX Google account.");
+    return who;
+  };
+  app.get("/api/admin/me", async c => c.json({ email: await staff(c) }));
+  app.get("/api/admin/tickets", async c => { await staff(c); return c.json({ tickets: await service.listTickets() }); });
+  app.get("/api/admin/orders", async c => { await staff(c); return c.json({ orders: await service.listOrders() }); });
+  app.get("/api/admin/summary", async c => { await staff(c); return c.json(await service.summary()); });
+  app.get("/api/admin/export.csv", async c => {
+    await staff(c);
+    return c.body(await service.csv(), 200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="tickets.csv"' });
+  });
+  app.post("/api/admin/tickets/:id/approve", async c => c.json(await service.approve(c.req.param("id"), await staff(c))));
+  app.post("/api/admin/tickets/:id/cancel", async c => {
+    const who = await staff(c);
+    const b = (await body(c)) as { reason?: string; refund?: boolean };
+    return c.json(await service.cancel(c.req.param("id"), who, String(b.reason ?? "").slice(0, 300), b.refund === true));
+  });
+  app.post("/api/admin/tickets/:id/resend", async c => { await staff(c); return c.json(await service.resend(c.req.param("id"))); });
+  app.post("/api/admin/checkin", async c => {
+    await staff(c);
+    const b = (await body(c)) as { code?: string; city?: string };
+    return c.json(await service.checkIn(String(b.code ?? ""), b.city || undefined));
+  });
+
+  // ---- Cloud Scheduler ----
+  app.post("/api/tasks/reminders", async c => {
+    if (!(await verifier.scheduler(c.req.header("authorization")))) throw new HttpError(403, "Forbidden");
+    return c.json(await service.reminders());
+  });
+
+  app.notFound(c => c.json({ error: "Not found" }, 404));
+  return app;
+}

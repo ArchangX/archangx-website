@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title={"Contact — ArchangX"} description={"Contact ArchangX about partnerships, research collaboration, demonstrations and exhibitions."} path="contact.html" nav="contact.html">
+<div class="wrap page-hero">
+  <div class="crumbs"><a href="index.html">Home</a> / Contact</div>
+  <span class="eyebrow">Contact</span>
+  <h1>Contact <span class="flame-text">ArchangX</span></h1>
+  <p>Partnerships, research collaboration, demonstrations, exhibitions and press: write to us and we will reply.</p>
+</div>
+<section class="block">
+  <div class="wrap two">
+    <div class="head">
+      <span class="eyebrow">Write to us</span><h2>Email</h2>
+      <p><a href="mailto:shahin.vakilinia@archangx.com"><b>shahin.vakilinia@archangx.com</b></a></p>
+      <p class="muted">ArchAngX Corp. · Canada</p>
+      <ul class="ticks" style="margin-top:12px">
+        <li>Research collaboration</li><li>Partnerships and pilots</li><li>Demonstrations and exhibitions</li><li>Press</li>
+      </ul>
+    </div>
+    <form class="contact" id="contact-form">
+      <label for="cf-name">Your name<input id="cf-name" name="name" required autocomplete="name"></label>
+      <label for="cf-org">Organisation<input id="cf-org" name="org" autocomplete="organization"></label>
+      <label for="cf-topic">Topic
+        <select id="cf-topic" name="topic">
+          <option>Research collaboration</option><option>Partnership or pilot</option>
+          <option>Demonstration or exhibition</option><option>Press</option><option>Other</option>
+        </select></label>
+      <label for="cf-msg">Message<textarea id="cf-msg" name="message" required></textarea></label>
+      <button class="btn" type="submit">Open in my email app</button>
+      <p class="muted" style="font-size:14px">This form opens a pre-filled email in your own email app; nothing is sent or stored by this website.</p>
+    </form>
+  </div>
+</section>
+<script is:inline>
+document.getElementById("contact-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, v = n => f.elements[n].value.trim();
+  const subject = `[${v("topic")}] ${v("name")}${v("org") ? " (" + v("org") + ")" : ""}`;
+  location.href = "mailto:shahin.vakilinia@archangx.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(v("message"));
+});
+</script>
+</Base>

@@ -1,0 +1,58 @@
+// Settings from environment variables. On Cloud Run they are set by the deploy workflow; secrets come from
+// Secret Manager. Locally, copy .env.example to .env (never commit it).
+export interface Config {
+  port: number;
+  /** The public site, used for links in emails and Stripe's return URLs. */
+  siteUrl: string;
+  /** Origins allowed to call the API from a browser (only needed when the site and API are on different hosts). */
+  corsOrigins: string[];
+  store: "firestore" | "memory";
+  firestoreDatabase: string;
+  stripeSecretKey: string;
+  stripeWebhookSecret: string;
+  /** Stripe Tax Rate ids per city, e.g. {"toronto":["txr_..."],"montreal":["txr_...","txr_..."]}. */
+  stripeTaxRates: Record<string, string[]>;
+  /** Use Stripe Tax instead of fixed rates. */
+  stripeAutomaticTax: boolean;
+  /** "gmail" sends through the Gmail API as mailFrom; "log" prints emails (local runs and tests). */
+  emailMode: "gmail" | "log";
+  mailFrom: string;
+  mailFromName: string;
+  replyTo: string;
+  /** The Cloud Run service account; signs the Gmail domain-wide delegation token. */
+  serviceAccountEmail: string;
+  /** Staff Google Sheet that receives a row for every change (optional). */
+  sheetId: string;
+  /** Who may use /api/admin: these emails, or anyone at adminDomain, signed in with Google via Firebase Auth. */
+  adminEmails: string[];
+  adminDomain: string;
+  /** Cloud Scheduler calls /api/tasks/* with an OIDC token for this audience and service account. */
+  tasksAudience: string;
+  tasksServiceAccount: string;
+}
+
+const list = (v: string | undefined) => (v ?? "").split(",").map(s => s.trim()).filter(Boolean);
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  return {
+    port: Number(env.PORT ?? 8080),
+    siteUrl: (env.SITE_URL ?? "https://www.archangx.com").replace(/\/$/, ""),
+    corsOrigins: list(env.CORS_ORIGINS),
+    store: env.STORE === "memory" ? "memory" : "firestore",
+    firestoreDatabase: env.FIRESTORE_DATABASE ?? "(default)",
+    stripeSecretKey: env.STRIPE_SECRET_KEY ?? "",
+    stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? "",
+    stripeTaxRates: env.STRIPE_TAX_RATES ? JSON.parse(env.STRIPE_TAX_RATES) : {},
+    stripeAutomaticTax: env.STRIPE_AUTOMATIC_TAX === "true",
+    emailMode: env.EMAIL_MODE === "gmail" ? "gmail" : "log",
+    mailFrom: env.MAIL_FROM ?? "tickets@archangx.com",
+    mailFromName: env.MAIL_FROM_NAME ?? "ArchangX Tickets",
+    replyTo: env.MAIL_REPLY_TO ?? "contact@archangx.com",
+    serviceAccountEmail: env.SERVICE_ACCOUNT_EMAIL ?? "",
+    sheetId: env.SHEET_ID ?? "",
+    adminEmails: list(env.ADMIN_EMAILS).map(e => e.toLowerCase()),
+    adminDomain: (env.ADMIN_DOMAIN ?? "archangx.com").toLowerCase(),
+    tasksAudience: env.TASKS_AUDIENCE ?? "",
+    tasksServiceAccount: env.TASKS_SERVICE_ACCOUNT ?? "",
+  };
+}

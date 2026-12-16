@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title={"Shahin Vakilinia — ArchangX"} description={"Shahin Vakilinia, PhD, architect of the Metatron space data centre at ArchAngX Corp.: NVIDIA edge GPUs at Nutrien, risk models at EQ Bank, public-sector data architecture, 5G and cloud data centre automation at Ericsson, quantum computing platforms, and a PhD in cloud data centres."} path="about.html" nav="about.html">
+<Fragment slot="head-end">
+<script is:inline type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Shahin Vakilinia",
+  "honorificSuffix": "PhD",
+  "jobTitle": "Space Data Center Architect",
+  "worksFor": { "@type": "Organization", "name": "ArchAngX Corp.", "url": "https://www.archangx.com/" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Concordia University" },
+  "nationality": { "@type": "Country", "name": "Canada" },
+  "url": "https://www.archangx.com/about.html",
+  "sameAs": ["https://www.linkedin.com/in/vakilinia", "https://orcid.org/0000-0002-6281-9543"],
+  "knowsAbout": ["Space data centres", "Cloud data centres", "NVIDIA edge GPUs", "Quantum computing platforms", "5G", "Data architecture", "Risk modelling", "Wildfire detection", "Digital twins"]
+}
+</script>
+</Fragment>
+<div class="wrap page-hero">
+  <div class="crumbs"><a href="index.html">Home</a> / About</div>
+  <span class="eyebrow">About</span>
+  <h1>Shahin Vakilinia</h1>
+  <p>Shahin Vakilinia, PhD, leads the Space Data Center programme at ArchAngX Corp. He has worked at nearly every layer a space data centre is made of: edge GPUs, quantum computing platforms, cloud data centres, 5G networks, satellites, data platforms and risk models. Metatron is where they meet.</p>
+</div>
+<section class="block">
+  <div class="wrap two">
+    <div class="portrait"><img src="assets/logo-dark.png" alt="ArchangX" width="360" height="183"></div>
+    <div class="head">
+      <span class="eyebrow">Biography</span>
+      <h2>Building the space data centre</h2>
+      <p>Shahin's work connects three things that are usually designed apart: the technology stack of a data centre in orbit, a digital twin that models it, and the machine-learning wildfire detection that runs on it.</p>
+      <p>He is the author of the technical work behind this site, including an orbital data and AI platform for autonomous wildfire detection, the coupled digital twin of the space data centre, and the architecture that keeps its agents secure, compliant and accountable.</p>
+      <p>Before Metatron, Shahin spent about three years at Nutrien building with NVIDIA edge GPUs, the same class of hardware that has to compute on board a satellite. At Ericsson he worked on 5G and the automation of cloud data centres. He designed risk models as Risk Model Architect at EQ Bank, and data systems as a data architect for the public sector at Invest in Canada. He has also worked with Telesat on satellite communications, with Telus on Google Cloud Platform, and at PwC.</p>
+      <p>He studied electrical and computer engineering for his bachelor's and master's degrees, then earned a PhD at Concordia University (2011–2015) on modelling and optimizing dynamic resource allocation in cloud data centres. He has published many peer-reviewed papers on cloud resource allocation, energy-efficient data centres and service-level guarantees.</p>
+      <div class="actions"><a class="btn ghost" href="https://www.linkedin.com/in/vakilinia">LinkedIn</a><a class="btn ghost" href="https://scholar.google.com/scholar?q=%22Shahin+Vakilinia%22">Google Scholar</a><a class="btn ghost" href="https://orcid.org/0000-0002-6281-9543">ORCID</a></div>
+    </div>
+  </div>
+</section>
+<section class="block night">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">The dream</span><h2>An architect for space data centres</h2>
+      <p>Frank Gehry, born in Toronto, gave the world buildings no one had imagined before. Shahin's dream is to be that kind of architect for data centres in space: to design the places in orbit where the world's data is computed, and to build them from Canada.</p></div>
+    <div class="head"><span class="eyebrow">Proud Canadian</span><h2>Built in Canada, for Canada and the world</h2>
+      <p>Shahin is a proud Canadian. Metatron's first mission is wildfire detection for Canada's forests and the North, with a Canada-first plan for its ground segment and connectivity.</p></div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Experience</span><h2>Where he has worked</h2></div>
+    <div class="cards">
+      <div class="card"><span class="tag">Edge AI</span><h3>Nutrien</h3><p>About three years building with NVIDIA edge GPUs.</p></div>
+      <div class="card"><span class="tag">Risk</span><h3>EQ Bank</h3><p>Risk Model Architect.</p></div>
+      <div class="card"><span class="tag">Public sector</span><h3>Invest in Canada</h3><p>Data architect: architecture of data systems for the public sector.</p></div>
+      <div class="card"><span class="tag">5G and cloud</span><h3>Ericsson</h3><p>5G and cloud data centre automation.</p></div>
+      <div class="card"><span class="tag">Satellite</span><h3>Telesat</h3><p>Satellite communications, Ottawa.</p></div>
+      <div class="card"><span class="tag">Cloud</span><h3>Telus · Google Cloud Platform</h3><p>Google Cloud Platform support team, as a Telus vendor.</p></div>
+      <div class="card"><span class="tag">Consulting</span><h3>PwC</h3><p>Experience at PwC.</p></div>
+      <div class="card"><span class="tag">Research</span><h3>Concordia University · ÉTS</h3><p>PhD at Concordia (2011–2015) on resource allocation in cloud data centres, and research at École de technologie supérieure, Montreal.</p></div>
+      <div class="card"><span class="tag">Education</span><h3>Bachelor's and master's</h3><p>Electrical and computer engineering.</p></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Areas of work</span><h2>What he works on</h2></div>
+    <div class="cards">
+      <div class="card"><h3><a href="technology-stack.html">Orbital data and AI platforms</a></h3><p>Edge processing in orbit, multi-modal Earth observation and heterogeneous, hybrid quantum-classical compute.</p></div>
+      <div class="card"><h3><a href="wildfire.html">Wildfire detection</a></h3><p>Physics-informed thermal anomaly scoring and onboard processing that produce geolocated fire events.</p></div>
+      <div class="card"><h3><a href="digital-twin.html">Digital twins</a></h3><p>Coupled orbit, power, thermal, compute and network models, fault injection and resilience analysis.</p></div>
+      <div class="card"><h3>Assured agent operations</h3><p>Agent platforms with zero-trust security, layered inspection and reporting, and continuous compliance on the cloud.</p></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Get in touch</span><h2>Talk to Shahin</h2>
+      <p>For research collaboration, partnerships or a demonstration.</p></div>
+    <div style="align-self:center"><a class="btn" href="contact.html">Contact</a></div>
+  </div>
+</section>
+</Base>

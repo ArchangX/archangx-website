@@ -3,62 +3,85 @@
 Guidance for Claude Code (and people) working in this repository.
 
 ## What this is
-The ArchangX company website, https://www.archangx.com: a plain static site (HTML + one CSS file), no build step,
-no framework, no backend. Hosted on GitHub Pages; **every push to `main` goes live in 1-2 minutes**.
+The ArchangX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
+file, plus a small tickets API (`api/`, Node/TypeScript on Cloud Run, Firestore, Stripe) for Summit ticket sales.
+**Every push to `main` goes live in a few minutes**: on GitHub Pages until the cutover to Google Cloud (repository
+variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `docs/TICKETING.md` (decisions D12, D13).
 
 ## Layout
-- `site/`: everything that is published. One self-contained HTML file per page, plus `site/assets/style.css`
-  (shared by every page), logos and icons in `site/assets/`, `CNAME` (`www.archangx.com`) and `.nojekyll`.
-- `tools/check_site.py`: link checker that CI runs before deploying.
-- `tools/fdi_map.py`: validates `site/data/fdi-map.json` and generates the map, table and figures in `fdi-map.html`;
-  CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's share images.
+- `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
+  `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
+  `web/src/components/*.tsx` are the React islands (TicketPicker, TicketView, AdminApp) and `RegisterDialog.astro` the
+  Phase 0 form. `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
+  `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
+- `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
+- `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying.
+- `tools/fdi_map.py`: validates `web/public/data/fdi-map.json` and generates the map, table and figures in
+  `web/src/pages/fdi-map.astro`; CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's
+  share images from the built site.
 - `tools/fingerprint_assets.sh`: CI-only cache busting; adds `?v=<content hash>` to every `assets/...` URL in the
-  published copy, so browsers fetch changed CSS and images without a cache clear. It rewrites files in place: don't
-  run it on your working copy.
-- `.github/workflows/deploy.yml`: runs the checker, fingerprints asset URLs, then publishes `site/` to GitHub Pages.
-- `docs/`: ARCHITECTURE, DEPLOYMENT (DNS/HTTPS), OPERATIONS (update, roll back, troubleshoot), DECISIONS
-  (design records D1-D7), and `docs/events/` (event material, e.g. the Luma pack for Summit 2027).
+  built copy, so browsers fetch changed CSS and images without a cache clear. It rewrites files in place: run it only
+  on `web/dist` in CI.
+- `.github/workflows/deploy.yml`: GitHub Pages (until `HOSTING=firebase`): builds, checks, fingerprints, publishes
+  `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every push and PR; with `HOSTING=firebase`
+  deploys the API to Cloud Run and the site to Firebase Hosting (`firebase.json`, `firestore.rules`).
+- `docs/`: ARCHITECTURE, DEPLOYMENT (DNS/HTTPS), OPERATIONS (update, roll back, troubleshoot), TICKETING (Stripe,
+  Google Cloud setup, deploy, ticket operations), DECISIONS (design records), and `docs/events/` (event material,
+  e.g. the Luma pack for Summit 2027).
 
 Pages: `index`, `guardian` (Metatron Guardian landing), `wildfire` (Guardian Uriel), `guardian-aurora`, `technology-stack`,
 `digital-twin`, `exhibitions`, `summit-2027`, `fdi-map` (FDI map; generated, see `docs/fdi-map.md`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
-describe what the site really collects, so update it when a form, payment flow or service provider changes). Product rules for Guardian: `docs/METATRON_GUARDIAN.md`
+describe what the site really collects, so update it when a form, payment flow or service provider changes; its
+tickets paragraphs switch with `PUBLIC_API_BASE`), and, outside the nav and not indexed, `ticket` (an attendee's
+ticket, opened from their email) and `admin` (staff). Product rules for Guardian: `docs/METATRON_GUARDIAN.md`
 and decision D8 (Guardian Aurora is conceptual and non-operational; readiness labels; no unverified performance claims).
 
 ## Commands
 ```bash
-cd site && python -m http.server 8000   # preview at http://localhost:8000
-python tools/check_site.py              # must report 0 problems before pushing
+cd web && npm ci && npm run dev         # preview at http://localhost:4321 (Phase 0: no API)
+cd web && npm run build                 # build web/dist; BUILD_DATE=2027-01-02 previews a later day
+python tools/check_site.py              # checks web/dist: must report 0 problems before pushing
 python tools/fdi_map.py --check         # FDI map data valid and page up to date
+cd api && npm ci && npm test            # tickets API tests; npm run dev runs it locally (in-memory, emails printed)
 ```
-There are no tests, package manager or dependencies beyond Python 3 for the checker.
+Node 22+ and Python 3. Local API + site together: `docs/TICKETING.md`, "Local development".
 
 ## Rules when editing
-- **Header and footer are copied into every page.** A nav change (adding/renaming a page) must be made in the
-  `<header class="site">` and `<footer class="site">` of *all* pages, kept identical, with `aria-current="page"`
-  on the current page's nav link. Exception: `privacy.html` is linked from the footer only (last link), not the header.
-- A new page: copy an existing page, then update `<title>`, `<meta name="description">`, the `og:` tags and the
-  `<link rel="canonical" href="https://www.archangx.com/<page>.html">`, add it to every nav, and add it to the
-  page table in `README.md`.
-- Styles go in `site/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
+- **Header and footer come from `web/src/layouts/Base.astro`; the nav from `web/src/data/nav.ts`.** Add or rename a
+  page there, once. A page passes `nav="<page>.html"` to `<Base>` to get `aria-current="page"`. `privacy.html` is in
+  the footer list only (last link), not the header.
+- A new page: copy an existing `web/src/pages/*.astro`, then set the `<Base>` props (`title`, `description`, `path`
+  for the canonical URL, `ogTitle`/`ogDescription`/`ogImage` if different, `nav`), add it to `nav.ts` if it belongs
+  in the nav, and add it to the page table in `README.md`.
+- Page text in `.astro` files is HTML, except that `{` and `}` start expressions: write them as `{"{"}` in text.
+  Keep existing inline scripts as `<script is:inline>` so they run as before.
+- Ticket tiers, prices shown, capacities and the free-until date: `api/src/tiers.json` only (the API and the page
+  read it). Charged prices come from the Stripe Price with the tier's `lookupKey`.
+- Styles go in `web/public/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
   `eyebrow`, `two`, ...) rather than adding inline styles.
-- No third-party fonts, scripts, analytics or embeds (decision D4). The one deliberate exception is the Summit
-  registration form in `summit-2027.html`, which POSTs to FormSubmit (`formsubmit.co`) and rejects personal email
-  domains. The contact form only opens a `mailto:` link; nothing is stored.
+- No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Phase 0 Summit
+  registration form (`RegisterDialog.astro`) POSTs to FormSubmit (`formsubmit.co`) and rejects personal email domains;
+  payment happens on Stripe's own pages (a redirect, no Stripe script on ours); `admin.html` (staff only) uses
+  Firebase Auth. React islands are bundled and self-hosted. The contact form only opens a `mailto:` link.
+- Never commit Stripe keys, `.env` files or service account keys. Secrets live in Secret Manager; GitHub uses
+  Workload Identity Federation (no key). Develop against a Stripe sandbox.
 - Biography content on `about.html` must come only from information Shahin has provided (decision D6). Don't
   invent degrees, roles or claims.
-- FDI map (decision D11): the page renders only from `site/data/fdi-map.json`; never type a statistic or edit a
+- FDI map (decision D11): the page renders only from `web/public/data/fdi-map.json`; never type a statistic or edit a
   generated block by hand. Every investor with links needs a source URL. The data is public: never add ArchangX's own
   investor shortlist, priorities or approach order, or the firm the validator excludes. Follow `docs/fdi-map.md`.
 - Reference assets as plain relative paths in double quotes (`href="assets/style.css"`, `url(emblem.png)`). Never
   add `?v=` version strings by hand; the deploy adds them.
 - Line endings are LF (`.gitattributes`); keep files UTF-8.
-- Run `python tools/check_site.py` after any change to links, images or page names. A failing check makes the
-  deploy fail and the live site stays unchanged.
+- Run `npm run build` (in `web/`) and `python tools/check_site.py` after any change to links, images or page names,
+  and `npm test` (in `api/`) after any change to the API or `tiers.json`. A failing check makes the deploy fail and
+  the live site stays unchanged.
 
 ## Publishing and rollback
 - Push to `main` = deploy to production. Use a feature branch (e.g. `feature/...`) for work that isn't ready and
   merge when it is.
-- Roll back with `git revert <commit> && git push`.
+- Roll back with `git revert <commit> && git push`. After the cutover, also `npx firebase-tools hosting:rollback`
+  (site) and Cloud Run revisions (API); see `docs/TICKETING.md`.
 - Domain DNS is at Squarespace (`www` CNAME to `archshahin.github.io`); don't touch MX/TXT records, as Google
   Workspace email depends on them. See `docs/DEPLOYMENT.md`.
 

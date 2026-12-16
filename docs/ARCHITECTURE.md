@@ -25,16 +25,20 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  E[Edit site/*.html<br/>or site/assets/] --> C[git commit + push<br/>to main]
+  E[Edit web/src/pages/*.astro<br/>or web/public/assets/] --> C[git commit + push<br/>to main]
   C --> A[GitHub Actions<br/>.github/workflows/deploy.yml]
-  A --> T{tools/check_site.py<br/>every link and file exists?}
+  A --> B[npm run build<br/>Astro: web/ to web/dist]
+  B --> T{tools/check_site.py<br/>every link and file exists?}
   T -- no --> X[Run fails,<br/>live site unchanged]
   T -- yes --> F[tools/fingerprint_assets.sh<br/>assets/x.css → assets/x.css?v=hash]
-  F --> U[Upload site/ as the<br/>Pages artifact]
+  F --> U[Upload web/dist as the<br/>Pages artifact]
   U --> D[deploy-pages:<br/>new version live in 1-2 min]
 ```
 
-The check runs before every publish, so a broken link or a missing image stops the deploy instead of reaching
+This is the path until the cutover to Google Cloud; afterwards `.github/workflows/deploy-gcp.yml` builds the same
+way and deploys to Firebase Hosting, plus the tickets API to Cloud Run (see [TICKETING.md](TICKETING.md) for that
+architecture). A nightly run rebuilds the site so date-dependent text (the Summit's "free until 31 December") stays
+current. The check runs before every publish, so a broken link or a missing image stops the deploy instead of reaching
 visitors. Concurrency is `cancel-in-progress`: if two pushes land close together, only the newest is published.
 
 **Caching.** GitHub Pages serves every file with `Cache-Control: max-age=600`, which we cannot change. Without help,
@@ -74,8 +78,12 @@ running on the **Technology Stack**, which the **Digital Twin** models. Those th
 ## 4. Repository layout
 
 ```
-site/                      everything that is published
-  index.html ... privacy.html   the pages (plain HTML, shared header, nav and footer)
+web/                       the website (Astro), built to web/dist
+  src/pages/*.astro        the pages (HTML in a shared layout); URL = <name>.html
+  src/layouts/Base.astro   <head>, header and footer of every page
+  src/data/nav.ts          the header and footer navigation
+  src/components/          React islands (tickets, ticket page, admin) and the Phase 0 registration form
+  public/                  copied as is into the build:
   assets/style.css         one stylesheet for all pages (brand palette and components)
   assets/logo.png          full logo, light backgrounds      (from Logo/Files/logo, 900 px)
   assets/logo-dark.png     full logo with white wordmark, dark backgrounds
@@ -84,9 +92,12 @@ site/                      everything that is published
   assets/sdc-io-*.jpg      SDC-IO architecture diagrams (Exhibitions slideshow)
   CNAME                    www.archangx.com (tells GitHub Pages the custom domain)
   .nojekyll                serve files as-is, no Jekyll processing
-tools/check_site.py        link and file checker, run locally and in CI
+api/                       tickets API (Node/TypeScript, Cloud Run, Firestore, Stripe); src/tiers.json = ticket tiers
+firebase.json, firestore.rules   Firebase Hosting (with /api/** to Cloud Run) and Firestore rules
+tools/check_site.py        link and file checker for the built site, run locally and in CI
 tools/fingerprint_assets.sh   cache busting: adds ?v=<hash> to asset URLs, CI only
-.github/workflows/deploy.yml   the publish pipeline
+.github/workflows/deploy.yml   publish to GitHub Pages (until the cutover)
+.github/workflows/deploy-gcp.yml   tests; deploy to Cloud Run and Firebase Hosting (after the cutover)
 docs/                      this documentation
 ```
 
@@ -94,8 +105,10 @@ docs/                      this documentation
 
 | Component | Responsibility | Owner / where to change it |
 |---|---|---|
-| Pages (`site/*.html`) | Content of each page | edit the HTML, push |
-| Stylesheet (`site/assets/style.css`) | Look and layout of every page | edit, push |
+| Pages (`web/src/pages/*.astro`) | Content of each page | edit the HTML, push |
+| Layout and nav (`web/src/layouts/Base.astro`, `web/src/data/nav.ts`) | Head, header and footer of every page | edit once, push |
+| Tickets API (`api/`) and tiers (`api/src/tiers.json`) | Sales rules, tickets, emails, check-in | [TICKETING.md](TICKETING.md) |
+| Stylesheet (`web/public/assets/style.css`) | Look and layout of every page | edit, push |
 | Contact form (`contact.html`) | Composes an email in the visitor's own mail app (`mailto:`); nothing is sent or stored by the site | inline script on the page |
 | Link checker (`tools/check_site.py`) | Blocks a deploy with a broken link or missing file | Python, no dependencies |
 | Asset fingerprinting (`tools/fingerprint_assets.sh`) | Gives changed CSS and images new URLs, so browsers never show stale styles | Bash, runs in CI only |
@@ -105,7 +118,10 @@ docs/                      this documentation
 
 ## 6. Security and privacy
 
-- No server-side code, database or user accounts: nothing to breach or patch on our side.
+- Until the tickets API goes live: no server-side code, database or user accounts. Afterwards the API on Cloud Run
+  and Firestore hold registrations and tickets (in Montréal); browsers cannot reach Firestore (`firestore.rules`),
+  staff sign in with ArchangX Google accounts, Stripe keys sit in Secret Manager, and GitHub deploys with Workload
+  Identity Federation (no stored key). Details: [TICKETING.md](TICKETING.md).
 - No cookies, analytics, trackers, external fonts or scripts: no third party sees the visitors.
 - The contact form never transmits data; it opens the visitor's own email app with a pre-filled message.
 - Exception: the Metatron Summit registration form (`summit-2027.html`) posts the registrant's details to
@@ -121,8 +137,9 @@ docs/                      this documentation
 
 ## 7. Cost
 
-US$0. GitHub Pages hosting, the CDN and the certificate are free for a public repository; the domain
-registration (Squarespace, renews 2027-07-28) is the only cost.
+US$0 on GitHub Pages: hosting, the CDN and the certificate are free for a public repository; the domain
+registration (Squarespace, renews 2027-07-28) is the only cost. With the tickets system on Google Cloud: about
+US$0-5 a month within the free quotas, plus Stripe's fees per sale (TICKETING.md, Cost).
 
 See also: [DEPLOYMENT.md](DEPLOYMENT.md) (DNS, HTTPS, first-time setup), [OPERATIONS.md](OPERATIONS.md)
 (updating content, troubleshooting, rollback), [DECISIONS.md](DECISIONS.md) (why this design).

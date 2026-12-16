@@ -12,7 +12,7 @@ No invitee is named as a speaker; add names only after each one confirms.
 | End | Tue 22 June 2027, 18:00 (America/Toronto). Hackathon 08:30-18:00 |
 | Location | Toronto, Ontario. Venue to be announced (choose "Location TBD") |
 | Visibility | Private until the venue and keynote are confirmed, then Public |
-| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Free: Canadian Space Agency, Telesat and MDA Space staff (official email; this continues in 2027), students worldwide (online) and the hackathon. Sponsors get exhibition space |
+| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Free: Canadian Space Agency, Telesat and MDA Space staff (official email; this continues in 2027), students worldwide (online) and the hackathon. Sponsors get exhibition space. **Paid passes are sold only on www.archangx.com (Stripe), not on Luma**: from 1 January, create no paid ticket types on Luma; keep Luma registration free with approval, and link to https://www.archangx.com/summit-2027.html#register for passes (decision D12, docs/TICKETING.md) |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
 | Hosts | ArchangX (calendar), Shahin Vakilinia |

@@ -1,0 +1,122 @@
+// The emails we send about attendance. Stripe sends the money ones itself (receipt, invoice, refund).
+import { cities, dayLabels, event, getTier } from "../tiers.js";
+import type { Order, Ticket } from "../types.js";
+
+export interface Rendered { subject: string; text: string; html: string }
+
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const money = (cents: number, currency = "cad") =>
+  new Intl.NumberFormat("en-CA", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+
+export const manageUrl = (siteUrl: string, t: Ticket) => `${siteUrl}/ticket.html#${t.manageToken}`;
+
+function layout(title: string, bodyHtml: string): string {
+  return `<!doctype html><html><body style="margin:0;background:#f7f8f6;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0f1412">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;border:1px solid #e2e6e1">
+<tr><td style="background:#0b110e;color:#fff;padding:20px 28px;border-radius:16px 16px 0 0;font-weight:700;letter-spacing:.08em">ARCHANGX · ${esc(event.name.toUpperCase())}</td></tr>
+<tr><td style="padding:28px">
+<h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">${esc(title)}</h1>
+${bodyHtml}
+<p style="color:#536059;font-size:14px;margin-top:28px">Questions? Reply to this email or write to <a href="mailto:${event.contactEmail}" style="color:#0f5a32">${event.contactEmail}</a>.</p>
+</td></tr></table>
+<p style="color:#536059;font-size:12px">ArchAngX Corp. · <a href="https://www.archangx.com/privacy.html" style="color:#536059">Privacy</a></p>
+</td></tr></table></body></html>`;
+}
+
+const button = (href: string, label: string) =>
+  `<p style="margin:24px 0"><a href="${esc(href)}" style="display:inline-block;background:#0f5a32;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:99px">${esc(label)}</a></p>`;
+
+function ticketRows(t: Ticket): [string, string][] {
+  const tier = getTier(t.tierId);
+  const city = cities[t.city as keyof typeof cities];
+  const rows: [string, string][] = [
+    ["Ticket", t.number], ["Name", t.attendee.name || "To be completed"], ["Pass", tier?.name ?? t.tierId],
+    ["Where and when", `${city.venue} · ${city.dates}`],
+  ];
+  if (t.attendee.days?.length) rows.push(["Days", dayLabels(t.attendee.days).join(", ")]);
+  return rows;
+}
+
+const table = (rows: [string, string][]) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:8px 0 16px">${rows.map(([k, v]) =>
+    `<tr><td style="padding:6px 12px 6px 0;color:#536059;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>`;
+const textTable = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+
+/** To the buyer after payment. Stripe sends the receipt and invoice separately. */
+export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket[]): Rendered {
+  const tier = getTier(order.tierId);
+  const rows: [string, string][] = [
+    ["Order", order.id], ["Passes", `${order.quantity} × ${tier?.name ?? order.tierId}`],
+    ...(order.amountDiscount ? [["Discount", `${money(order.amountDiscount, order.currency)}${order.promotionCode ? ` (code ${order.promotionCode})` : ""}`] as [string, string]] : []),
+    ...(order.amountTax ? [["Tax", money(order.amountTax, order.currency)] as [string, string]] : []),
+    ["Total paid", money(order.amountTotal ?? 0, order.currency)],
+    ...(order.invoiceNumber ? [["Invoice", order.invoiceNumber] as [string, string]] : []),
+  ];
+  const list = tickets.map(t => `${t.number}: ${t.attendee.name || "(attendee to be named)"} <${t.attendee.email}>`);
+  const pending = tickets.some(t => t.status === "pending_review");
+  const next = pending
+    ? "We review each registration and send each attendee their ticket by email once it is confirmed."
+    : "Each attendee receives their own ticket by email, with a QR code for the door.";
+  return {
+    subject: `Order confirmed: ${event.name} (${order.quantity} ${order.quantity === 1 ? "pass" : "passes"})`,
+    text: `Thank you, ${order.buyer.name}.\n\n${textTable(rows)}\n\nTickets:\n${list.join("\n")}\n\n${next}\n` +
+      (order.invoiceUrl ? `\nYour invoice and receipt: ${order.invoiceUrl}\n` : "\nStripe emails your receipt and invoice separately.\n"),
+    html: layout("Your order is confirmed", `<p>Thank you, ${esc(order.buyer.name)}.</p>${table(rows)}
+<p><b>Tickets</b></p><ul>${list.map(l => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(next)}</p>
+${order.invoiceUrl ? button(order.invoiceUrl, "View invoice and receipt") : "<p>Stripe emails your receipt and invoice separately.</p>"}`),
+  };
+}
+
+/** Free registration received, or paid ticket waiting for review. */
+export function registrationReceived(siteUrl: string, t: Ticket): Rendered {
+  const url = manageUrl(siteUrl, t);
+  return {
+    subject: `Registration received: ${event.name}, ${cities[t.city as keyof typeof cities].name}`,
+    text: `Hello ${t.attendee.name},\n\nThank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.\n\n${textTable(ticketRows(t))}\n\nSee or update your registration: ${url}\n`,
+    html: layout("Registration received", `<p>Hello ${esc(t.attendee.name)},</p><p>Thank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.</p>${table(ticketRows(t))}${button(url, "See or update your registration")}`),
+  };
+}
+
+/** Asks an attendee named by the buyer to add their days and other details. */
+export function completeDetails(siteUrl: string, t: Ticket, buyerName: string): Rendered {
+  const url = manageUrl(siteUrl, t);
+  return {
+    subject: `Your pass for ${event.name}: please add your details`,
+    text: `Hello ${t.attendee.name},\n\n${buyerName} has bought you a pass to ${event.name}.\nPlease tell us which days you will attend, and any dietary or accessibility needs: ${url}\n\n${textTable(ticketRows(t))}\n`,
+    html: layout("Please add your details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(buyerName)} has bought you a pass to ${esc(event.name)}. Please tell us which days you will attend, and any dietary or accessibility needs.</p>${table(ticketRows(t))}${button(url, "Add your details")}`),
+  };
+}
+
+/** The ticket itself, with the QR code inline (cid:qr) and the .ics attached by the caller. */
+export function ticketEmail(siteUrl: string, t: Ticket, kind: "ticket" | "reminder" = "ticket"): Rendered {
+  const url = manageUrl(siteUrl, t);
+  const city = cities[t.city as keyof typeof cities];
+  const title = kind === "reminder" ? `See you soon in ${city.name}` : "Your ticket";
+  const intro = kind === "reminder"
+    ? `${event.name} in ${city.name} is coming up (${city.dates}). Bring this QR code, on your phone or printed.`
+    : `Your registration is confirmed. Show this QR code at the entrance, on your phone or printed.`;
+  const missing = !t.detailsComplete ? " Please also tell us which days you will attend." : "";
+  return {
+    subject: kind === "reminder" ? `Reminder: ${event.name}, ${city.name}, ${city.dates}` : `Your ticket: ${event.name}, ${city.name} (${t.number})`,
+    text: `Hello ${t.attendee.name},\n\n${intro}${missing}\n\n${textTable(ticketRows(t))}\nCheck-in code: ${t.checkinCode}\n\nYour ticket and QR code: ${url}\nThe calendar file is attached.\n`,
+    html: layout(title, `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(intro + missing)}</p>
+<p style="text-align:center;margin:20px 0"><img src="cid:qr" width="220" height="220" alt="QR code for ticket ${esc(t.number)}" style="display:inline-block"></p>
+<p style="text-align:center;font:600 15px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em">${esc(t.number)}<br><span style="font-weight:400;color:#536059">Check-in code ${esc(t.checkinCode)}</span></p>
+${table(ticketRows(t))}${button(url, "Open your ticket")}<p style="color:#536059;font-size:14px">The calendar file is attached.</p>`),
+  };
+}
+
+/** Rejected, cancelled or refunded. Stripe sends its own refund receipt. */
+export function cancellation(siteUrl: string, t: Ticket, reason: string, refunded: number | null, currency: string): Rendered {
+  const refundLine = refunded ? `A refund of ${money(refunded, currency)} has been issued to your card; Stripe emails the refund receipt, and it usually arrives in 5 to 10 business days.` : "";
+  const body = t.status === "rejected"
+    ? "We are sorry: we could not confirm your registration."
+    : "Your ticket has been cancelled.";
+  return {
+    subject: `${t.status === "rejected" ? "Registration not confirmed" : "Ticket cancelled"}: ${event.name} (${t.number})`,
+    text: `Hello ${t.attendee.name},\n\n${body}${reason ? `\nReason: ${reason}` : ""}\n${refundLine}\n\n${textTable(ticketRows(t))}\n`,
+    html: layout(t.status === "rejected" ? "Registration not confirmed" : "Ticket cancelled",
+      `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(body)}</p>${reason ? `<p>Reason: ${esc(reason)}</p>` : ""}${refundLine ? `<p>${esc(refundLine)}</p>` : ""}${table(ticketRows(t))}`),
+  };
+}
