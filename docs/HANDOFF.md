@@ -33,6 +33,7 @@ For whoever continues this work, person or Claude session. Read this first, then
 | Frontend | Astro + React islands (not a full React or Next.js app) |
 | 1 January | Phase 0: Stripe Payment Links, no backend |
 | Receipts | Stripe sends the receipt and invoice (`invoice_creation`); the API sends confirmations, tickets with QR codes, reminders |
+| **No free passes (2026-12-15, later decision)** | All passes will be paid; discounts only through **promo codes**. The free tiers in `tiers.json` (partner agencies, hackathon, online), the free review step and the "free until 31 December" text are to be removed or changed: see "Pending change: no free passes" below. Not implemented yet |
 | Tax | Fixed tax rates per event city (Ontario HST 13%; Quebec GST 5% + QST 9.975%), not Stripe Tax; to be confirmed by the accountant |
 
 ## Still open: decisions only the business can make
@@ -45,6 +46,26 @@ For whoever continues this work, person or Claude session. Read this first, then
 4. Refund and cancellation policy text (none written yet). Stripe keeps its fee on refunds.
 5. Tax registrations (GST/HST, QST) and invoice wording: ask the accountant.
 6. The sending mailbox `tickets@archangx.com`: create it, or choose another address.
+
+## Pending change: no free passes (decided 2026-12-15, not implemented)
+Waiting for the user's answers:
+1. Does free registration until 31 December stop now or at the end of the month?
+2. Are the hackathon and student/online passes paid, at their own price, or dropped?
+3. Should partner promo codes be locked to email domains?
+
+Then:
+- `api/src/tiers.json`: remove the free tiers or turn them into paid tiers with their own `lookupKey` and price; set
+  `review: false`; drop `freeUntil` if free registration ends.
+- Summit page and home page copy (`web/src/pages/summit-2027.astro`, `index.astro`; meta descriptions): no more
+  "free until 31 December" or free passes. Mention promo codes.
+- `RegisterDialog.astro` (FormSubmit) is no longer needed for free tiers. Keep it only to collect attendee details
+  after a Payment Link purchase (`?paid=1`).
+- Emails and privacy policy: remove the wording about reviews and free registrations.
+- Luma packs in `docs/events/`.
+- Optional: promo codes locked to an email domain. The API would check the buyer's domain and pass
+  `discounts: [{ promotion_code }]` to Checkout instead of `allow_promotion_codes`.
+- Comparison with this change: Stripe and Luma Plus now cost the same per pass. Stripe + our system still wins on
+  company invoices, purchase on archangx.com, data ownership and domain-locked codes; Luma Plus wins on zero work.
 
 ## Steps left, in order
 
