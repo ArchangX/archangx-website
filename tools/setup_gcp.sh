@@ -4,7 +4,10 @@
 #
 #   bash tools/setup_gcp.sh staging                        project archangx-staging
 #   bash tools/setup_gcp.sh production                     project archangx-website
+#   bash tools/setup_gcp.sh staging pages-only             only the website, no ticketing: needs no billing account
 #   PROJECT=my-id bash tools/setup_gcp.sh staging          another project id
+#
+# After pages-only, run it again without "pages-only" once billing exists: it adds the rest.
 #
 # It creates the project (if missing), the Firestore database, the image store, the service accounts, keyless sign-in
 # for GitHub Actions, the Stripe secrets and the Firebase site. At the end it prints the GitHub variables and the DNS
@@ -12,10 +15,15 @@
 set -euo pipefail
 
 ENVIRONMENT="${1:-}"
+case "${2:-}" in
+  "") PAGES="" ;;
+  pages-only) PAGES=1 ;;
+  *) echo "unknown option: $2" >&2; exit 2 ;;
+esac
 case "$ENVIRONMENT" in
   staging)    PROJECT="${PROJECT:-archangx-staging}"; DOMAIN="${DOMAIN:-staging.archangx.com}" ;;
   production) PROJECT="${PROJECT:-archangx-website}"; DOMAIN="${DOMAIN:-www.archangx.com}" ;;
-  *) echo "usage: bash tools/setup_gcp.sh staging|production" >&2; exit 2 ;;
+  *) echo "usage: bash tools/setup_gcp.sh staging|production [pages-only]" >&2; exit 2 ;;
 esac
 REGION=northamerica-northeast1            # Montreal: attendee data stays in Canada
 REPO=ArchangX/archangx-website
@@ -34,7 +42,7 @@ google() { # google METHOD URL [BODY]
 }
 
 echo "Account:     $(gcloud config get-value account 2>/dev/null)"
-echo "Environment: $ENVIRONMENT"
+echo "Environment: $ENVIRONMENT${PAGES:+ (website only, no ticketing)}"
 echo "Project:     $PROJECT"
 echo "Address:     https://$PROJECT.web.app, later https://$DOMAIN"
 read -rp "Set this up? Type yes: " ok; [ "$ok" = yes ] || exit 1
@@ -46,6 +54,7 @@ if ! gcloud projects describe "$PROJECT" >/dev/null 2>&1; then
 fi
 gcloud config set project "$PROJECT" --quiet
 
+if [ -z "$PAGES" ]; then
 step "Billing"
 if [ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)')" != True ]; then
   if [ -z "${BILLING_ACCOUNT:-}" ]; then
@@ -54,19 +63,23 @@ if [ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEnabl
       gcloud billing accounts list
       echo "Found ${#accounts[@]} open billing accounts. Create one at https://console.cloud.google.com/billing, or choose one:" >&2
       echo "  BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX bash tools/setup_gcp.sh $ENVIRONMENT" >&2
+      echo "Or publish only the website for now: bash tools/setup_gcp.sh $ENVIRONMENT pages-only" >&2
       exit 1
     fi
     BILLING_ACCOUNT="${accounts[0]}"
   fi
   gcloud billing projects link "$PROJECT" --billing-account="$BILLING_ACCOUNT"
 fi
+fi # not pages-only
 
 step "APIs (a minute or two)"
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
+  cloudresourcemanager.googleapis.com firebase.googleapis.com firebasehosting.googleapis.com identitytoolkit.googleapis.com
+
+if [ -z "$PAGES" ]; then
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com \
-  secretmanager.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
-  cloudresourcemanager.googleapis.com gmail.googleapis.com sheets.googleapis.com cloudscheduler.googleapis.com \
-  firebase.googleapis.com firebasehosting.googleapis.com firebaserules.googleapis.com identitytoolkit.googleapis.com \
-  billingbudgets.googleapis.com
+  secretmanager.googleapis.com gmail.googleapis.com sheets.googleapis.com cloudscheduler.googleapis.com \
+  firebaserules.googleapis.com billingbudgets.googleapis.com
 
 step "Budget alert (it warns by email; it does not stop spending)"
 billing=$(gcloud billing projects describe "$PROJECT" --format='value(billingAccountName.basename())')
@@ -90,20 +103,23 @@ cat > "$policy" <<'JSON'
  {"name": "keep-recent", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 3}}]
 JSON
 gcloud artifacts repositories set-cleanup-policies tickets --location="$REGION" --policy="$policy" --no-dry-run >/dev/null
+fi # not pages-only
 
 step "Service accounts"
 make_sa() { gcloud iam service-accounts describe "$1@$PROJECT.iam.gserviceaccount.com" >/dev/null 2>&1 || gcloud iam service-accounts create "$1" --display-name="$2"; }
-make_sa tickets-api "Tickets API (Cloud Run)"
 make_sa github-deployer "GitHub Actions deployer ($ENVIRONMENT)"
-make_sa tickets-scheduler "Cloud Scheduler for tickets"
 grant() { retry gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$1" --role="$2" --condition=None --quiet >/dev/null; note "$2 -> ${1%%@*}"; }
+for r in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer; do grant "$DEPLOYER" "$r"; done
+if [ -z "$PAGES" ]; then
+make_sa tickets-api "Tickets API (Cloud Run)"
+make_sa tickets-scheduler "Cloud Scheduler for tickets"
 for r in roles/datastore.user roles/firebaseauth.viewer; do grant "$RUNTIME" "$r"; done
 # datastore.indexAdmin lets a deploy see that the database exists; it can't read what is in it
-for r in roles/run.admin roles/artifactregistry.writer roles/firebasehosting.admin roles/firebaserules.admin \
-         roles/datastore.indexAdmin roles/serviceusage.serviceUsageConsumer; do grant "$DEPLOYER" "$r"; done
+for r in roles/run.admin roles/artifactregistry.writer roles/firebaserules.admin roles/datastore.indexAdmin; do grant "$DEPLOYER" "$r"; done
 on_runtime() { retry gcloud iam service-accounts add-iam-policy-binding "$RUNTIME" --member="serviceAccount:$1" --role="$2" --quiet >/dev/null; }
 on_runtime "$RUNTIME" roles/iam.serviceAccountTokenCreator   # signs its own Gmail token, so there is no key file
 on_runtime "$DEPLOYER" roles/iam.serviceAccountUser          # may deploy the API as this account
+fi # not pages-only
 
 step "Keyless sign-in for GitHub (only $REPO, only its '$ENVIRONMENT' environment)"
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 \
@@ -118,6 +134,7 @@ retry gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER" --role=role
   --member="principalSet://iam.googleapis.com/$pool/attribute.repository/$REPO" --quiet >/dev/null
 provider=$(gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github --format='value(name)')
 
+if [ -z "$PAGES" ]; then
 step "Stripe secrets"
 has_secret() { [ -n "$(gcloud secrets versions list "$1" --filter='state=enabled' --limit=1 --format='value(name)' 2>/dev/null)" ]; }
 save_secret() { # reads the value from stdin
@@ -146,11 +163,16 @@ has_secret stripe-secret-key || printf '%s' "$stripe_key" | save_secret stripe-s
 for s in stripe-secret-key stripe-webhook-secret; do
   retry gcloud secrets add-iam-policy-binding "$s" --member="serviceAccount:$RUNTIME" --role=roles/secretmanager.secretAccessor --quiet >/dev/null
 done
+fi # not pages-only
 
 step "Firebase"
 fb=https://firebase.googleapis.com/v1beta1/projects/$PROJECT
 if [ "$(google GET "$fb" | json '"projectId" in d')" != True ]; then
-  answer=$(google POST "$fb:addFirebase" '{}')
+  for n in 1 2 3 4; do # a newly enabled API can refuse for a minute
+    answer=$(google POST "$fb:addFirebase" '{}')
+    [ "$(json '"error" in d' <<<"$answer")" = True ] || break
+    note "waiting, then trying again ($n)"; sleep 15
+  done
   if [ "$(json '"error" in d' <<<"$answer")" = True ]; then
     echo "Firebase refused: $(json 'd["error"]["message"]' <<<"$answer")" >&2
     echo "Open https://console.firebase.google.com, choose 'Add Firebase to Google Cloud project', pick $PROJECT and accept the terms. Then run this again." >&2
@@ -174,7 +196,7 @@ import json, sys
 d = json.load(sys.stdin)
 for group in d.get("requiredDnsUpdates", {}).get("desired", []):
     for r in group.get("records", []):
-        print("  %-6s %s  ->  %s" % (r.get("type"), r.get("domainName"), r.get("rdata")))')
+        print("  %-6s %s  ->  %s" % (r.get("type"), r.get("domainName"), r.get("rdata")))') || dns=""
 fi
 
 step "Done. GitHub environment '$ENVIRONMENT': variables (none is secret)"
@@ -182,15 +204,15 @@ cat <<VARS
 GCP_PROJECT_ID=$PROJECT
 WIF_PROVIDER=$provider
 DEPLOY_SA=$DEPLOYER
-RUNTIME_SA=$RUNTIME
-SCHEDULER_SA=$SCHEDULER
 SITE_URL=https://$PROJECT.web.app
 FIREBASE_API_KEY=$(json 'd["apiKey"]' <<<"$web")
 FIREBASE_AUTH_DOMAIN=$(json 'd["authDomain"]' <<<"$web")
 VARS
+if [ -n "$PAGES" ]; then echo "PAGES_ONLY=on"; else printf 'RUNTIME_SA=%s\nSCHEDULER_SA=%s\n' "$RUNTIME" "$SCHEDULER"; fi
 if [ "$ENVIRONMENT" = staging ]; then
   step "DNS at Squarespace: add this, and change nothing else"
   echo "${dns:-  Not ready yet: see https://console.firebase.google.com/project/$PROJECT/hosting/sites}"
 fi
+[ -z "$PAGES" ] || exit 0
 step "One step by hand: staff sign-in"
 echo "  https://console.firebase.google.com/project/$PROJECT/authentication > Get started > Google > Enable"

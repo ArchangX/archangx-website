@@ -130,6 +130,9 @@ Two projects, so a test can never touch real attendees and each has its own free
    It creates the project, budget alert, Firestore, service accounts, keyless GitHub sign-in, Stripe webhook, secrets
    and Firebase site. It asks for the Stripe key and stores it only in Secret Manager, then prints the GitHub
    variables (§5) and the DNS record. It is safe to run again.
+   **No billing account yet?** `bash archangx-website/tools/setup_gcp.sh staging pages-only` publishes only the website,
+   without ticketing (`PAGES_ONLY=on`). Once billing exists, run it without `pages-only`, add the new variables and
+   delete `PAGES_ONLY`.
 3. **Staff sign-in**: Firebase console → Authentication → *Get started* → **Google** → enable; then Settings →
    Authorized domains: add the environment's address.
 4. **Staff Sheet** (optional): create a Google Sheet with a first tab named `Log` and the header row from
@@ -174,6 +177,7 @@ script prints the first eight.
 | Variable | Value |
 |---|---|
 | `GCP_PROJECT_ID`, `WIF_PROVIDER`, `DEPLOY_SA`, `RUNTIME_SA`, `SCHEDULER_SA`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` | from the script |
+| `PAGES_ONLY` | `on`: deploy only the website, without the API, ticketing or the staff page. Delete it to turn ticketing on |
 | `SITE_URL` | the script's value at first; the environment's own address once its DNS works |
 | `EMAIL_MODE` | `log` at first, then `gmail` (§3, Email) |
 | `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`; everyone else is only logged. Empty in production |

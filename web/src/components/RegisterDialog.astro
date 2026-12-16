@@ -2,8 +2,11 @@
 // Phase 0 registration form (no tickets API yet): sends each registration by email through FormSubmit.
 // Also collects attendee details after a Stripe Payment Link purchase (summit-2027.html?paid=1#register).
 // Replaced by the TicketPicker island once PUBLIC_API_BASE is set at build time.
+// `free`: registration is still free, so a link to #register opens the form. On the test site nothing is sent.
+const { free } = Astro.props;
+const staging = import.meta.env.PUBLIC_STAGING === "1";
 ---
-<dialog id="register-dialog" aria-labelledby="rg-title">
+<dialog id="register-dialog" aria-labelledby="rg-title" data-free={free ? "" : undefined} data-test={staging ? "" : undefined}>
   <form class="contact" id="register-form" novalidate>
     <div class="dialog-head"><h3 id="rg-title">Register: Metatron Summit 2027</h3>
       <button type="button" class="dialog-close" aria-label="Close" data-close-register>×</button></div>
@@ -53,7 +56,8 @@
     form.elements.paid.value = "yes";
     document.getElementById("rg-paid").hidden = false;
   }
-  if (location.hash === "#register" && dlg.showModal) dlg.showModal();
+  const paidReturn = new URLSearchParams(location.search).get("paid") === "1";
+  if (location.hash === "#register" && (paidReturn || "free" in dlg.dataset) && dlg.showModal) dlg.showModal();
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = form.elements, v = n => f[n].value.trim();
@@ -69,6 +73,7 @@
     if (v("linkedin") && !/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(v("linkedin"))) { say("Please enter a LinkedIn link (https://www.linkedin.com/in/…) or leave it empty.", false); f.linkedin.focus(); return; }
     if (!days.length) { say("Please choose at least one day.", false); return; }
     if (v("_honey")) return;
+    if ("test" in dlg.dataset) { say("Test site: the form is filled in correctly. Nothing was sent.", true); return; }
     btn.disabled = true; say("Sending…", true);
     try {
       const r = await fetch("https://formsubmit.co/ajax/shahin.vakilinia@archangx.com", {
