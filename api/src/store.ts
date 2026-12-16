@@ -8,7 +8,7 @@ export type Reserve = "ok" | "sold_out";
 export interface Store {
   /** Saves a pending order and holds `order.quantity` seats, unless that would pass `capacity`. */
   createPendingOrder(order: Order, capacity: number): Promise<Reserve>;
-  /** Saves an order as is, without touching seat counts (invoices, backfill). */
+  /** Saves an order as is, without touching seat counts (backfill). */
   saveOrder(order: Order): Promise<void>;
   getOrder(id: string): Promise<Order | null>;
   updateOrder(id: string, patch: Partial<Order>): Promise<void>;
@@ -21,7 +21,7 @@ export interface Store {
     Promise<{ order: Order; tickets: Ticket[]; already: boolean } | null>;
   /** pending -> expired or failed, releasing the held seats. False if the order was not pending. */
   closeOrder(id: string, status: Extract<OrderStatus, "expired" | "failed">): Promise<boolean>;
-  /** Creates tickets that take seats directly (free registrations, invoices, backfill). */
+  /** Creates tickets that take seats directly (free registrations, staff tickets, backfill). */
   createTickets(tickets: NewTicket[], capacity: number): Promise<Ticket[] | "sold_out">;
   getTicket(id: string): Promise<Ticket | null>;
   getTicketByManageToken(token: string): Promise<Ticket | null>;

@@ -1,4 +1,4 @@
-// The emails we send about attendance. Stripe sends the money ones itself (receipt, invoice, refund).
+// The emails we send about attendance. Stripe sends the money ones itself (receipt, refund receipt).
 import { cities, dayLabels, event, getTier } from "../tiers.js";
 import type { Order, Ticket } from "../types.js";
 
@@ -43,7 +43,7 @@ const table = (rows: [string, string][]) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#536059;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>`;
 const textTable = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join("\n");
 
-/** To the buyer after payment. Stripe sends the receipt and invoice separately. */
+/** To the buyer after payment. Stripe sends the receipt separately. */
 export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket[]): Rendered {
   const tier = getTier(order.tierId);
   const rows: [string, string][] = [
@@ -51,7 +51,6 @@ export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket
     ...(order.amountDiscount ? [["Discount", `${money(order.amountDiscount, order.currency)}${order.promotionCode ? ` (code ${order.promotionCode})` : ""}`] as [string, string]] : []),
     ...(order.amountTax ? [["Tax", money(order.amountTax, order.currency)] as [string, string]] : []),
     ["Total paid", money(order.amountTotal ?? 0, order.currency)],
-    ...(order.invoiceNumber ? [["Invoice", order.invoiceNumber] as [string, string]] : []),
   ];
   const list = tickets.map(t => `${t.number}: ${t.attendee.name || "(attendee to be named)"} <${t.attendee.email}>`);
   const pending = tickets.some(t => t.status === "pending_review");
@@ -61,10 +60,10 @@ export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket
   return {
     subject: `Order confirmed: ${event.name} (${order.quantity} ${order.quantity === 1 ? "pass" : "passes"})`,
     text: `Thank you, ${order.buyer.name}.\n\n${textTable(rows)}\n\nTickets:\n${list.join("\n")}\n\n${next}\n` +
-      (order.invoiceUrl ? `\nYour invoice and receipt: ${order.invoiceUrl}\n` : "\nStripe emails your receipt and invoice separately.\n"),
+      (order.receiptUrl ? `\nYour receipt: ${order.receiptUrl}\n` : "\nStripe emails your receipt separately.\n"),
     html: layout("Your order is confirmed", `<p>Thank you, ${esc(order.buyer.name)}.</p>${table(rows)}
 <p><b>Tickets</b></p><ul>${list.map(l => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(next)}</p>
-${order.invoiceUrl ? button(order.invoiceUrl, "View invoice and receipt") : "<p>Stripe emails your receipt and invoice separately.</p>"}`),
+${order.receiptUrl ? button(order.receiptUrl, "View your receipt") : "<p>Stripe emails your receipt separately.</p>"}`),
   };
 }
 
@@ -83,8 +82,20 @@ export function completeDetails(siteUrl: string, t: Ticket, buyerName: string): 
   const url = manageUrl(siteUrl, t);
   return {
     subject: `Your pass for ${event.name}: please add your details`,
-    text: `Hello ${t.attendee.name},\n\n${buyerName} has bought you a pass to ${event.name}.\nPlease tell us which days you will attend, and any dietary or accessibility needs: ${url}\n\n${textTable(ticketRows(t))}\n`,
-    html: layout("Please add your details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(buyerName)} has bought you a pass to ${esc(event.name)}. Please tell us which days you will attend, and any dietary or accessibility needs.</p>${table(ticketRows(t))}${button(url, "Add your details")}`),
+    text: `Hello ${t.attendee.name},\n\n${buyerName} has bought you a pass to ${event.name}.\nPlease check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs: ${url}\n\n${textTable(ticketRows(t))}\n`,
+    html: layout("Please add your details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(buyerName)} has bought you a pass to ${esc(event.name)}. Please check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs.</p>${table(ticketRows(t))}${button(url, "Add your details")}`),
+  };
+}
+
+/** Before the badge deadline, to attendees who have not completed their details. */
+export function detailsReminder(siteUrl: string, t: Ticket, deadline: string): Rendered {
+  const url = manageUrl(siteUrl, t);
+  const city = cities[t.city as keyof typeof cities];
+  const line = `We print badges for ${event.name} in ${city.name} soon. Please check your name, organization and job title, and tell us which days you will attend, by ${deadline}.`;
+  return {
+    subject: `Your badge for ${event.name}, ${city.name}: please check your details by ${deadline}`,
+    text: `Hello ${t.attendee.name},\n\n${line}\n\n${url}\n\n${textTable(ticketRows(t))}\n`,
+    html: layout("Please check your badge details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(line)}</p>${table(ticketRows(t))}${button(url, "Check your details")}`),
   };
 }
 
@@ -96,7 +107,7 @@ export function ticketEmail(siteUrl: string, t: Ticket, kind: "ticket" | "remind
   const intro = kind === "reminder"
     ? `${event.name} in ${city.name} is coming up (${city.dates}). Bring this QR code, on your phone or printed.`
     : `Your registration is confirmed. Show this QR code at the entrance, on your phone or printed.`;
-  const missing = !t.detailsComplete ? " Please also tell us which days you will attend." : "";
+  const missing = !t.detailsComplete ? " Please also open your ticket to check the name on your badge and tell us which days you will attend." : "";
   return {
     subject: kind === "reminder" ? `Reminder: ${event.name}, ${city.name}, ${city.dates}` : `Your ticket: ${event.name}, ${city.name} (${t.number})`,
     text: `Hello ${t.attendee.name},\n\n${intro}${missing}\n\n${textTable(ticketRows(t))}\nCheck-in code: ${t.checkinCode}\n\nYour ticket and QR code: ${url}\nThe calendar file is attached.\n`,

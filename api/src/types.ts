@@ -14,7 +14,13 @@ export interface Attendee {
   days?: string[];
   evening?: string;
   notes?: string;
+  /** How the name appears in large type on the badge (e.g. "Liz"); the first word of `name` if empty. */
+  badgeName?: string;
 }
+
+/** The band printed on a badge. Attendees buy passes; the others are tickets staff create in admin.html. */
+export const BADGE_KINDS = ["attendee", "speaker", "staff", "sponsor", "press", "volunteer"] as const;
+export type BadgeKind = (typeof BADGE_KINDS)[number];
 
 export interface EmailLog { type: string; at: string; ok: boolean; error?: string }
 
@@ -25,7 +31,7 @@ export interface Ticket {
   tierId: string;
   city: string;
   status: TicketStatus;
-  source: "checkout" | "register" | "invoice" | "backfill";
+  source: "checkout" | "register" | "backfill" | "staff";
   orderId: string | null;
   buyerEmail: string | null;
   attendee: Attendee;
@@ -43,6 +49,12 @@ export interface Ticket {
   approvedAt?: string | null;
   checkedInAt?: string | null;
   statusReason?: string | null;
+  /** Badge band; "attendee" if not set. */
+  badgeKind?: BadgeKind;
+  /** When the badge was last printed; cleared when the attendee changes what is on it, so it shows up for reprinting. */
+  badgePrintedAt?: string | null;
+  /** Staff member who created the ticket (source "staff"). */
+  createdBy?: string | null;
   emails: EmailLog[];
 }
 
@@ -57,9 +69,8 @@ export interface Order {
   attendees: Attendee[];
   stripeSessionId?: string | null;
   paymentIntentId?: string | null;
-  invoiceId?: string | null;
-  invoiceNumber?: string | null;
-  invoiceUrl?: string | null;
+  /** Stripe's receipt page for the payment. Stripe also emails the receipt itself. */
+  receiptUrl?: string | null;
   currency: string;
   amountSubtotal?: number;
   amountDiscount?: number;
@@ -79,9 +90,7 @@ export type NewTicket = Omit<Ticket, "id" | "number" | "createdAt" | "updatedAt"
 
 export interface PaidInfo {
   paymentIntentId: string | null;
-  invoiceId: string | null;
-  invoiceNumber: string | null;
-  invoiceUrl: string | null;
+  receiptUrl: string | null;
   amountSubtotal: number;
   amountDiscount: number;
   amountTax: number;

@@ -110,6 +110,8 @@ strings are in `tools/fdi_map.py` and the page.
 
 ## D12. Tickets: Stripe for payments, Firestore for attendees (2026-12-15)
 
+*(Narrowed by D14: two events, paid passes only, receipts instead of invoices, printed badges.)*
+
 **Context.** From 1 January 2027 Summit passes are paid (from CA$2,499), with several tiers, promo codes, free tiers
 for partner agencies, students and the hackathon, and a review of each registration.
 **Options.** Shopify (a retail store: tickets need a third-party app, a monthly plan and a second storefront);
@@ -144,3 +146,20 @@ without the API (Phase 0), and a nightly rebuild keeps date-dependent text curre
 HTML (verified page by page). The site, API and data all live in one Google Cloud project, deployed with keyless
 GitHub sign-in (Workload Identity Federation).
 **Revisit when.** The site needs server-rendered pages, or a French version (Astro i18n routing).
+
+## D14. Two events, paid passes only, receipts, printed badges (2026-12-15)
+
+**Context.** After D12 the business narrowed the scope: only the two Summit events (Toronto and Montreal 2027); no
+free passes (the partner-agency, hackathon and online tiers go); discounts only through promo codes; a receipt is
+enough, no company invoices; and printed badges for every attendee. Eventbrite (about CA$90 more per CA$2,499
+pass), Luma Plus (same fees, ready-made check-in) and Payment Links alone (no QR or badge data) were compared again.
+**Decision.** Keep the custom system (D12), narrowed: two paid tiers in `tiers.json`; Checkout without
+`invoice_creation` or tax-ID collection (Stripe's receipt email, linked from our order confirmation); the
+purchase-order invoice path removed. Badges are printed from `admin.html` (4 × 3 in, a Letter sheet of 6 or one per
+label) with the ticket's QR code; attendees set the name on their badge on their ticket page by a badge deadline
+(14 days before their event), with reminders; staff create speaker, staff, sponsor, press and volunteer tickets.
+The free-until-31-December registration stays, as the live site promises. The review machinery stays in the code
+(`review` per tier) but no tier uses it.
+**Why.** Badges need clean per-attendee details and one QR for badge and check-in: the custom system already holds
+both, so badges cost a page, not a new tool. It keeps the lowest fees and the purchase on our own site.
+**Revisit when.** More events are planned, or companies ask for invoices (turn `invoice_creation` back on).

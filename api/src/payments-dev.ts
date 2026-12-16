@@ -7,7 +7,7 @@ import type { Tier } from "./tiers.js";
 import type { Order, PaidInfo } from "./types.js";
 
 export const DEV_PRICE = 249900;
-const TAX: Record<string, number> = { toronto: 0.13, montreal: 0.14975, online: 0 };
+const TAX: Record<string, number> = { toronto: 0.13, montreal: 0.14975 };
 
 export function devPayments(config: Config): Payments & { quote(orderId: string, promo: string): PaidInfo | null } {
   const orders = new Map<string, { quantity: number; city: string; promo: string }>();
@@ -17,8 +17,7 @@ export function devPayments(config: Config): Payments & { quote(orderId: string,
     const subtotal = DEV_PRICE * o.quantity;
     const discount = promo.toUpperCase() === "PARTNER10" ? Math.round(subtotal * 0.1) : 0;
     const tax = Math.round((subtotal - discount) * (TAX[o.city] ?? 0));
-    return { paymentIntentId: "pi_dev_" + orderId, invoiceId: null, invoiceNumber: "DEV-" + orderId.slice(-6).toUpperCase(),
-      invoiceUrl: null, amountSubtotal: subtotal, amountDiscount: discount, amountTax: tax, amountTotal: subtotal - discount + tax,
+    return { paymentIntentId: "pi_dev_" + orderId, receiptUrl: null, amountSubtotal: subtotal, amountDiscount: discount, amountTax: tax, amountTotal: subtotal - discount + tax,
       promotionCode: discount ? promo.toUpperCase() : null };
   };
   return {

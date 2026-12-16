@@ -95,6 +95,21 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     await staff(c);
     return c.body(await service.csv(), 200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="tickets.csv"' });
   });
+  app.post("/api/admin/tickets", async c => c.json(await service.createStaffTicket(await body(c), await staff(c)), 201));
+  app.post("/api/admin/tickets/:id/badge", async c => {
+    await staff(c);
+    return c.json(await service.setBadgeKind(c.req.param("id"), String(((await body(c)) as { kind?: string }).kind ?? "")));
+  });
+  app.get("/api/admin/badges", async c => {
+    await staff(c);
+    const ids = (c.req.query("ids") ?? "").split(",").map(s => s.trim()).filter(Boolean);
+    return c.json({ badges: await service.badges({ city: c.req.query("city") || undefined, ids, unprinted: c.req.query("unprinted") === "1" }) });
+  });
+  app.post("/api/admin/badges/printed", async c => {
+    await staff(c);
+    const ids = ((await body(c)) as { ids?: unknown }).ids;
+    return c.json(await service.markBadgesPrinted(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : []));
+  });
   app.post("/api/admin/tickets/:id/approve", async c => c.json(await service.approve(c.req.param("id"), await staff(c))));
   app.post("/api/admin/tickets/:id/cancel", async c => {
     const who = await staff(c);

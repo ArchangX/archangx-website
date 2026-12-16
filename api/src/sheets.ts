@@ -9,12 +9,12 @@ import type { Order, Ticket } from "./types.js";
 export interface SheetLog { log(action: string, t: Ticket, order?: Order | null): Promise<void> }
 
 export const HEADER = ["Time", "Action", "Ticket", "Status", "Tier", "City", "Name", "Email", "Organization", "Role",
-  "Days", "Amount paid", "Order", "Promo code", "Source"];
+  "Days", "Amount paid", "Order", "Promo code", "Source", "Badge"];
 
 export function row(action: string, t: Ticket, order?: Order | null): (string | number)[] {
   return [new Date().toISOString(), action, t.number, t.status, getTier(t.tierId)?.name ?? t.tierId, t.city,
     t.attendee.name, t.attendee.email, t.attendee.organization, t.attendee.role, (t.attendee.days ?? []).join("; "),
-    t.amountPaid / 100, t.orderId ?? "", order?.promotionCode ?? "", t.source];
+    t.amountPaid / 100, t.orderId ?? "", order?.promotionCode ?? "", t.source, t.badgeKind ?? "attendee"];
 }
 
 export function makeSheetLog(config: Config): SheetLog {

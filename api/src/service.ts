@@ -8,9 +8,9 @@ import * as T from "./email/templates.js";
 import type { Payments } from "./payments.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
-import { ics, qrPng } from "./ticket-media.js";
-import { cities, days as dayNames, emailProblem, event, getTier, saleMode, tiers, type Tier } from "./tiers.js";
-import { ACTIVE, type Attendee, type NewTicket, type Order, type Ticket } from "./types.js";
+import { ics, qrPng, qrSvg } from "./ticket-media.js";
+import { cities, days as dayNames, emailProblem, event, getTier, isEmail, saleMode, tiers, type Tier } from "./tiers.js";
+import { ACTIVE, BADGE_KINDS, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
   constructor(public status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502, message: string) { super(message); }
@@ -21,6 +21,17 @@ export interface Deps { config: Config; store: Store; payments: Payments; mailer
 const EVENING = ["No", "Yes", "Yes, with family"];
 const PHONE = /^[0-9 +.()/-]{7,25}$/;
 const LINKEDIN = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i;
+const DAY_MS = 86_400_000;
+
+/** Attendees complete their badge details by this date: `badgeDeadlineDays` before their city's event. */
+export function badgeDeadline(city: string): Date {
+  const c = cities[city as keyof typeof cities];
+  return new Date(new Date(c.start).getTime() - (event.badgeDeadlineDays ?? 14) * DAY_MS);
+}
+const longDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: event.timezone });
+
+/** The large first line of a badge. */
+export const badgeFirstLine = (a: Attendee) => (a.badgeName || a.name.split(/\s+/)[0] || "").trim();
 
 function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -52,11 +63,13 @@ export function readDetails(r: Record<string, unknown>, tier: Tier, required: bo
   const d = Array.isArray(r.days) ? r.days.filter((x): x is string => typeof x === "string") : [];
   const chosen = d.filter(x => (tier.days as string[]).includes(x));
   if (required && !chosen.length) throw new HttpError(400, "Please choose at least one day.");
+  const badgeName = str(r.badgeName, 30);
   const evening = str(r.evening, 40);
   if (evening && !EVENING.includes(evening)) throw new HttpError(400, "Please choose an evening option.");
   if ("phone" in r) out.phone = phone;
   if ("linkedin" in r) out.linkedin = linkedin;
   if ("notes" in r) out.notes = notes;
+  if ("badgeName" in r) out.badgeName = badgeName;
   if ("days" in r) out.days = chosen;
   if ("evening" in r) out.evening = evening || "No";
   return out;
@@ -193,9 +206,6 @@ export class TicketService {
       case "charge.refunded":
         result = await this.refunded(ev.data.object);
         break;
-      case "invoice.paid":
-        result = await this.invoicePaid(ev.data.object);
-        break;
     }
     await this.d.store.markEvent(ev.id, ev.type);
     return result;
@@ -246,36 +256,6 @@ export class TicketService {
     return `refunded ${n}`;
   }
 
-  /** A Stripe invoice that staff created for a purchase order (metadata tierId and quantity). */
-  private async invoicePaid(inv: Stripe.Invoice): Promise<string> {
-    const md = inv.metadata ?? {};
-    if (md.orderId || !md.tierId) return "not a ticket invoice"; // checkout invoices carry orderId and are handled above
-    const tier = getTier(md.tierId);
-    const quantity = Number(md.quantity ?? 1);
-    if (!tier || !Number.isInteger(quantity) || quantity < 1) return "bad invoice metadata";
-    const orderId = "inv_" + inv.id;
-    if (await this.d.store.getOrder(orderId)) return "already issued";
-    const buyer = { name: inv.customer_name ?? "", email: (inv.customer_email ?? "").toLowerCase(), organization: md.organization ?? inv.customer_name ?? "" };
-    const ts = now();
-    const order: Order = {
-      id: orderId, tierId: tier.id, quantity, status: "paid", buyer, attendees: [], currency: inv.currency, createdAt: ts, updatedAt: ts,
-      invoiceId: inv.id, invoiceNumber: inv.number, invoiceUrl: inv.hosted_invoice_url ?? null,
-      amountSubtotal: inv.subtotal, amountTotal: inv.amount_paid, amountDiscount: 0, amountTax: inv.amount_paid - inv.subtotal, promotionCode: null,
-    };
-    await this.d.store.saveOrder(order);
-    const each = Math.floor(inv.amount_paid / quantity);
-    const list = Array.from({ length: quantity }, () => ({
-      ...this.newTicket(tier, { name: buyer.name, email: buyer.email, organization: buyer.organization, role: "" }, {
-        source: "invoice", orderId, buyerEmail: buyer.email, amountPaid: each, currency: inv.currency, detailsComplete: false,
-      }), status: "approved" as const, approvedAt: now(),
-    }));
-    // invoices are sold over capacity if needed: the company has paid
-    const created = await this.d.store.createTickets(list, Number.MAX_SAFE_INTEGER);
-    if (created === "sold_out") return "sold out";
-    for (const t of created) { await this.d.sheet.log("invoice paid", t, order); await this.sendTicket(t); }
-    return `issued ${created.length}`;
-  }
-
   /**
    * Phase 0 cutover: a paid Checkout Session from a Stripe Payment Link becomes an order and tickets, and the buyer
    * gets one ticket email per pass (to forward to each attendee, who adds their own details). Safe to run twice.
@@ -293,7 +273,6 @@ export class TicketService {
       id: orderId, tierId: tier.id, quantity, status: "paid", buyer: { name, email, organization }, attendees: [],
       currency: s.currency ?? event.currency, createdAt: new Date(s.created * 1000).toISOString(), updatedAt: ts,
       stripeSessionId: s.id, paymentIntentId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
-      invoiceId: typeof s.invoice === "string" ? s.invoice : s.invoice?.id ?? null,
       amountSubtotal: s.amount_subtotal ?? 0, amountDiscount: s.total_details?.amount_discount ?? 0,
       amountTax: s.total_details?.amount_tax ?? 0, amountTotal: s.amount_total ?? 0, promotionCode: null,
     };
@@ -327,8 +306,10 @@ export class TicketService {
       checkinCode: t.status === "approved" ? t.checkinCode : null, city: city.name, dates: city.dates, venue: city.venue,
       attendee: t.attendee, detailsComplete: t.detailsComplete, checkedIn: !!t.checkedInAt,
       days: tier.days.map(id => ({ id, label: dayNames[id] })),
-      canEditEmail: (t.source === "invoice" || t.source === "backfill") && !t.detailsComplete,
+      canEditEmail: (t.source === "backfill" || t.source === "staff") && !t.detailsComplete,
       editable: ACTIVE.includes(t.status) && saleMode(tier, this.now) !== "closed",
+      badge: { kind: t.badgeKind ?? "attendee", firstLine: badgeFirstLine(t.attendee), deadline: longDate(badgeDeadline(t.city)),
+        printed: !!t.badgePrintedAt },
     };
   }
 
@@ -350,7 +331,10 @@ export class TicketService {
       if (p) throw new HttpError(400, p);
       attendee.email = email;
     }
-    const updated = (await this.d.store.updateTicket(t.id, { attendee, detailsComplete: true }))!;
+    // a change to what is printed puts the badge back on the "to print" list
+    const onBadge = (a: Attendee) => [badgeFirstLine(a), a.name, a.organization, a.role].join("|");
+    const reprint = t.badgePrintedAt && onBadge(attendee) !== onBadge(t.attendee);
+    const updated = (await this.d.store.updateTicket(t.id, { attendee, detailsComplete: true, ...(reprint ? { badgePrintedAt: null } : {}) }))!;
     await this.d.sheet.log("details updated", updated);
     return this.publicView(updated);
   }
@@ -420,7 +404,74 @@ export class TicketService {
       ticket: ticket ? { number: ticket.number, name: ticket.attendee.name, organization: ticket.attendee.organization,
         tier: getTier(ticket.tierId)?.name, city: ticket.city, status: ticket.status, checkedInAt: ticket.checkedInAt,
         days: ticket.attendee.days ?? [], notes: ticket.attendee.notes ?? "" } : null,
+      badge: ticket && ticket.status === "approved" ? await this.badgeView(ticket) : null,
     };
+  }
+
+  /**
+   * A ticket staff create without payment: speakers, staff, sponsors, press, volunteers, or a guest. It is confirmed at
+   * once, takes a seat but is never refused for capacity, and is emailed only if asked.
+   */
+  async createStaffTicket(body: unknown, by: string) {
+    const b = (body ?? {}) as Record<string, unknown>;
+    const city = str(b.city, 20);
+    const tier = tiers.find(t => t.city === city);
+    if (!tier) throw new HttpError(400, "Choose the city.");
+    const kind = str(b.badgeKind, 20) as BadgeKind;
+    if (!BADGE_KINDS.includes(kind)) throw new HttpError(400, "Choose the badge type.");
+    const r = (b.attendee ?? {}) as Record<string, unknown>;
+    const attendee: Attendee = { name: str(r.name, 120), email: str(r.email, 254).toLowerCase(), organization: str(r.organization, 160),
+      role: str(r.role, 120), badgeName: str(r.badgeName, 30), days: [...tier.days] };
+    if (!attendee.name) throw new HttpError(400, "Please enter the full name.");
+    if (!isEmail(attendee.email)) throw new HttpError(400, "Please enter a valid email address."); // personal addresses allowed here
+    if (await this.d.store.findActiveTicket(tier.id, attendee.email)) throw new HttpError(409, `${attendee.email} already has a ticket for ${cities[tier.city].name}.`);
+    const created = await this.d.store.createTickets([{
+      ...this.newTicket(tier, attendee, { source: "staff", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency,
+        detailsComplete: !!(attendee.organization && attendee.role) }),
+      status: "approved", approvedAt: now(), badgeKind: kind, badgePrintedAt: null, createdBy: by,
+    }], Number.MAX_SAFE_INTEGER);
+    if (created === "sold_out") throw new HttpError(409, "Could not create the ticket.");
+    const t = created[0];
+    await this.d.sheet.log(`created by ${by}`, t);
+    if (b.sendEmail === true) await this.sendTicket(t);
+    return (await this.d.store.getTicket(t.id))!;
+  }
+
+  /** Changes the badge band of any ticket (e.g. a paying attendee who is also a speaker). */
+  async setBadgeKind(id: string, kind: string) {
+    if (!BADGE_KINDS.includes(kind as BadgeKind)) throw new HttpError(400, "Unknown badge type.");
+    const t = await this.d.store.getTicket(id);
+    if (!t) throw new HttpError(404, "Ticket not found.");
+    const reprint = t.badgePrintedAt && (t.badgeKind ?? "attendee") !== kind;
+    return (await this.d.store.updateTicket(id, { badgeKind: kind as BadgeKind, ...(reprint ? { badgePrintedAt: null } : {}) }))!;
+  }
+
+  private async badgeView(t: Ticket) {
+    const city = cities[t.city as keyof typeof cities];
+    return {
+      id: t.id, number: t.number, city: t.city, cityName: city.name, dates: city.dates, kind: t.badgeKind ?? "attendee",
+      firstLine: badgeFirstLine(t.attendee), name: t.attendee.name, organization: t.attendee.organization, role: t.attendee.role,
+      qr: await qrSvg(t), printedAt: t.badgePrintedAt ?? null, detailsComplete: t.detailsComplete,
+    };
+  }
+
+  /** Badges to print: confirmed tickets of one city (or the given ids), sorted by name; `unprinted` = not printed since the last change. */
+  async badges(q: { city?: string; ids?: string[]; unprinted?: boolean }) {
+    let list = (await this.d.store.listTickets()).filter(t => t.status === "approved");
+    if (q.ids?.length) list = list.filter(t => q.ids!.includes(t.id));
+    else {
+      if (q.city) list = list.filter(t => t.city === q.city);
+      if (q.unprinted) list = list.filter(t => !t.badgePrintedAt);
+    }
+    list.sort((a, b) => a.attendee.name.localeCompare(b.attendee.name, "en", { sensitivity: "base" }));
+    return Promise.all(list.map(t => this.badgeView(t)));
+  }
+
+  async markBadgesPrinted(ids: string[]) {
+    const at = now();
+    let n = 0;
+    for (const id of ids.slice(0, 2000)) if (await this.d.store.updateTicket(id, { badgePrintedAt: at })) n++;
+    return { marked: n };
   }
 
   async summary() {
@@ -454,7 +505,8 @@ export class TicketService {
   async csv(): Promise<string> {
     const tickets = await this.d.store.listTickets();
     const head = ["number", "status", "tier", "city", "name", "email", "organization", "role", "phone", "linkedin", "days",
-      "evening", "notes", "amount_paid", "currency", "order", "buyer_email", "source", "created", "approved", "checked_in"];
+      "evening", "notes", "amount_paid", "currency", "order", "buyer_email", "source", "created", "approved", "checked_in",
+      "badge_kind", "badge_name", "badge_printed"];
     const cell = (v: unknown) => {
       let s = String(v ?? "");
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // keeps spreadsheets from running a cell as a formula
@@ -462,18 +514,31 @@ export class TicketService {
     };
     const rows = tickets.map(t => [t.number, t.status, t.tierId, t.city, t.attendee.name, t.attendee.email, t.attendee.organization,
       t.attendee.role, t.attendee.phone, t.attendee.linkedin, (t.attendee.days ?? []).join("; "), t.attendee.evening, t.attendee.notes,
-      (t.amountPaid / 100).toFixed(2), t.currency, t.orderId, t.buyerEmail, t.source, t.createdAt, t.approvedAt, t.checkedInAt]);
+      (t.amountPaid / 100).toFixed(2), t.currency, t.orderId, t.buyerEmail, t.source, t.createdAt, t.approvedAt, t.checkedInAt,
+      t.badgeKind ?? "attendee", badgeFirstLine(t.attendee), t.badgePrintedAt]);
     return [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
   }
 
-  /** Called daily by Cloud Scheduler: reminders 7 days and 1 day before each city's event. */
+  /**
+   * Called daily by Cloud Scheduler: reminders 7 days and 1 day before each city's event, and to attendees with
+   * incomplete details, 7 days and 2 days before the badge deadline.
+   */
   async reminders() {
     const at = this.now.getTime();
     let sent = 0;
     for (const t of await this.d.store.listTickets()) {
       if (t.status !== "approved") continue;
+      if (!t.detailsComplete) {
+        const deadline = badgeDeadline(t.city);
+        const toDeadline = (deadline.getTime() - at) / DAY_MS;
+        const dk = toDeadline > 0 && toDeadline <= 2 ? "details-2" : toDeadline > 2 && toDeadline <= 7 ? "details-7" : null;
+        if (dk && !t.emails.some(e => e.type === dk && e.ok)) {
+          await this.send(t, dk, T.detailsReminder(this.d.config.siteUrl, t, longDate(deadline)));
+          sent++;
+        }
+      }
       const start = new Date(cities[t.city as keyof typeof cities].start).getTime();
-      const daysLeft = (start - at) / 86_400_000;
+      const daysLeft = (start - at) / DAY_MS;
       const kind = daysLeft > 0 && daysLeft <= 1.5 ? "reminder-1" : daysLeft > 1.5 && daysLeft <= 7 ? "reminder-7" : null;
       if (!kind || t.emails.some(e => e.type === kind && e.ok)) continue;
       await this.sendTicket(t, kind);

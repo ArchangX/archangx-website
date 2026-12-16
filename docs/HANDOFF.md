@@ -1,7 +1,7 @@
 # Handoff: tickets and the Astro move (status 2026-12-15)
 
 For whoever continues this work, person or Claude session. Read this first, then
-[TICKETING.md](TICKETING.md) (the full setup, deployment and operations guide) and decisions D12 and D13 in
+[TICKETING.md](TICKETING.md) (the full setup, deployment and operations guide) and decisions D12, D13 and D14 in
 [DECISIONS.md](DECISIONS.md).
 
 ## Where things stand
@@ -13,8 +13,13 @@ For whoever continues this work, person or Claude session. Read this first, then
     HTML as before (checked page by page).
   - The Summit page shows ticket tier cards. It is rebuilt every night, so it switches from "free until 31 December"
     to prices on its own.
-  - Tickets API in `api/` (Cloud Run, Firestore, Stripe Checkout, Gmail API), with 16 tests passing.
-  - `ticket.html` (the attendee's own ticket) and `admin.html` (staff).
+  - Tickets API in `api/` (Cloud Run, Firestore, Stripe Checkout, Gmail API), with 22 tests passing.
+  - `ticket.html` (the attendee's own ticket, where they also set the name on their badge) and `admin.html` (staff).
+  - **Scope narrowed (decision D14, done):** two paid passes only (Toronto, Montreal), discounts through promo codes,
+    Stripe receipt instead of invoices, printed badges (admin → Badges: a Letter sheet of 6 badges of 4 × 3 in, or
+    one per label; print at check-in too), staff-created speaker, staff, sponsor, press and volunteer tickets, and a
+    badge deadline 14 days before each event with reminders. Checked in Edge: both paper layouts print at the right
+    size.
   - Workflows: `deploy.yml` publishes to GitHub Pages until the cutover; `deploy-gcp.yml` runs the tests and,
     after the cutover, deploys to Cloud Run and Firebase Hosting.
   - Firebase config: `firebase.json`, `.firebaserc` (project id `archangx-web`), `firestore.rules`.
@@ -33,57 +38,26 @@ For whoever continues this work, person or Claude session. Read this first, then
 | Frontend | Astro + React islands (not a full React or Next.js app) |
 | 1 January | Phase 0: Stripe Payment Links, no backend |
 | Scope (2026-12-15) | Only **two events**: Summit Toronto and Summit Montreal 2027. No later events planned for this system |
-| Receipts (2026-12-15) | **A receipt is enough; no company invoices.** Stripe's automatic email receipt covers it. To do: drop `invoice_creation` and `tax_id_collection` from Checkout, and the purchase-order (`invoice.paid`) path |
-| **No free passes (2026-12-15, later decision)** | All passes will be paid; discounts only through **promo codes**. The free tiers in `tiers.json` (partner agencies, hackathon, online), the free review step and the "free until 31 December" text are to be removed or changed: see "Pending change: no free passes" below. Not implemented yet |
+| Receipts (2026-12-15) | **A receipt is enough; no company invoices.** Done: no `invoice_creation` or tax-ID collection; the order confirmation links Stripe's receipt; the purchase-order path is removed |
+| No free passes (2026-12-15) | Done: only the two paid passes are in `tiers.json`; discounts through Stripe **promo codes**. The hackathon is included in the pass; there is no online tier. Free registration until 31 December stays (`freeUntil`), as the live site promises |
+| Approach (2026-12-15) | **The full system on this branch**, with badges (decision D14). Eventbrite, Luma Plus and Payment Links alone were compared and rejected |
+| Badges (2026-12-15) | Done: see "Where things stand" and TICKETING.md §1 and §6 |
 | Tax | Fixed tax rates per event city (Ontario HST 13%; Quebec GST 5% + QST 9.975%), not Stripe Tax; to be confirmed by the accountant |
 
 ## Still open: decisions only the business can make
-1. Final tiers, prices and capacities (in `api/src/tiers.json`).
-   - Placeholders now: CA$2,499 passes, capacity 300 per city, partner passes 80, hackathon 150, online 2,000.
-2. Partner email domains: confirm `asc-csa.gc.ca`, `telesat.com`, `mda.space` (in `tiers.json`, `emailDomains`).
-3. Review policy:
-   - now: paid passes are issued at once (`review: false`) and free registrations wait for staff approval;
-   - the site copy says "each registration is reviewed".
+1. Prices and capacities (in `api/src/tiers.json`): placeholders are CA$2,499 a pass and 300 seats per city.
+2. **Assumptions made when removing the free passes; confirm or change:**
+   - the hackathon is included in the Summit pass, with no separate hackathon ticket and no online participation
+     (the hackathon text on the Summit page now says "everyone with a Summit pass, on site");
+   - free registration until 31 December stays, as the live site promises. To stop it now, delete `freeUntil` from
+     both passes in `tiers.json` and adjust the December text in `summit-2027.astro`.
+3. Partner promo codes locked to email domains (optional): the API would check the buyer's domain and pass
+   `discounts: [{ promotion_code }]` to Checkout instead of `allow_promotion_codes`. Not built.
 4. Refund and cancellation policy text (none written yet). Stripe keeps its fee on refunds.
-5. Tax registrations (GST/HST, QST) and invoice wording: ask the accountant.
+5. Tax registrations (GST/HST, QST) and whether the receipt must show the tax numbers: ask the accountant.
 6. The sending mailbox `tickets@archangx.com`: create it, or choose another address.
-
-## Pending change: no free passes (decided 2026-12-15, not implemented)
-Waiting for the user's answers:
-1. Does free registration until 31 December stop now or at the end of the month?
-2. Are the hackathon and student/online passes paid, at their own price, or dropped?
-3. Should partner promo codes be locked to email domains?
-
-4. **Which approach**, now that there are only two events, paid passes only and receipts only (see below)?
-
-5. **Badges** (raised 2026-12-15): the user may want printed attendee badges. They need each attendee's name,
-   organization and role before the event. In the full system this is a small addition: a "Print badges" page in
-   `admin.html` (printable sheet, QR with the check-in code) and staff-created tickets for speakers and staff. With
-   Payment Links or Luma it means a CSV export and a mail merge. Not implemented.
-
-Re-evaluation (2026-12-15). Without free passes, company invoices or future events, the custom system's advantages
-shrink to cost, purchase on archangx.com and data ownership. The options:
-- **Stripe Payment Links only** (Phase 0, kept for both events): lowest cost and no backend. Stripe sends the receipt
-  and handles promo codes and capacity. No QR tickets: check names at the door from a Stripe export; reminders by hand.
-- **Luma Plus**: the same Stripe fees plus US$59/month for the months of sales. Ready-made QR tickets, check-in,
-  reminders and named attendees; no work.
-- **The full system on this branch**: the same Stripe fees, QR tickets and own data, but Google Cloud setup and
-  upkeep for two events.
-- **Eventbrite**: about CA$90 more per CA$2,499 pass than the others. Only worth it for its discovery.
-
-Then:
-- `api/src/tiers.json`: remove the free tiers or turn them into paid tiers with their own `lookupKey` and price; set
-  `review: false`; drop `freeUntil` if free registration ends.
-- Summit page and home page copy (`web/src/pages/summit-2027.astro`, `index.astro`; meta descriptions): no more
-  "free until 31 December" or free passes. Mention promo codes.
-- `RegisterDialog.astro` (FormSubmit) is no longer needed for free tiers. Keep it only to collect attendee details
-  after a Payment Link purchase (`?paid=1`).
-- Emails and privacy policy: remove the wording about reviews and free registrations.
-- Luma packs in `docs/events/`.
-- Optional: promo codes locked to an email domain. The API would check the buyer's domain and pass
-  `discounts: [{ promotion_code }]` to Checkout instead of `allow_promotion_codes`.
-- Comparison with this change: Stripe and Luma Plus now cost the same per pass. Stripe + our system still wins on
-  company invoices, purchase on archangx.com, data ownership and domain-locked codes; Luma Plus wins on zero work.
+7. Badge paper: ready-made perforated 4 × 3 in badge sheets (6 per Letter page) and holders, or a 4 × 3 in label
+   printer for printing at the door. Both layouts are built.
 
 ## Steps left, in order
 
@@ -97,7 +71,7 @@ Then:
    - GitHub Pages needs no new settings: the workflow still deploys with `actions/deploy-pages`.
 2. **Stripe account**: create it and finish business verification now, since it can take days. Then follow
    TICKETING.md §2:
-   - settings, customer emails, invoice settings;
+   - settings and customer emails (the receipt);
    - tax rates;
    - products with lookup keys `ms27_pass_toronto` and `ms27_pass_montreal`;
    - promo codes;
@@ -117,7 +91,7 @@ Every command is in TICKETING.md §3 to §5.
 3. Create the service accounts (`tickets-api`, `github-deployer`, `tickets-scheduler`) with their roles, and set up
    Workload Identity Federation for `ArchangX/archangx-website`.
 4. Create a Stripe **restricted** key and the webhook endpoint
-   `https://www.archangx.com/api/stripe/webhook` (6 events). Store both secrets in Secret Manager as
+   `https://www.archangx.com/api/stripe/webhook` (5 events). Store both secrets in Secret Manager as
    `stripe-secret-key` and `stripe-webhook-secret`.
 5. Firebase Auth: turn on the Google provider, add `www.archangx.com` as an authorized domain, register a web app
    and copy its `apiKey`.
@@ -137,12 +111,14 @@ Every command is in TICKETING.md §3 to §5.
 12. Set `EMAIL_MODE=gmail` and send yourself a ticket. Run `cd api && npm run backfill`, then `-- --write`, to
     import Phase 0 Payment Link sales. Then deactivate the Payment Links and clear `paymentLink`.
 13. Update the date in `web/src/pages/privacy.astro` (`updated`) to the real go-live date.
-14. Live test: buy with a 100% code, receive the emails, check in at `admin.html`, refund.
+14. Live test: buy with a 100% code, receive the emails, set a badge name on the ticket page, print the badge
+    (admin → Badges), check in with the badge's QR code, refund.
+15. Before each event: after the badge deadline, print the badges (TICKETING.md §6); bookmark `admin.html#checkin`
+    on the door laptop.
 
 ### C. Nice to have, later
 - Google Wallet passes for tickets.
 - Waitlist when a tier sells out.
-- Purchase-order invoices from the admin page (today: created in the Stripe Dashboard with metadata, TICKETING.md §6).
 - A French version of the pages.
 
 ## Run it locally (demo mode: no accounts needed)
@@ -157,11 +133,12 @@ PUBLIC_API_BASE=http://localhost:8080/api PUBLIC_DEV_ADMIN_TOKEN=local-demo npm 
 # PowerShell: $env:PUBLIC_API_BASE="http://localhost:8080/api"; $env:PUBLIC_DEV_ADMIN_TOKEN="local-demo"; npm run dev
 ```
 Open these pages:
-- http://localhost:4321/summit-2027.html: tier cards. **Buy passes** opens a demo checkout page (promo code
-  `PARTNER10` takes 10% off). **Register** creates a free ticket waiting for review.
-- http://localhost:4321/admin.html: the staff page with no sign-in. Approve a registration, and the ticket email
-  (with its link) prints in the API terminal.
-- `ticket.html#<token>`: open the link printed in an email.
+- http://localhost:4321/summit-2027.html: the two passes. **Buy passes** opens a demo checkout page (promo code
+  `PARTNER10` takes 10% off); the ticket emails (with their links) print in the API terminal. Without `NOW`,
+  **Register** issues a free pass, as until 31 December.
+- http://localhost:4321/admin.html: the staff page with no sign-in. *Add speaker or staff ticket*; the **Badges**
+  tab shows the badges and prints them (Letter sheet or one per label); the Check-in tab can print a badge per scan.
+- `ticket.html#<token>`: open the link printed in an email: the ticket, the QR code and a badge preview.
 
 Data is in memory and resets when the API restarts. Demo mode switches itself off when there is a Stripe key or
 `STORE=firestore`.

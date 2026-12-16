@@ -5,8 +5,9 @@ import { api, API_BASE, type ApiError, type Day } from "../lib/api";
 
 interface View {
   number: string; checkinCode: string | null; status: string; tier: string; city: string; dates: string; venue: string; detailsComplete: boolean; checkedIn: boolean;
-  attendee: { name: string; email: string; organization: string; role: string; phone?: string; linkedin?: string; days?: string[]; evening?: string; notes?: string };
+  attendee: { name: string; email: string; organization: string; role: string; phone?: string; linkedin?: string; days?: string[]; evening?: string; notes?: string; badgeName?: string };
   days: Day[]; canEditEmail: boolean; editable: boolean;
+  badge: { kind: string; firstLine: string; deadline: string; printed: boolean };
 }
 
 const STATUS: Record<string, string> = {
@@ -49,7 +50,7 @@ export default function TicketView() {
 function Details({ v, tok, onSaved }: { v: View; tok: string; onSaved: (v: View) => void }) {
   const a = v.attendee;
   const [f, setF] = useState({ name: a.name, email: a.email, organization: a.organization, role: a.role, phone: a.phone ?? "",
-    linkedin: a.linkedin ?? "", evening: a.evening ?? "No", notes: a.notes ?? "" });
+    linkedin: a.linkedin ?? "", evening: a.evening ?? "No", notes: a.notes ?? "", badgeName: a.badgeName ?? "" });
   const [days, setDays] = useState<string[]>(a.days ?? []);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,10 +72,14 @@ function Details({ v, tok, onSaved }: { v: View; tok: string; onSaved: (v: View)
   return (
     <form className="contact" onSubmit={save}>
       <h3>{v.detailsComplete ? "Your details" : "Please add your details"}</h3>
+      <p className="muted small">Your name, organization and job title are printed on your badge. Please check them by {v.badge.deadline}; badges are printed after that.</p>
       <label htmlFor="tv-name">Full name<input id="tv-name" required {...bind("name")} /></label>
       {v.canEditEmail && <label htmlFor="tv-email">Attendee's work or university email<input id="tv-email" type="email" required {...bind("email")} /></label>}
       <label htmlFor="tv-org">Organization<input id="tv-org" required {...bind("organization")} /></label>
       <label htmlFor="tv-role">Job title or role<input id="tv-role" required {...bind("role")} /></label>
+      <label htmlFor="tv-badge">Name on your badge, in large letters (optional)
+        <input id="tv-badge" maxLength={30} placeholder={(f.name.trim().split(/\s+/)[0] || "First name")} {...bind("badgeName")} /></label>
+      <BadgePreview first={f.badgeName.trim() || f.name.trim().split(/\s+/)[0] || ""} name={f.name} organization={f.organization} role={f.role} kind={v.badge.kind} />
       <label htmlFor="tv-phone">Phone number<input id="tv-phone" type="tel" required pattern="[0-9 +.\(\)\/\-]{7,25}" {...bind("phone")} /></label>
       <label htmlFor="tv-li">LinkedIn profile (optional)<input id="tv-li" placeholder="https://www.linkedin.com/in/your-name" {...bind("linkedin")} /></label>
       <fieldset><legend>Days you will attend</legend>
@@ -89,5 +94,18 @@ function Details({ v, tok, onSaved }: { v: View; tok: string; onSaved: (v: View)
       <p className={"form-msg " + (msg ? (msg.ok ? "ok" : "err") : "")} role="status">{msg?.text ?? ""}</p>
       <button className="btn" type="submit" disabled={busy}>Save</button>
     </form>
+  );
+}
+
+/** A small preview of what will be printed. */
+function BadgePreview({ first, name, organization, role, kind }: { first: string; name: string; organization: string; role: string; kind: string }) {
+  return (
+    <div className="badge-preview" aria-label="Badge preview">
+      <span className={"badge-band kind-" + kind}>{kind}</span>
+      <b className="badge-first">{first}</b>
+      <span>{name}</span>
+      <span className="badge-org">{organization}</span>
+      <span className="muted small">{role}</span>
+    </div>
   );
 }

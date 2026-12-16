@@ -9,6 +9,11 @@ export function qrPng(t: Ticket): Promise<Buffer> {
   return QRCode.toBuffer(qrText(t), { type: "png", width: 360, margin: 2, errorCorrectionLevel: "M" });
 }
 
+/** The same QR as an SVG string, for printing on badges. */
+export function qrSvg(t: Pick<Ticket, "checkinCode">): Promise<string> {
+  return QRCode.toString(`${event.code}:${t.checkinCode}`, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
+}
+
 const icsDate = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 

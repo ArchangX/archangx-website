@@ -12,12 +12,12 @@
     <label for="rg-org">Organization<input id="rg-org" name="organization" required autocomplete="organization"></label>
     <label for="rg-role">Job title or role<input id="rg-role" name="role" required autocomplete="organization-title"></label>
     <label for="rg-phone">Phone number<input id="rg-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +.\(\)\/\-]{7,25}" title="Digits, spaces and + ( ) - . / only" placeholder="+1 514 555 0123"></label>
-    <label for="rg-city">City<select id="rg-city" name="city" required><option value="">Choose a city</option><option value="Toronto">Toronto, 21–22 June</option><option value="Montreal">Montreal, 14–15 July</option><option value="Online">Online (students and hackathon)</option></select></label>
+    <label for="rg-city">City<select id="rg-city" name="city" required><option value="">Choose a city</option><option value="Toronto">Toronto, 21–22 June</option><option value="Montreal">Montreal, 14–15 July</option></select></label>
+    <label for="rg-badge">Name on your badge (optional)<input id="rg-badge" name="badge_name" maxlength="30" placeholder="e.g. Liz"></label>
     <label for="rg-linkedin">LinkedIn profile (optional)<input id="rg-linkedin" name="linkedin" type="url" autocomplete="url" placeholder="https://www.linkedin.com/in/your-name"></label>
     <fieldset><legend>Days you will attend</legend>
       <label class="check"><input type="checkbox" name="days" value="Day 1 conference"> Day 1 conference (Toronto 21 June · Montreal 14 July)</label>
       <label class="check"><input type="checkbox" name="days" value="Day 2 hackathon on site"> Day 2 hackathon, on site (Toronto 22 June · Montreal 15 July)</label>
-      <label class="check"><input type="checkbox" name="days" value="Day 2 hackathon online"> Day 2 hackathon, online</label>
       <label class="check"><input type="checkbox" name="days" value="Day 2 workshops"> Day 2 workshops (Toronto 22 June · Montreal 15 July)</label>
     </fieldset>
     <label for="rg-evening">Evening celebration
@@ -25,7 +25,7 @@
     <label for="rg-notes">Interests, accessibility or dietary needs (optional)<textarea id="rg-notes" name="notes"></textarea></label>
     <input type="hidden" name="pass">
     <input type="hidden" name="paid" value="no">
-    <p class="notice" id="rg-paid" hidden><b>Payment received</b><span>Thank you. Stripe has emailed your receipt and invoice. Please fill in this form once for each attendee, using the same buyer email in the notes.</span></p>
+    <p class="notice" id="rg-paid" hidden><b>Payment received</b><span>Thank you. Stripe has emailed your receipt. Please fill in this form once for each attendee, using the same buyer email in the notes.</span></p>
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="form-msg" id="rg-msg" role="status"></p>
     <button class="btn" type="submit">Submit</button>
@@ -75,7 +75,7 @@
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ _subject: (v("paid") === "yes" ? "Paid pass details" : "Registration") + ": Metatron Summit 2027 " + v("city") + " — " + v("name") + " (" + v("organization") + ")",
           _template: "table", _replyto: v("email"), pass: v("pass") || "—", paid: v("paid"), city: v("city"), name: v("name"), email: v("email"), organization: v("organization"),
-          role: v("role"), phone: v("phone"), linkedin: v("linkedin") || "—", days: days.join("; "), evening: v("evening"), notes: v("notes") || "—" })
+          role: v("role"), badge_name: v("badge_name") || "—", phone: v("phone"), linkedin: v("linkedin") || "—", days: days.join("; "), evening: v("evening"), notes: v("notes") || "—" })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) === "false") throw new Error(j.message || r.status);

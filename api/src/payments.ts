@@ -8,7 +8,7 @@ export interface Payments {
   /** Current unit price in cents for each lookup key (missing keys are left out). */
   prices(lookupKeys: string[]): Promise<Map<string, { id: string; amount: number; currency: string }>>;
   createCheckout(order: Order, tier: Tier, priceId: string): Promise<{ id: string; url: string }>;
-  /** What was paid: amounts, promo code and invoice, read back from Stripe. */
+  /** What was paid: amounts, promo code and receipt link, read back from Stripe. */
   paidInfo(sessionId: string): Promise<PaidInfo>;
   refund(paymentIntentId: string, amount: number, reason: string): Promise<string>;
   /** Verifies the Stripe-Signature header and returns the event. Throws if invalid. */
@@ -49,21 +49,14 @@ export function stripePayments(config: Config): Payments {
         line_items: [{ price: priceId, quantity: order.quantity, ...(taxRates?.length ? { tax_rates: taxRates } : {}) }],
         allow_promotion_codes: true,
         automatic_tax: { enabled: config.stripeAutomaticTax },
+        // a receipt is all buyers need (no invoices): Stripe emails it to this address when "Successful payments"
+        // customer emails are on in the Dashboard
         customer_email: order.buyer.email,
-        customer_creation: "always",
-        billing_address_collection: "required",
-        tax_id_collection: { enabled: true },
+        billing_address_collection: "auto",
         phone_number_collection: { enabled: true },
-        invoice_creation: {
-          enabled: true,
-          invoice_data: {
-            description: `${event.name}, ${city.name} ${city.dates}: ${order.quantity} × ${tier.name}`,
-            metadata: { orderId: order.id },
-            footer: `Questions: ${event.contactEmail}`,
-          },
-        },
         payment_intent_data: {
-          description: `${event.name}: ${order.quantity} × ${tier.name}`,
+          description: `${event.name}, ${city.name} ${city.dates}: ${order.quantity} × ${tier.name}`,
+          receipt_email: order.buyer.email,
           metadata: { orderId: order.id, tierId: tier.id },
         },
         metadata: { orderId: order.id, tierId: tier.id },
@@ -77,14 +70,13 @@ export function stripePayments(config: Config): Payments {
     },
 
     async paidInfo(sessionId) {
-      const s = await stripe.checkout.sessions.retrieve(sessionId, { expand: ["discounts.promotion_code", "invoice"] });
+      const s = await stripe.checkout.sessions.retrieve(sessionId, { expand: ["discounts.promotion_code", "payment_intent.latest_charge"] });
       const promo = s.discounts?.map(d => d.promotion_code).find(p => p && typeof p !== "string") as Stripe.PromotionCode | undefined;
-      const invoice = s.invoice && typeof s.invoice !== "string" ? s.invoice : null;
+      const pi = s.payment_intent && typeof s.payment_intent !== "string" ? s.payment_intent : null;
+      const charge = pi?.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge : null;
       return {
-        paymentIntentId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
-        invoiceId: invoice?.id ?? (typeof s.invoice === "string" ? s.invoice : null),
-        invoiceNumber: invoice?.number ?? null,
-        invoiceUrl: invoice?.hosted_invoice_url ?? null,
+        paymentIntentId: pi?.id ?? (typeof s.payment_intent === "string" ? s.payment_intent : null),
+        receiptUrl: charge?.receipt_url ?? null,
         amountSubtotal: s.amount_subtotal ?? 0,
         amountDiscount: s.total_details?.amount_discount ?? 0,
         amountTax: s.total_details?.amount_tax ?? 0,

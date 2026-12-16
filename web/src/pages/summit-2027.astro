@@ -15,7 +15,7 @@ const priceLabel = (t: (typeof views)[number]) =>
   t.mode === "free" ? (t.kind === "paid" && t.freeUntil ? `Free until ${fromDate(t.freeUntil)}, then ${t.displayPrice}` : "Free") : t.displayPrice;
 const description = free
   ? "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Register free until 31 December 2026 with your work or university email."
-  : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Summit passes from CA$2,499; free for students online and the hackathon.";
+  : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Summit passes CA$2,499, including the workshops, the hackathon and the evening celebration.";
 ---
 <Base title={"Metatron Summit 2027 — ArchangX"} description={description} path="summit-2027.html" ogDescription={"Toronto 21–22 June and Montreal 14–15 July 2027: data centres in orbit, the Metatron digital twin live, ten panels, workshops and a hackathon with Metatron agents."} nav="summit-2027.html">
 <div class="wrap page-hero">
@@ -25,7 +25,7 @@ const description = free
   <p>Two days on the stack that puts data centres in orbit and the wildfire mission that proves it: a live digital twin demonstration, ten panels, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. Held twice, in Toronto and in Montreal, with the same programme. Venues to be announced.</p>
   {free
     ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at CA$2,499. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
-    : <div class="notice"><b>Tickets</b><p>Summit passes start at CA$2,499 plus tax, with promo codes for partners and groups. Still free: staff of the Canadian Space Agency, Telesat and MDA Space with their official email, students worldwide online, and the hackathon. Places are limited, so we encourage you to book early.</p></div>}
+    : <div class="notice"><b>Tickets</b><p>Summit passes are CA$2,499 plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Promo codes for partners and groups are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
   <p><a class="btn" href="#register" data-open-register={apiEnabled ? undefined : ""}>{free ? "Register" : "Get tickets"}</a></p>
 </div>
 
@@ -86,7 +86,7 @@ const description = free
       <div class="card"><span class="tag">Challenge</span><h3>Troubleshoot</h3><p>We inject faults into the digital twin (power, heat, links, data, security). Use the Metatron agents to find the root cause, explain it and propose a safe fix. Agents recommend; people decide.</p></div>
       <div class="card"><span class="tag">Challenge</span><h3>Build</h3><p>Develop an application that runs on the Metatron data centre, for example wildfire detection, Arctic early warning, energy dispatch, data that survives dropped links, or zero-trust security.</p></div>
       <div class="card"><span class="tag">Awards</span><h3>Awards</h3><p>Awards for the winning teams in each challenge, plus a people's choice award. Prize details to be announced.</p></div>
-      <div class="card"><span class="tag">On site or online</span><h3>Who can take part</h3><p>Open to students and professionals worldwide: on site in Toronto or Montréal, or online. Teams of one to five. You will receive access to the digital twin and the agent toolkit before the event, with a briefing and mentor office hours.</p></div>
+      <div class="card"><span class="tag">On site or online</span><h3>Who can take part</h3><p>Open to everyone with a Summit pass, on site in Toronto or Montréal. Teams of one to five. You will receive access to the digital twin and the agent toolkit before the event, with a briefing and mentor office hours.</p></div>
     </div>
   </div>
 </section>
@@ -110,8 +110,8 @@ const description = free
   <div class="wrap">
     <div class="head"><span class="tag">{free ? "Registration" : "Tickets"}</span><h2>{free ? "Register with your work email" : "Passes and registration"}</h2>
       {free
-        ? <p>Registration is free for everyone until 31 December 2026. Register with a work or university email; personal addresses (Gmail, Outlook, Yahoo and similar) are not accepted. Free for staff of the Canadian Space Agency, Telesat and MDA Space registering with their official email (this continues in 2027), for students worldwide (online) and for the hackathon. From 1 January 2027, Summit passes for industry and investors start at CA$2,499, and sponsors get exhibition space. We review each registration and confirm by email.</p>
-        : <p>Summit passes for industry and investors are CA$2,499 plus tax and include both days and the evening celebration. Buy several at once and name each attendee; enter promo codes on the payment page, and companies receive an invoice with the receipt. Free for staff of the Canadian Space Agency, Telesat and MDA Space with their official email, for students worldwide (online) and for the hackathon; we review each free registration and confirm by email. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>}
+        ? <p>Registration is free for everyone until 31 December 2026. Register with a work or university email; personal addresses (Gmail, Outlook, Yahoo and similar) are not accepted. From 1 January 2027, Summit passes are CA$2,499 plus tax, with promo codes for partners and groups, and sponsors get exhibition space. We review each registration and confirm by email.</p>
+        : <p>Summit passes are CA$2,499 plus tax and include both days (conference and exhibition, workshops and hackathon) and the evening celebration. Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Enter promo codes on the payment page; Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>}
     </div>
     {apiEnabled
       ? <TicketPicker client:load initial={views} />

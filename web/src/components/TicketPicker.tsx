@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { api, ApiError, money, type TierView } from "../lib/api";
 
 const EVENING = ["No", "Yes", "Yes, with family"];
-const CITY_TABS = [["all", "All"], ["toronto", "Toronto"], ["montreal", "Montreal"], ["online", "Online"]] as const;
+const CITY_TABS = [["all", "All"], ["toronto", "Toronto"], ["montreal", "Montreal"]] as const;
 
 interface Person { name: string; email: string; organization: string; role: string }
 const blank = (): Person => ({ name: "", email: "", organization: "", role: "" });
@@ -150,8 +150,8 @@ function RegisterForm({ tier, close }: { tier: TierView; close: () => void }) {
             onChange={e => setDays(e.target.checked ? [...days, d.id] : days.filter(x => x !== d.id))} /> {d.label}</label>
         ))}
       </fieldset>
-      {tier.city !== "online" && <label htmlFor="rg-evening">Evening celebration
-        <select id="rg-evening" value={evening} onChange={e => setEvening(e.target.value)}>{EVENING.map(o => <option key={o}>{o}</option>)}</select></label>}
+      <label htmlFor="rg-evening">Evening celebration
+        <select id="rg-evening" value={evening} onChange={e => setEvening(e.target.value)}>{EVENING.map(o => <option key={o}>{o}</option>)}</select></label>
       <label htmlFor="rg-notes">Interests, accessibility or dietary needs (optional)<textarea id="rg-notes" value={notes} onChange={e => setNotes(e.target.value)} /></label>
       <input type="text" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={e => setHoney(e.target.value)} />
       <Msg msg={msg} />
@@ -191,12 +191,12 @@ function BuyForm({ tier, close }: { tier: TierView; close: () => void }) {
   return (
     <form className="contact" onSubmit={submit}>
       <Head title={`Buy: ${tier.name}`} close={close} />
-      <p className="muted small">{unit} per pass, plus tax. Promo codes are entered on the payment page. Companies receive an invoice with the receipt.</p>
+      <p className="muted small">{unit} per pass, plus tax. Promo codes are entered on the payment page. Stripe emails the receipt.</p>
       <label htmlFor="by-qty">Number of passes
         <select id="by-qty" value={qty} onChange={e => setQuantity(Number(e.target.value))}>
           {Array.from({ length: tier.maxPerOrder }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
         </select></label>
-      <fieldset><legend>Buyer (receives the receipt and invoice)</legend>
+      <fieldset><legend>Buyer (receives the receipt)</legend>
         <label htmlFor="by-name">Full name<input id="by-name" required autoComplete="name" value={buyer.name} onChange={e => setBuyer({ ...buyer, name: e.target.value })} /></label>
         <label htmlFor="by-email">Work email<input id="by-email" type="email" required autoComplete="email" value={buyer.email} onChange={e => setBuyer({ ...buyer, email: e.target.value })} /></label>
         <label htmlFor="by-org">Organization<input id="by-org" required autoComplete="organization" value={buyer.organization} onChange={e => setBuyer({ ...buyer, organization: e.target.value })} /></label>
@@ -209,7 +209,7 @@ function BuyForm({ tier, close }: { tier: TierView; close: () => void }) {
       ))}
       <Msg msg={msg} />
       <button className="btn" type="submit" disabled={busy}>Continue to payment</button>
-      <p className="muted small">Payment is handled by Stripe; ArchangX never sees your card number. Each attendee can add their days and dietary needs from the link in their email. See the <a href="privacy.html">privacy policy</a>.</p>
+      <p className="muted small">Payment is handled by Stripe; ArchangX never sees your card number. Each attendee can check their badge and add their days and dietary needs from the link in their email. See the <a href="privacy.html">privacy policy</a>.</p>
     </form>
   );
 }

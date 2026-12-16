@@ -14,7 +14,7 @@ flowchart LR
   R -->|Checkout Session| S[Stripe Checkout]
   V -->|pays, enters promo code| S
   S -->|webhook| R
-  S -->|receipt + invoice| B[Buyer]
+  S -->|receipt| B[Buyer]
   R -->|Gmail API as tickets@| A[Attendees: ticket, QR, .ics]
   R --> G[Google Sheet: staff log]
   St[Staff] -->|Google sign-in| AD[admin.html] --> R
@@ -23,42 +23,51 @@ flowchart LR
 
 | Who | Keeps | Sends |
 |---|---|---|
-| **Stripe** | Payments, promo-code redemptions, refunds, tax, payouts | Receipt, invoice (PDF, numbered, with tax numbers), refund receipt |
+| **Stripe** | Payments, promo-code redemptions, refunds, tax, payouts | Receipt (with the tax lines), refund receipt |
 | **Firestore** | Orders, tickets, attendee details, seat counts, check-ins | — |
-| **Tickets API** | The sales rules (`api/src/tiers.json`) | Order confirmation, "registration received", the ticket (QR code + calendar file), cancellation, reminders 7 days and 1 day before |
+| **Tickets API** | The sales rules (`api/src/tiers.json`) | Order confirmation, the ticket (QR code + calendar file), badge-details reminders, cancellation, reminders 7 days and 1 day before |
 
-**A ticket's life.** Paid: Stripe confirms payment (webhook) → one ticket per attendee is created, numbered
-`MS27-TOR-000123` → if the tier needs no review it is *approved* at once and emailed. Free: the registration form
-creates a ticket *pending review* → staff approve it in `admin.html` → the ticket is emailed. Each ticket has two
+**Scope (decided 2026-12-15).** Two events only (Toronto and Montreal), paid passes only (discounts through Stripe
+promo codes; no free tiers), a Stripe receipt for buyers (no company invoices), and printed badges.
+
+**A ticket's life.** Stripe confirms payment (webhook) → one ticket per attendee is created, numbered
+`MS27-TOR-000123`, confirmed at once and emailed. Until the end of 31 December 2026 passes are free (`freeUntil`):
+registering issues the ticket the same way. Speakers, staff, sponsors, press and volunteers get tickets that staff
+create in `admin.html`. Each ticket has two
 random codes: a **manage token** (only in the emailed link, `ticket.html#…`, where the attendee sees the ticket and
 edits their details) and a **check-in code** (in the QR code and printed under it; it means something only to the
 staff check-in page). The QR code holds no personal data.
 
-**Receipts.** Checkout creates a Stripe invoice for every purchase (`invoice_creation`), and collects the buyer's
-billing address and company tax ID, so companies get a numbered invoice they can expense. Stripe emails it; our
-order confirmation links to it too. Refunds produce Stripe's refund receipt or credit note.
+**Receipts.** Stripe emails the buyer a receipt for every purchase, with the tax lines (Settings → Customer emails →
+*Successful payments* must be on), and our order confirmation links to it too. No invoices are created. Refunds
+produce Stripe's refund receipt.
+
+**Badges** (4 × 3 in): the large first line is the attendee's *name on badge* (or first name), then the full name,
+organization, job title, a colour band (attendee, speaker, staff, sponsor, press, volunteer) and the QR code, the
+same one as on the ticket, so the badge works at check-in. Attendees check their badge details on their ticket page
+by the **badge deadline**, `badgeDeadlineDays` (14) before their city's event; reminders go to those with
+incomplete details 7 and 2 days before it. Staff print badges in `admin.html` → Badges (§6).
 
 **Tiers** are in [`api/src/tiers.json`](../api/src/tiers.json), shared by the API and the Summit page: city,
-capacity, `review` (staff approval before the ticket is issued), `emailDomains` (partner-agency passes),
-`freeUntil` (passes stay free until the end of 31 December 2026, Toronto time), and `lookupKey`, the Stripe Price
+capacity, `review` (staff approval before the ticket is issued; off for the passes), `freeUntil` (passes stay free until the end of 31 December 2026, Toronto time), and `lookupKey`, the Stripe Price
 that is charged. `displayPrice` is only what the page shows: keep it equal to the Stripe price.
 
 **Tax.** Admission to an event is taxed where the event takes place: 13% HST for Toronto; 5% GST + 9.975% QST for
 Montreal. The API therefore applies fixed Stripe Tax Rates per city (`STRIPE_TAX_RATES`), not Stripe Tax, which
-uses the buyer's address. **Confirm the GST/HST and QST registrations, rates and invoice wording with the
+uses the buyer's address. **Confirm the GST/HST and QST registrations, rates and receipt wording with the
 accountant before 1 January.**
 
 ## 2. Phase 0, for 1 January 2027: Stripe Payment Links (no backend)
 
-The site still runs on GitHub Pages. The Summit page shows the tiers; paid tiers link to a Stripe Payment Link, and
-free tiers open the existing FormSubmit form. The page is rebuilt every night, so on 1 January it switches from
+The site still runs on GitHub Pages. The Summit page shows the two passes. Until 31 December they open the existing FormSubmit
+form; from 1 January they link to a Stripe Payment Link. The page is rebuilt every night, so on 1 January it switches from
 "free until 31 December" to prices on its own (preview: `BUILD_DATE=2027-01-02 npm run build` in `web/`).
 
 1. **Stripe account**: create it at dashboard.stripe.com (Canada, CAD), complete business verification and add the
    bank account for payouts. Start today: verification can take days.
 2. **Settings → Business**: legal name, address, support email `contact@archangx.com`. **Settings → Customer
-   emails**: turn on *Successful payments* and *Refunds*. **Settings → Invoices**: add the GST/HST and QST numbers
-   (custom fields or account tax IDs) and a footer.
+   emails**: turn on *Successful payments* and *Refunds* (this is the buyer's receipt). Add the GST/HST and QST
+   numbers to the receipt if the accountant asks for them (Settings → Business → Tax details).
 3. **Tax Rates** (Product catalogue → Tax rates, or *More → Tax rates*): `HST ON 13%`, `GST 5%`, `QST 9.975%`,
    **exclusive**, jurisdiction Ontario / Canada / Quebec. Note their ids (`txr_…`).
 4. **Products** (Product catalogue → Add product): *Summit Pass, Toronto* and *Summit Pass, Montreal*, one-off
@@ -69,14 +78,14 @@ free tiers open the existing FormSubmit form. The page is rebuilt every night, s
    first-time-customer limits as needed.
 6. **Payment Links** (Payment Links → New), one per product: quantity adjustable (1–10); *Allow promotion codes*;
    *Collect tax*: pick the tax rate(s) for that city; *Collect customers' addresses* (billing); *Require phone
-   number*; *Collect business name* and tax ID; custom fields with keys `organization` (Organization) and
+   number*; custom fields with keys `organization` (Organization) and
    `jobtitle` (Job title); *Limit the number of payments* to the capacity; after payment, redirect to
-   `https://www.archangx.com/summit-2027.html?paid=1#register` (the form opens to collect each attendee's details);
-   *Create an invoice* (Advanced → post-payment invoice).
+   `https://www.archangx.com/summit-2027.html?paid=1#register` (the form opens to collect each attendee's details,
+   including the name on their badge). Leave *Create an invoice* off: the receipt is enough.
 7. Put each link's URL in `paymentLink` of its tier in `api/src/tiers.json`, merge, and the page shows **Buy
    pass**. (Without a link the button reads "Contact us to buy".)
 8. **Test**: switch to a Stripe *sandbox*, buy with card `4242 4242 4242 4242` and a 100% promo code, check the
-   receipt, invoice, tax line and redirect. Then make one live purchase and refund it.
+   receipt, tax line and redirect. Then make one live purchase and refund it.
 
 Sales are visible in the Stripe Dashboard (Payments, Payment Links, Coupons). Attendee details arrive by email
 from FormSubmit, as today. When Phase 2 goes live, `npm run backfill` (§6) imports every Payment Link purchase into
@@ -165,11 +174,11 @@ Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit
 ## 4. Stripe for Phase 2 (in addition to §2)
 
 - **Restricted API key** (Developers → API keys → Create restricted key): *Checkout Sessions* write, *Prices*
-  read, *Products* read, *Refunds* write, *Payment Links* read, *Invoices* read, *Promotion codes* read, *Customers*
-  write. Store it in Secret Manager (§3.6). Never commit keys.
+  read, *Products* read, *Refunds* write, *Payment Links* read, *Promotion codes* read, *Charges* read (for the receipt
+  link). Store it in Secret Manager (§3.6). Never commit keys.
 - **Webhook** (Developers → Webhooks → Add endpoint): `https://www.archangx.com/api/stripe/webhook`, events
   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
-  `checkout.session.expired`, `charge.refunded`, `invoice.paid`. Its signing secret is `stripe-webhook-secret`.
+  `checkout.session.expired`, `charge.refunded`. Its signing secret is `stripe-webhook-secret`.
 - **Tax Rate ids** go in the GitHub variable `STRIPE_TAX_RATES`, e.g.
   `{"toronto":["txr_HST"],"montreal":["txr_GST","txr_QST"]}`.
 - **Develop and test in a Stripe sandbox**, never with live keys.
@@ -236,12 +245,14 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 
 | Task | Where |
 |---|---|
-| Approve or reject registrations | `admin.html` → Tickets → *To review* → Approve / Reject (the attendee is emailed) |
+| Speaker, staff, sponsor, press or volunteer ticket | `admin.html` → Tickets → *Add speaker or staff ticket*: city, badge type, name, email (any address), organization, job title; optionally email the ticket. Confirmed at once; takes a seat but is never refused for capacity |
+| Change a badge type (e.g. a paying attendee who also speaks) | `admin.html` → Tickets → the *Badge* menu on the ticket's row |
+| Print badges in advance | After the badge deadline: `admin.html` → Badges → city → *Not printed yet* → paper (*Letter sheet, 6 badges of 4 × 3 in*, for ready-made perforated badge sheets, or *one per page* for a label printer) → *Print*. In the print dialog: scale 100%, headers and footers off. Then *Mark as printed*. A badge whose details change afterwards comes back on the *Not printed yet* list |
+| Print badges at the door | `admin.html` → Check-in → *Print each badge on check-in* (a 4 × 3 in label printer set as the default printer), or *Print badge* after a scan. Bookmark `admin.html#checkin` on the door laptop |
 | Cancel a paid ticket, with refund of its share | `admin.html` → Cancel → confirm refund. Refunding a whole order in the Stripe Dashboard cancels all its tickets automatically |
 | Resend a ticket | `admin.html` → Resend ("email failed" marks tickets whose email bounced) |
 | Promo codes | Stripe Dashboard → Coupons. Use per code is in `admin.html` → Overview |
 | Change price or capacity | Price: new Stripe Price with the same lookup key ("transfer lookup key"), and update `displayPrice`. Capacity: `tiers.json`, merge |
-| Company paying by purchase order or bank transfer | Stripe → Invoices → Create: the pass product × quantity, metadata `tierId` = e.g. `pass-toronto`, `quantity` = n, optional `organization`; send it (net 30). When it is paid, the tickets are issued to the billing email automatically, one email per pass to forward to each attendee |
 | Export attendees | `admin.html` → Export CSV (also the staff Sheet) |
 | Door check-in | `admin.html` → Check-in → choose the city → *Scan QR codes* (Chrome on Android or desktop), or type the check-in code printed under the QR |
 | Phase 0 import | `cd api && npm run backfill` (dry run), then `npm run backfill -- --write`; needs the same env as the service (`.env` with `STORE=firestore`, live restricted key, `EMAIL_MODE=gmail`) and `gcloud auth application-default login` |
@@ -256,7 +267,7 @@ access with `DEV_ADMIN_TOKEN`. With real Stripe: put a sandbox key in `api/.env`
 
 | Item | Cost |
 |---|---|
-| Stripe | 2.9% + CA$0.30 per domestic card payment; +0.8% international cards; +2% if currency conversion. No monthly fee. Post-payment invoices carry a small Stripe Invoicing fee. Fees are not returned on refunds |
+| Stripe | 2.9% + CA$0.30 per domestic card payment; +0.8% international cards; +2% if currency conversion. No monthly fee. Fees are not returned on refunds |
 | Cloud Run, Firestore, Secret Manager, Cloud Scheduler, Firebase Hosting | Within the free quotas at Summit volumes: about US$0–5 a month. Budget alert at US$20 |
 | Gmail, Sheets, Firebase Auth | Included (Workspace) / free |
 

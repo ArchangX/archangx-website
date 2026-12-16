@@ -12,7 +12,7 @@ No invitee is named as a speaker; add names only after each one confirms.
 | End | Thu 15 July 2027, 18:00 (America/Toronto). Hackathon 08:30-18:00 |
 | Location | Montreal, Quebec. Venue to be announced (choose "Location TBD") |
 | Visibility | Private until the venue and keynote are confirmed, then Public |
-| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Free: Canadian Space Agency, Telesat and MDA Space staff (official email; this continues in 2027), students worldwide (online) and the hackathon. Sponsors get exhibition space. **Paid passes are sold only on www.archangx.com (Stripe), not on Luma**: from 1 January, create no paid ticket types on Luma; keep Luma registration free with approval, and link to https://www.archangx.com/summit-2027.html#register for passes (decision D12, docs/TICKETING.md) |
+| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes are CA$2,499 plus tax and include both days (conference and exhibition, workshops and hackathon) and the evening celebration; discounts only through promo codes (no free passes from 1 January). Sponsors get exhibition space. **Passes are sold only on www.archangx.com (Stripe), not on Luma**: from 1 January, turn off registration on Luma and link to https://www.archangx.com/summit-2027.html#register (decisions D12 and D14, docs/TICKETING.md) |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
 | Hosts | ArchangX (calendar), Shahin Vakilinia |
@@ -62,7 +62,7 @@ Luma already asks for name and email. Add these:
 
 1. **Organization** (short text, required)
 2. **Job title or role** (short text, required)
-3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 hackathon online · Day 2 workshops
+3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 workshops
 4. **Topics you care about most** (checkboxes, optional): Quantum · Risk and space weather · Data platforms · Power and hardware · Agentic AI · Orchestration · Sovereignty, 6G and telecom · Wildfire detection
 5. **Are you interested in exhibiting, sponsoring or presenting a poster?** (checkboxes, optional): Exhibit · Sponsor · Poster · None
 6. **Joining the evening celebration?** (multiple choice, optional): Yes · Yes, with family (number of guests) · No

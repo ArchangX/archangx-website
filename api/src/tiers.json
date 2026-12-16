@@ -1,67 +1,102 @@
 {
-  "_readme": "Ticket tiers for Metatron Summit 2027. Shared by the API (sales rules) and the website (the tier list on summit-2027.html). Prices are charged from the Stripe Price with this lookup_key; displayPrice is only what the page shows, so keep the two in step. See docs/TICKETING.md.",
+  "_readme": "Ticket tiers for Metatron Summit 2027. Shared by the API (sales rules) and the website (the tier list on summit-2027.html). Prices are charged from the Stripe Price with this lookup_key; displayPrice is only what the page shows, so keep the two in step. See docs/TICKETING.md. All passes are paid from 1 January 2027 (discounts through Stripe promo codes only); speaker, staff, sponsor and press tickets are created by staff in admin.html. badgeDeadlineDays: attendees complete their badge details by this many days before their city's event.",
   "event": {
     "id": "ms27",
     "code": "MS27",
     "name": "Metatron Summit 2027",
     "timezone": "America/Toronto",
     "currency": "cad",
-    "contactEmail": "contact@archangx.com"
+    "contactEmail": "contact@archangx.com",
+    "badgeDeadlineDays": 14
   },
   "cities": {
-    "toronto": { "code": "TOR", "name": "Toronto", "dates": "21–22 June 2027", "start": "2027-06-21T08:00:00-04:00", "end": "2027-06-22T18:00:00-04:00", "venue": "Toronto, Ontario (venue to be announced)" },
-    "montreal": { "code": "MTL", "name": "Montreal", "dates": "14–15 July 2027", "start": "2027-07-14T08:00:00-04:00", "end": "2027-07-15T18:00:00-04:00", "venue": "Montreal, Quebec (venue to be announced)" },
-    "online": { "code": "ONL", "name": "Online", "dates": "21–22 June and 14–15 July 2027", "start": "2027-06-21T08:00:00-04:00", "end": "2027-07-15T18:00:00-04:00", "venue": "Online (link sent before the event)" }
+    "toronto": {
+      "code": "TOR",
+      "name": "Toronto",
+      "dates": "21–22 June 2027",
+      "start": "2027-06-21T08:00:00-04:00",
+      "end": "2027-06-22T18:00:00-04:00",
+      "venue": "Toronto, Ontario (venue to be announced)"
+    },
+    "montreal": {
+      "code": "MTL",
+      "name": "Montreal",
+      "dates": "14–15 July 2027",
+      "start": "2027-07-14T08:00:00-04:00",
+      "end": "2027-07-15T18:00:00-04:00",
+      "venue": "Montreal, Quebec (venue to be announced)"
+    }
   },
   "days": {
     "conference": "Day 1 conference",
     "hackathon": "Day 2 hackathon on site",
-    "hackathon-online": "Day 2 hackathon online",
     "workshops": "Day 2 workshops"
   },
   "tiers": [
     {
-      "id": "pass-toronto", "city": "toronto", "kind": "paid", "name": "Summit Pass, Toronto",
+      "id": "pass-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Summit Pass, Toronto",
       "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "ms27_pass_toronto", "displayPrice": "CA$2,499 + tax", "freeUntil": "2026-12-31",
-      "capacity": 300, "maxPerOrder": 10, "review": false,
-      "days": ["conference", "workshops", "hackathon"], "paymentLink": ""
+      "lookupKey": "ms27_pass_toronto",
+      "displayPrice": "CA$2,499 + tax",
+      "freeUntil": "2026-12-31",
+      "capacity": 300,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": [
+        "conference",
+        "workshops",
+        "hackathon"
+      ],
+      "paymentLink": ""
     },
     {
-      "id": "pass-montreal", "city": "montreal", "kind": "paid", "name": "Summit Pass, Montreal",
+      "id": "pass-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Summit Pass, Montreal",
       "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "ms27_pass_montreal", "displayPrice": "CA$2,499 + tax", "freeUntil": "2026-12-31",
-      "capacity": 300, "maxPerOrder": 10, "review": false,
-      "days": ["conference", "workshops", "hackathon"], "paymentLink": ""
-    },
-    {
-      "id": "partner-toronto", "city": "toronto", "kind": "free", "name": "Partner agency pass, Toronto",
-      "summary": "Free for staff of the Canadian Space Agency, Telesat and MDA Space who register with their official email.",
-      "emailDomains": ["asc-csa.gc.ca", "telesat.com", "mda.space"], "displayPrice": "Free",
-      "capacity": 80, "review": true, "days": ["conference", "workshops", "hackathon"]
-    },
-    {
-      "id": "partner-montreal", "city": "montreal", "kind": "free", "name": "Partner agency pass, Montreal",
-      "summary": "Free for staff of the Canadian Space Agency, Telesat and MDA Space who register with their official email.",
-      "emailDomains": ["asc-csa.gc.ca", "telesat.com", "mda.space"], "displayPrice": "Free",
-      "capacity": 80, "review": true, "days": ["conference", "workshops", "hackathon"]
-    },
-    {
-      "id": "hackathon-toronto", "city": "toronto", "kind": "free", "name": "Hackathon, Toronto (on site)",
-      "summary": "Day 2 hackathon on site, for students and professionals. Teams of one to five.",
-      "displayPrice": "Free", "capacity": 150, "review": true, "days": ["hackathon"]
-    },
-    {
-      "id": "hackathon-montreal", "city": "montreal", "kind": "free", "name": "Hackathon, Montreal (on site)",
-      "summary": "Day 2 hackathon on site, for students and professionals. Teams of one to five.",
-      "displayPrice": "Free", "capacity": 150, "review": true, "days": ["hackathon"]
-    },
-    {
-      "id": "online", "city": "online", "kind": "free", "name": "Online: students and hackathon",
-      "summary": "Free for students worldwide, and the Day 2 hackathon online for everyone.",
-      "displayPrice": "Free", "capacity": 2000, "review": true, "days": ["conference", "hackathon-online"],
-      "salesEnd": "2027-07-14T08:00:00-04:00"
+      "lookupKey": "ms27_pass_montreal",
+      "displayPrice": "CA$2,499 + tax",
+      "freeUntil": "2026-12-31",
+      "capacity": 300,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": [
+        "conference",
+        "workshops",
+        "hackathon"
+      ],
+      "paymentLink": ""
     }
   ],
-  "personalEmailDomains": ["gmail", "googlemail", "outlook", "hotmail", "live", "msn", "yahoo", "ymail", "icloud", "me", "mac", "aol", "proton", "protonmail", "pm", "gmx", "mail", "yandex", "qq", "163", "126", "zoho", "hey", "fastmail", "tutanota"]
+  "personalEmailDomains": [
+    "gmail",
+    "googlemail",
+    "outlook",
+    "hotmail",
+    "live",
+    "msn",
+    "yahoo",
+    "ymail",
+    "icloud",
+    "me",
+    "mac",
+    "aol",
+    "proton",
+    "protonmail",
+    "pm",
+    "gmx",
+    "mail",
+    "yandex",
+    "qq",
+    "163",
+    "126",
+    "zoho",
+    "hey",
+    "fastmail",
+    "tutanota"
+  ]
 }
