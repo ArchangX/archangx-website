@@ -20,6 +20,7 @@ interface Props {
 }
 
 const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex } = Astro.props;
+const staging = import.meta.env.PUBLIC_STAGING === "1";
 const canonical = `https://www.archangx.com/${path}`;
 ---
 <!doctype html>
@@ -36,11 +37,12 @@ const canonical = `https://www.archangx.com/${path}`;
 <meta property="og:image" content={ogImage ?? "https://www.archangx.com/assets/logo.png"}>
 <slot name="head" />
 <link rel="canonical" href={canonical}>
-{noindex && <meta name="robots" content="noindex">}
+{(noindex || staging) && <meta name="robots" content="noindex">}
 <link rel="stylesheet" href="assets/style.css">
 <slot name="head-end" />
 </head>
 <body>
+{staging && <p class="staging-bar" role="note">Test site: nothing here is real, and no card is charged. The live site is <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="index.html" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="64" height="25">ARCHANGX</a>

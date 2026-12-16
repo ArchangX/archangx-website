@@ -64,6 +64,19 @@ export class GmailMailer implements Mailer {
   }
 }
 
+/** Staging: emails only the allowed addresses, so a test can never reach a real attendee; the rest are logged. */
+export class AllowlistMailer implements Mailer {
+  constructor(private real: Mailer, private other: Mailer, private allowed: string[]) {}
+  private ok = (email: string) => this.allowed.some(a => (a.startsWith("@") ? email.toLowerCase().endsWith(a) : email.toLowerCase() === a));
+  async send(m: Omit<Message, "from" | "replyTo">) {
+    const to = m.to.filter(this.ok), cc = m.cc?.filter(this.ok);
+    if (to.length) await this.real.send({ ...m, to, cc: cc?.length ? cc : undefined, subject: `[TEST] ${m.subject}` });
+    else await this.other.send(m);
+  }
+}
+
 export function makeMailer(config: Config): Mailer {
-  return config.emailMode === "gmail" ? new GmailMailer(config) : new LogMailer();
+  if (config.emailMode !== "gmail") return new LogMailer();
+  const gmail = new GmailMailer(config);
+  return config.emailAllowlist.length ? new AllowlistMailer(gmail, new LogMailer(), config.emailAllowlist) : gmail;
 }

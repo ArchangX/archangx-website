@@ -695,3 +695,7 @@ body.badge-print .badge-page:last-child { break-after: auto; }
 .badge-preview .badge-first { font-size: 28px; }
 .badge-preview .badge-org { font-size: 15px; margin-top: 4px; }
 .admin-add { max-width: 640px; }
+
+/* staging site only (PUBLIC_STAGING=1) */
+.staging-bar { margin: 0; padding: 8px 16px; background: #ffd54a; color: #1d1600; font-size: 14px; font-weight: 600; text-align: center; }
+.staging-bar a { color: inherit; }

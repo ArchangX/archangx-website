@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import type { Verifier } from "../src/auth.js";
 import { loadConfig } from "../src/config.js";
-import { LogMailer } from "../src/email/mailer.js";
+import { AllowlistMailer, LogMailer } from "../src/email/mailer.js";
 import { buildMime } from "../src/email/mime.js";
 import type { Payments } from "../src/payments.js";
 import { TicketService } from "../src/service.js";
 import { MemoryStore } from "../src/store-memory.js";
 import { ics } from "../src/ticket-media.js";
-import { endOfDay, saleMode, getTier } from "../src/tiers.js";
+import { displayPrice, endOfDay, saleMode, getTier, tiers as allTiers } from "../src/tiers.js";
 import type { PaidInfo } from "../src/types.js";
 
 const SECRET = "whsec_test_secret";
@@ -97,14 +97,14 @@ describe("free registration until 31 December", () => {
     await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ada@uni.ca") });
     r = await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ADA@uni.ca") });
     expect(r.status).toBe(409);
-    r = await post(app, "/api/checkout", { tierId: "pass-montreal", quantity: 1, buyer: { name: "A", email: "a@co.ca", organization: "Co" }, attendees: [person("b@co.ca")] });
+    r = await post(app, "/api/checkout", { tierId: "pass-montreal", quantity: 1, buyer: { name: "A", email: "a@co.ca", organization: "Co", phone: "+1 416 555 0100" }, attendees: [person("b@co.ca")] });
     expect(r.status).toBe(400);
   });
 
   it("only the passes are on sale", async () => {
     const r = await app.request("/api/tiers");
     const { tiers } = (await r.json()) as { tiers: { id: string }[] };
-    expect(tiers.map(t => t.id)).toEqual(["pass-toronto", "pass-montreal"]);
+    expect(tiers.map(t => t.id)).toEqual(["early-toronto", "pass-toronto", "early-montreal", "pass-montreal"]);
   });
 
   it("staff can approve a ticket waiting for review", async () => {
@@ -119,7 +119,7 @@ describe("free registration until 31 December", () => {
 
 describe("paid checkout", () => {
   let app: ReturnType<typeof createApp>;
-  const buyer = { name: "Grace Hopper", email: "grace@navy.example", organization: "Navy" };
+  const buyer = { name: "Grace Hopper", email: "grace@navy.example", organization: "Navy", phone: "+1 416 555 0100" };
   const order2 = { tierId: "pass-toronto", quantity: 2, buyer, attendees: [person("a1@navy.example"), person("a2@navy.example", { days: [] })] };
   beforeEach(() => { app = setup(FEB); });
 
@@ -150,6 +150,34 @@ describe("paid checkout", () => {
     expect(((await (await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } }, "evt_paid")).json()) as { result: string }).result).toBe("duplicate");
     expect(((await (await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } })).json()) as { result: string }).result).toBe("already paid");
     expect(await store.ticketsForOrder(orderId)).toHaveLength(2);
+  });
+
+  it("asks for the buyer's contact details and keeps them before payment", async () => {
+    const r = await post(app, "/api/checkout", { ...order2, buyer: { ...buyer, phone: "" } });
+    expect(r.status).toBe(400);
+    expect(payments.sessions).toHaveLength(0);
+    const { orderId } = await checkout();
+    expect(await store.getOrder(orderId)).toMatchObject({ status: "pending", buyer });
+  });
+
+  it("sells each pass type separately, but only one pass per person and city", async () => {
+    const one = { tierId: "early-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] };
+    const { orderId } = (await (await post(app, "/api/checkout", one)).json()) as { orderId: string };
+    expect(payments.sessions[0].priceId).toBe("price_summit2027-summit-early-bird-toronto");
+    expect(await store.inventory("pass-toronto")).toEqual({ sold: 0, held: 0 });
+    await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+    expect((await post(app, "/api/checkout", { ...one, tierId: "pass-toronto" })).status).toBe(409);
+    expect((await post(app, "/api/checkout", { ...one, tierId: "early-montreal" })).status).toBe(200);
+  });
+
+  it("lets early bird attendees edit their ticket after early bird sales close", async () => {
+    const one = { tierId: "early-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] };
+    const { orderId } = (await (await post(app, "/api/checkout", one)).json()) as { orderId: string };
+    await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+    const [t] = await store.ticketsForOrder(orderId);
+    clock = new Date("2027-05-01T15:00:00Z");
+    expect((await post(app, "/api/checkout", one)).status).toBe(410);
+    expect(((await (await app.request(`/api/ticket/${t.manageToken}`)).json()) as { editable: boolean }).editable).toBe(true);
   });
 
   it("rejects a bad signature", async () => {
@@ -247,6 +275,48 @@ describe("email files", () => {
     const out = ics(t, "https://www.archangx.com/ticket.html#" + "x".repeat(80));
     expect(out).toContain("DTSTART:20270621T120000Z");
     expect(out.split("\r\n").every(l => Buffer.byteLength(l) <= 75)).toBe(true);
+  });
+});
+
+describe("tickets file", () => {
+  it("is consistent", () => {
+    expect(new Set(allTiers.map(t => t.id)).size).toBe(allTiers.length);
+    expect(new Set(allTiers.map(t => t.lookupKey)).size).toBe(allTiers.length);
+    for (const t of allTiers) {
+      expect(Number.isInteger(t.price) && t.price >= 50, `${t.id}: price is in cents`).toBe(true);
+      expect(t.capacity).toBeGreaterThan(0);
+    }
+    for (const city of new Set(allTiers.map(t => t.city))) {
+      expect(allTiers.filter(t => t.city === city && t.staffTickets), `${city}: one tier for staff tickets`).toHaveLength(1);
+    }
+  });
+
+  it("puts early bird on sale from its first to its last day, Toronto time", () => {
+    const early = getTier("early-toronto")!;
+    expect(saleMode(early, new Date("2027-01-01T04:59:00Z"))).toBe("soon");
+    expect(saleMode(early, new Date("2027-01-01T05:00:00Z"))).toBe("paid");
+    expect(saleMode(early, new Date("2027-04-01T03:59:00Z"))).toBe("paid"); // summer time by then
+    expect(saleMode(early, new Date("2027-04-01T04:00:00Z"))).toBe("closed");
+    expect(displayPrice({ ...early, price: 69500 })).toBe("CA$695 + tax");
+    expect(displayPrice({ ...early, price: 249950 })).toBe("CA$2,499.50 + tax");
+  });
+});
+
+describe("staging", () => {
+  it("pretends another date only with a Stripe test key", () => {
+    expect(loadConfig({ STRIPE_SECRET_KEY: "rk_test_x", TEST_NOW: "2027-01-15" }).testNow).toBe("2027-01-15");
+    expect(loadConfig({ STRIPE_SECRET_KEY: "rk_live_x", TEST_NOW: "2027-01-15" }).testNow).toBe("");
+    expect(loadConfig({ TEST_NOW: "2027-01-15" }).testNow).toBe("");
+  });
+
+  it("emails only the allowed addresses", async () => {
+    const real = new LogMailer(true), other = new LogMailer(true);
+    const m = new AllowlistMailer(real, other, ["@archangx.com", "me@partner.ca"]);
+    await m.send({ to: ["Staff@archangx.com"], cc: ["x@real-customer.com"], subject: "S", text: "", html: "" });
+    await m.send({ to: ["x@real-customer.com"], cc: ["me@partner.ca"], subject: "S", text: "", html: "" });
+    await m.send({ to: ["x@notarchangx.com"], subject: "S", text: "", html: "" });
+    expect(real.sent).toMatchObject([{ to: ["Staff@archangx.com"], cc: undefined, subject: "[TEST] S" }]);
+    expect(other.sent).toHaveLength(2);
   });
 });
 

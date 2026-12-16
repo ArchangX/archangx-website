@@ -32,8 +32,11 @@ for await (const pl of payments.stripe.paymentLinks.list({ limit: 100 })) links.
 for (const tier of tiers.filter(t => t.paymentLink)) {
   const linkId = links.get(tier.paymentLink!);
   if (!linkId) { console.warn(`${tier.id}: no Stripe Payment Link with URL ${tier.paymentLink}`); continue; }
-  for await (const s of payments.stripe.checkout.sessions.list({ payment_link: linkId, status: "complete", limit: 100 })) {
-    if (s.payment_status !== "paid") continue;
+  for await (const s of payments.stripe.checkout.sessions.list({ payment_link: linkId, status: "complete", limit: 100, expand: ["data.payment_intent.latest_charge"] })) {
+    if (s.payment_status === "unpaid") continue;
+    const pi = s.payment_intent && typeof s.payment_intent !== "string" ? s.payment_intent : null;
+    const charge = pi?.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge : null;
+    if (charge?.amount_refunded) { console.warn(`${tier.id} ${s.id}: skipped, ${charge.refunded ? "refunded" : "partly refunded: create its tickets by hand"}`); continue; }
     const items = await payments.stripe.checkout.sessions.listLineItems(s.id, { limit: 10 });
     const quantity = items.data.reduce((n, li) => n + (li.quantity ?? 0), 0) || 1;
     console.log(`${tier.id} ${s.id}: ${await service.importPaymentLinkSession(s, tier, quantity, !write)}`);

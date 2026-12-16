@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_FIREBASE_PROJECT_ID?: string;
   /** Build the site as of this date (YYYY-MM-DD), to preview date-dependent pages. */
   readonly BUILD_DATE?: string;
+  /** "1" on the staging site: shows a test banner and keeps every page out of search engines. */
+  readonly PUBLIC_STAGING?: string;
   /** Local demo only: staff token accepted by the API in demo mode (api/.env DEV_ADMIN_TOKEN). */
   readonly PUBLIC_DEV_ADMIN_TOKEN?: string;
 }

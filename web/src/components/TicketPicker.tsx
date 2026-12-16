@@ -33,7 +33,7 @@ export default function TicketPicker({ initial }: { initial: TierView[] }) {
     }
   }, []);
 
-  const shown = tiers.filter(t => t.mode !== "closed" && (city === "all" || t.city === city));
+  const shown = tiers.filter(t => (t.mode === "free" || t.mode === "paid") && (city === "all" || t.city === city));
   return (
     <div className="tickets">
       {thanks && <div className="notice ok" role="status"><b>Order received</b><p>{thanks}</p></div>}
@@ -163,7 +163,7 @@ function RegisterForm({ tier, close }: { tier: TierView; close: () => void }) {
 
 function BuyForm({ tier, close }: { tier: TierView; close: () => void }) {
   const [qty, setQty] = useState(1);
-  const [buyer, setBuyer] = useState({ name: "", email: "", organization: "" });
+  const [buyer, setBuyer] = useState({ name: "", email: "", organization: "", phone: "" });
   const [people, setPeople] = useState<Person[]>([blank()]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
@@ -200,6 +200,7 @@ function BuyForm({ tier, close }: { tier: TierView; close: () => void }) {
         <label htmlFor="by-name">Full name<input id="by-name" required autoComplete="name" value={buyer.name} onChange={e => setBuyer({ ...buyer, name: e.target.value })} /></label>
         <label htmlFor="by-email">Work email<input id="by-email" type="email" required autoComplete="email" value={buyer.email} onChange={e => setBuyer({ ...buyer, email: e.target.value })} /></label>
         <label htmlFor="by-org">Organization<input id="by-org" required autoComplete="organization" value={buyer.organization} onChange={e => setBuyer({ ...buyer, organization: e.target.value })} /></label>
+        <label htmlFor="by-phone">Phone number<input id="by-phone" type="tel" required autoComplete="tel" inputMode="tel" pattern="[0-9 +.\(\)\/\-]{7,25}" title="Digits, spaces and + ( ) - . / only" placeholder="+1 514 555 0123" value={buyer.phone} onChange={e => setBuyer({ ...buyer, phone: e.target.value })} /></label>
       </fieldset>
       {people.map((p, i) => (
         <fieldset key={i}><legend>Attendee {i + 1}{qty > 1 ? ` of ${qty}` : ""}</legend>

@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "archangx-web"
+    "default": "archangx-staging",
+    "staging": "archangx-staging",
+    "production": "archangx-website"
   }
 }

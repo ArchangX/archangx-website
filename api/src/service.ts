@@ -5,11 +5,11 @@ import type Stripe from "stripe";
 import type { Config } from "./config.js";
 import type { Mailer } from "./email/mailer.js";
 import * as T from "./email/templates.js";
-import type { Payments } from "./payments.js";
+import { CHECKOUT_MINUTES, type Payments } from "./payments.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
 import { ics, qrPng, qrSvg } from "./ticket-media.js";
-import { cities, days as dayNames, emailProblem, event, getTier, isEmail, saleMode, tiers, type Tier } from "./tiers.js";
+import { cities, days as dayNames, displayPrice, emailProblem, event, eventStarted, getTier, isEmail, saleMode, staffTier, tiers, type Tier } from "./tiers.js";
 import { ACTIVE, BADGE_KINDS, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
@@ -90,7 +90,7 @@ export class TicketService {
       const price = t.lookupKey ? prices.get(t.lookupKey) : undefined;
       return {
         id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
-        kind: t.kind, mode: saleMode(t, this.now), displayPrice: t.displayPrice,
+        kind: t.kind, mode: saleMode(t, this.now), displayPrice: displayPrice(t),
         price: price ? { amount: price.amount, currency: price.currency } : null,
         freeUntil: t.freeUntil ?? null, emailDomains: t.emailDomains ?? [], review: t.review,
         maxPerOrder: t.maxPerOrder ?? 1, days: t.days.map(id => ({ id, label: dayNames[id] })),
@@ -105,23 +105,26 @@ export class TicketService {
     if (!tier) throw new HttpError(404, "Unknown pass.");
     const mode = saleMode(tier, this.now);
     if (mode === "closed") throw new HttpError(410, "Sales for this pass have closed.");
+    if (mode === "soon") throw new HttpError(400, "This pass is not on sale yet.");
     if (mode === "free") throw new HttpError(400, "This pass is free right now: please use the registration form.");
     const quantity = Number(b.quantity);
     const max = tier.maxPerOrder ?? 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > max) throw new HttpError(400, `Choose between 1 and ${max} passes.`);
     const buyerRaw = (b.buyer ?? {}) as Record<string, unknown>;
-    const buyer = { name: str(buyerRaw.name, 120), email: str(buyerRaw.email, 254).toLowerCase(), organization: str(buyerRaw.organization, 160) };
+    const buyer = { name: str(buyerRaw.name, 120), email: str(buyerRaw.email, 254).toLowerCase(), organization: str(buyerRaw.organization, 160),
+      phone: str(buyerRaw.phone, 25) };
     if (!buyer.name) throw new HttpError(400, "Please enter your name.");
     const bp = emailProblem({ ...tier, emailDomains: undefined }, buyer.email);
     if (bp) throw new HttpError(400, bp);
     if (!buyer.organization) throw new HttpError(400, "Please enter your organization.");
+    if (!PHONE.test(buyer.phone)) throw new HttpError(400, "Please enter a phone number: digits, spaces and + ( ) - . / only.");
     const list = Array.isArray(b.attendees) ? b.attendees : [];
     if (list.length !== quantity) throw new HttpError(400, "Please name one attendee for each pass.");
     const attendees = list.map(a => readAttendee(a, tier, false));
     const emails = new Set(attendees.map(a => a.email));
     if (emails.size !== attendees.length) throw new HttpError(400, "Each attendee needs their own email address.");
     for (const a of attendees) {
-      if (await this.d.store.findActiveTicket(tier.id, a.email)) throw new HttpError(409, `${a.email} already has this pass.`);
+      if (await this.hasTicket(tier.city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[tier.city].name}.`);
     }
 
     const prices = await this.d.payments.prices([tier.lookupKey!]);
@@ -131,7 +134,7 @@ export class TicketService {
     const ts = now();
     const order: Order = {
       id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: tier.id, quantity, status: "pending", buyer, attendees,
-      currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+      currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
     };
     if ((await this.d.store.createPendingOrder(order, tier.capacity)) === "sold_out") {
       throw new HttpError(409, "Sorry, there are not enough passes left.");
@@ -153,9 +156,10 @@ export class TicketService {
     if (!tier) throw new HttpError(404, "Unknown pass.");
     const mode = saleMode(tier, this.now);
     if (mode === "closed") throw new HttpError(410, "Registration for this pass has closed.");
+    if (mode === "soon") throw new HttpError(400, "This pass is not on sale yet.");
     if (mode === "paid") throw new HttpError(400, "This pass is paid: please use Buy pass.");
     const attendee = readAttendee(b.attendee, tier, true);
-    if (await this.d.store.findActiveTicket(tier.id, attendee.email)) {
+    if (await this.hasTicket(tier.city, attendee.email)) {
       throw new HttpError(409, "You are already registered for this pass. Check your email for the confirmation.");
     }
     const created = await this.d.store.createTickets([this.newTicket(tier, attendee, {
@@ -166,6 +170,12 @@ export class TicketService {
     await this.d.sheet.log("registered", t);
     if (t.status === "approved") await this.sendTicket(t); else await this.send(t, "received", T.registrationReceived(this.d.config.siteUrl, t));
     return { number: t.number, status: t.status };
+  }
+
+  /** One pass per person and city, whichever type it is. */
+  private async hasTicket(city: string, email: string): Promise<boolean> {
+    for (const t of tiers.filter(x => x.city === city)) if (await this.d.store.findActiveTicket(t.id, email)) return true;
+    return false;
   }
 
   private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete">): NewTicket {
@@ -307,7 +317,7 @@ export class TicketService {
       attendee: t.attendee, detailsComplete: t.detailsComplete, checkedIn: !!t.checkedInAt,
       days: tier.days.map(id => ({ id, label: dayNames[id] })),
       canEditEmail: (t.source === "backfill" || t.source === "staff") && !t.detailsComplete,
-      editable: ACTIVE.includes(t.status) && saleMode(tier, this.now) !== "closed",
+      editable: ACTIVE.includes(t.status) && !eventStarted(tier.city, this.now),
       badge: { kind: t.badgeKind ?? "attendee", firstLine: badgeFirstLine(t.attendee), deadline: longDate(badgeDeadline(t.city)),
         printed: !!t.badgePrintedAt },
     };
@@ -415,7 +425,7 @@ export class TicketService {
   async createStaffTicket(body: unknown, by: string) {
     const b = (body ?? {}) as Record<string, unknown>;
     const city = str(b.city, 20);
-    const tier = tiers.find(t => t.city === city);
+    const tier = staffTier(city);
     if (!tier) throw new HttpError(400, "Choose the city.");
     const kind = str(b.badgeKind, 20) as BadgeKind;
     if (!BADGE_KINDS.includes(kind)) throw new HttpError(400, "Choose the badge type.");
@@ -424,7 +434,7 @@ export class TicketService {
       role: str(r.role, 120), badgeName: str(r.badgeName, 30), days: [...tier.days] };
     if (!attendee.name) throw new HttpError(400, "Please enter the full name.");
     if (!isEmail(attendee.email)) throw new HttpError(400, "Please enter a valid email address."); // personal addresses allowed here
-    if (await this.d.store.findActiveTicket(tier.id, attendee.email)) throw new HttpError(409, `${attendee.email} already has a ticket for ${cities[tier.city].name}.`);
+    if (await this.hasTicket(tier.city, attendee.email)) throw new HttpError(409, `${attendee.email} already has a ticket for ${cities[tier.city].name}.`);
     const created = await this.d.store.createTickets([{
       ...this.newTicket(tier, attendee, { source: "staff", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency,
         detailsComplete: !!(attendee.organization && attendee.role) }),

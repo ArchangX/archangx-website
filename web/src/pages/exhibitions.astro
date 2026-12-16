@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
+import { buildDate, fromPrice, passesFree } from "../data/tickets";
+const free = passesFree(buildDate()); // rebuilt every night, so the ticket text changes on its own
 ---
 <Base title={"Exhibitions — ArchangX"} description={"Meet ArchangX: live demonstrations of wildfire detection, the space data centre stack and its digital twin. Next: Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July."} path="exhibitions.html" nav="exhibitions.html">
 <div class="wrap page-hero">
@@ -15,7 +17,7 @@ import Base from "../layouts/Base.astro";
       <h2>Metatron Summit 2027: data centres <span class="flame-text">in orbit</span></h2>
       <p>Two days on Metatron, ArchangX's protocol stack for data centres in orbit, and the wildfire mission that proves it: an exhibition and conference, then a hackathon and workshops on the digital twin the next day. The summit runs twice, in Toronto in June and in Montreal in July, with the same programme.</p>
       <p>All panels are hosted and chaired by ArchangX. Each panel has an ArchangX chair who sets the questions; invited speakers are named here as they confirm.</p>
-      <p><b>Registration is free until 31 December 2026.</b> From 1 January 2027, Summit passes will start at CA$2,499.</p>
+      {free ? <p><b>Registration is free until 31 December 2026.</b> From 1 January 2027, Summit passes will start at {fromPrice}.</p> : <p><b>Summit passes are on sale,</b> from {fromPrice} plus tax.</p>}
       <div class="actions"><a class="btn" href="summit-2027.html#register">Register</a><a class="btn ghost" href="#programme">See the programme</a></div>
     </div>
     <dl class="glance">
@@ -171,11 +173,11 @@ import Base from "../layouts/Base.astro";
 <section class="block" id="tickets">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Tickets</span><h2>Who it's for</h2>
-      <p>Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at CA$2,499. Register with a work or university email; personal addresses are not accepted. We review each registration and confirm by email.</p></div>
+      <p>{free ? `Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at ${fromPrice}.` : `Summit passes start at ${fromPrice} plus tax.`} Register with a work or university email; personal addresses are not accepted. We review each registration and confirm by email.</p></div>
     <div class="cards">
       <div class="card"><span class="tag">Free</span><h3>Agency and operator staff</h3><p>Staff of the Canadian Space Agency (CSA), Telesat and MDA Space, registering with their official email. This continues in 2027.</p></div>
       <div class="card"><span class="tag">Free</span><h3>Students and the hackathon</h3><p>Free for students worldwide, online, and for the hackathon on Day 2.</p></div>
-      <div class="card"><span class="tag">Paid tier</span><h3>Industry and investors</h3><p>Free if you register by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Sponsors get exhibition space; we send the details with your registration confirmation.</p></div>
+      <div class="card"><span class="tag">Paid tier</span><h3>Industry and investors</h3><p>{free ? `Free if you register by 31 December 2026. From 1 January 2027, Summit passes start at ${fromPrice}.` : `Summit passes start at ${fromPrice} plus tax.`} Sponsors get exhibition space; we send the details with your registration confirmation.</p></div>
     </div>
   </div>
 </section>

@@ -18,6 +18,7 @@ const firebaseConfig = {
 };
 
 interface Ticket {
+  manageToken: string;
   id: string; number: string; tierId: string; city: string; status: string; source: string; amountPaid: number; currency: string;
   attendee: { name: string; email: string; organization: string; role: string; phone?: string; days?: string[]; notes?: string };
   orderId: string | null; createdAt: string; checkedInAt?: string | null; detailsComplete: boolean; emails: { type: string; ok: boolean; at: string }[];
@@ -189,6 +190,7 @@ function Tickets({ token }: { token: TokenFn }) {
               <td className="actions">
                 {t.status === "pending_review" && <button type="button" className="btn small-btn" onClick={() => act(t, "approve")}>Approve</button>}
                 {(t.status === "pending_review" || t.status === "approved") && <>
+                  <a className="btn ghost small-btn" href={`ticket.html#${t.manageToken}`} target="_blank" rel="noreferrer">Open</a>
                   <button type="button" className="btn ghost small-btn" onClick={() => act(t, "resend")}>Resend</button>
                   <button type="button" className="btn ghost small-btn" onClick={() => act(t, "cancel")}>{t.status === "pending_review" ? "Reject" : "Cancel"}</button>
                 </>}

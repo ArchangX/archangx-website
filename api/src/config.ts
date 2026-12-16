@@ -16,6 +16,8 @@ export interface Config {
   stripeAutomaticTax: boolean;
   /** "gmail" sends through the Gmail API as mailFrom; "log" prints emails (local runs and tests). */
   emailMode: "gmail" | "log";
+  /** If set, only these addresses (or "@domain") are emailed; the rest are only logged. For staging. */
+  emailAllowlist: string[];
   mailFrom: string;
   mailFromName: string;
   replyTo: string;
@@ -29,6 +31,8 @@ export interface Config {
   /** Cloud Scheduler calls /api/tasks/* with an OIDC token for this audience and service account. */
   tasksAudience: string;
   tasksServiceAccount: string;
+  /** Staging: pretend it is this date (YYYY-MM-DD), to test what is sold later. Ignored unless the Stripe key is a test key. */
+  testNow: string;
   /**
    * Local demo only (STORE=memory and no Stripe key): a fake Stripe checkout page, an optional pretend date (NOW) and a
    * staff token (DEV_ADMIN_TOKEN) instead of Google sign-in. Never on in production: Cloud Run always uses Firestore.
@@ -50,6 +54,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     stripeTaxRates: env.STRIPE_TAX_RATES ? JSON.parse(env.STRIPE_TAX_RATES) : {},
     stripeAutomaticTax: env.STRIPE_AUTOMATIC_TAX === "true",
     emailMode: env.EMAIL_MODE === "gmail" ? "gmail" : "log",
+    emailAllowlist: list(env.EMAIL_ALLOWLIST).map(e => e.toLowerCase()),
     mailFrom: env.MAIL_FROM ?? "tickets@archangx.com",
     mailFromName: env.MAIL_FROM_NAME ?? "ArchangX Tickets",
     replyTo: env.MAIL_REPLY_TO ?? "contact@archangx.com",
@@ -59,6 +64,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminDomain: (env.ADMIN_DOMAIN ?? "archangx.com").toLowerCase(),
     tasksAudience: env.TASKS_AUDIENCE ?? "",
     tasksServiceAccount: env.TASKS_SERVICE_ACCOUNT ?? "",
+    testNow: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY ?? "") ? env.TEST_NOW ?? "" : "",
     dev: (() => {
       const on = env.STORE === "memory" && !env.STRIPE_SECRET_KEY;
       return { on, now: on ? env.NOW ?? "" : "", adminToken: on ? env.DEV_ADMIN_TOKEN ?? "" : "",

@@ -3,18 +3,17 @@
 import type Stripe from "stripe";
 import type { Config } from "./config.js";
 import type { Payments } from "./payments.js";
-import type { Tier } from "./tiers.js";
+import { tiers, type Tier } from "./tiers.js";
 import type { Order, PaidInfo } from "./types.js";
 
-export const DEV_PRICE = 249900;
 const TAX: Record<string, number> = { toronto: 0.13, montreal: 0.14975 };
 
 export function devPayments(config: Config): Payments & { quote(orderId: string, promo: string): PaidInfo | null } {
-  const orders = new Map<string, { quantity: number; city: string; promo: string }>();
+  const orders = new Map<string, { quantity: number; city: string; price: number; promo: string }>();
   const quote = (orderId: string, promo = ""): PaidInfo | null => {
     const o = orders.get(orderId);
     if (!o) return null;
-    const subtotal = DEV_PRICE * o.quantity;
+    const subtotal = o.price * o.quantity;
     const discount = promo.toUpperCase() === "PARTNER10" ? Math.round(subtotal * 0.1) : 0;
     const tax = Math.round((subtotal - discount) * (TAX[o.city] ?? 0));
     return { paymentIntentId: "pi_dev_" + orderId, receiptUrl: null, amountSubtotal: subtotal, amountDiscount: discount, amountTax: tax, amountTotal: subtotal - discount + tax,
@@ -23,9 +22,9 @@ export function devPayments(config: Config): Payments & { quote(orderId: string,
   return {
     stripe: null as unknown as Stripe,
     quote,
-    async prices(keys) { return new Map(keys.map(k => [k, { id: "price_dev_" + k, amount: DEV_PRICE, currency: "cad" }])); },
+    async prices(keys) { return new Map(tiers.filter(t => keys.includes(t.lookupKey ?? "")).map(t => [t.lookupKey!, { id: "price_dev_" + t.lookupKey, amount: t.price, currency: "cad" }])); },
     async createCheckout(order: Order, tier: Tier) {
-      orders.set(order.id, { quantity: order.quantity, city: tier.city, promo: "" });
+      orders.set(order.id, { quantity: order.quantity, city: tier.city, price: tier.price, promo: "" });
       return { id: "cs_dev_" + order.id, url: `${config.dev.apiUrl}/api/dev/checkout/${order.id}` };
     },
     async paidInfo(sessionId) {

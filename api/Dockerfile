@@ -1,4 +1,4 @@
-# Cloud Run image for the tickets API. Built by Cloud Build from api/ (gcloud run deploy --source api).
+# Cloud Run image for the tickets API. Built by .github/workflows/deploy-gcp.yml.
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

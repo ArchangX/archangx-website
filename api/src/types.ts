@@ -65,7 +65,7 @@ export interface Order {
   tierId: string;
   quantity: number;
   status: OrderStatus;
-  buyer: { name: string; email: string; organization: string };
+  buyer: { name: string; email: string; organization: string; phone?: string };
   attendees: Attendee[];
   stripeSessionId?: string | null;
   paymentIntentId?: string | null;

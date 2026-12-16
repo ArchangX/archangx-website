@@ -42,7 +42,7 @@ Commit and push to `main`. GitHub Actions (`.github/workflows/deploy.yml`) build
 instead: see [docs/TICKETING.md](docs/TICKETING.md).
 
 ## Domain
-`web/public/CNAME` holds `www.archangx.com`. DNS stays at Squarespace: `www` is a CNAME to `archshahin.github.io`,
+`web/public/CNAME` holds `www.archangx.com`. DNS stays at Squarespace: `www` is a CNAME to `archangx.github.io`,
 and the bare `archangx.com` forwards to `https://www.archangx.com`. HTTPS is issued by GitHub automatically.
 
 ## Cost

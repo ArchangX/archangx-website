@@ -25,9 +25,10 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 - `tools/fingerprint_assets.sh`: CI-only cache busting; adds `?v=<content hash>` to every `assets/...` URL in the
   built copy, so browsers fetch changed CSS and images without a cache clear. It rewrites files in place: run it only
   on `web/dist` in CI.
+- `tools/setup_gcp.sh`: one-time Google Cloud setup of staging or production, run in Cloud Shell.
 - `.github/workflows/deploy.yml`: GitHub Pages (until `HOSTING=firebase`): builds, checks, fingerprints, publishes
-  `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every push and PR; with `HOSTING=firebase`
-  deploys the API to Cloud Run and the site to Firebase Hosting (`firebase.json`, `firestore.rules`).
+  `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every PR and push, checks the branch rule,
+  and deploys `staging` (with `STAGING=on`) or `main` (with `HOSTING=firebase`) to Cloud Run and Firebase Hosting (`firebase.json`, `firestore.rules`).
 - `docs/`: ARCHITECTURE, DEPLOYMENT (DNS/HTTPS), OPERATIONS (update, roll back, troubleshoot), TICKETING (Stripe,
   Google Cloud setup, deploy, ticket operations), DECISIONS (design records), and `docs/events/` (event material,
   e.g. the Luma pack for Summit 2027).
@@ -47,7 +48,7 @@ python tools/check_site.py              # checks web/dist: must report 0 problem
 python tools/fdi_map.py --check         # FDI map data valid and page up to date
 cd api && npm ci && npm test            # tickets API tests; npm run dev runs it locally (in-memory, emails printed)
 ```
-Node 22+ and Python 3. Local API + site together: `docs/TICKETING.md`, "Local development".
+Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.md`, "Local development".
 
 ## Rules when editing
 - **Header and footer come from `web/src/layouts/Base.astro`; the nav from `web/src/data/nav.ts`.** Add or rename a
@@ -58,8 +59,9 @@ Node 22+ and Python 3. Local API + site together: `docs/TICKETING.md`, "Local de
   in the nav, and add it to the page table in `README.md`.
 - Page text in `.astro` files is HTML, except that `{` and `}` start expressions: write them as `{"{"}` in text.
   Keep existing inline scripts as `<script is:inline>` so they run as before.
-- Ticket tiers, prices shown, capacities and the free-until date: `api/src/tiers.json` only (the API and the page
-  read it). Charged prices come from the Stripe Price with the tier's `lookupKey`.
+- Ticket types, prices, seats and sale dates: `api/src/tiers.json` only (the API and the pages read it), then
+  `npm run stripe:sync` in `api/` so that Stripe charges the same. Never type a price in a page: use `fromPrice` from
+  `web/src/data/tickets.ts`.
 - Styles go in `web/public/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
   `eyebrow`, `two`, ...) rather than adding inline styles.
 - No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Phase 0 Summit
@@ -81,11 +83,13 @@ Node 22+ and Python 3. Local API + site together: `docs/TICKETING.md`, "Local de
   the live site stays unchanged.
 
 ## Publishing and rollback
-- Push to `main` = deploy to production. Use a feature branch (e.g. `feature/...`) for work that isn't ready and
-  merge when it is.
+- **Branches: feature → staging → main, always by pull request.** Work on `feature/...`, merge into `staging`, test on
+  the staging site, then merge `staging` into `main`. Never push to `staging` or `main` directly.
+- Push to `main` = deploy to production. Push to `staging` = deploy to staging (Google Cloud project
+  `archangx-staging`, Stripe sandbox), once the repository variable `STAGING=on` is set.
 - Roll back with `git revert <commit> && git push`. After the cutover, also `npx firebase-tools hosting:rollback`
   (site) and Cloud Run revisions (API); see `docs/TICKETING.md`.
-- Domain DNS is at Squarespace (`www` CNAME to `archshahin.github.io`); don't touch MX/TXT records, as Google
+- Domain DNS is at Squarespace (`www` CNAME to `archangx.github.io`); don't touch MX/TXT records, as Google
   Workspace email depends on them. See `docs/DEPLOYMENT.md`.
 
 ## History

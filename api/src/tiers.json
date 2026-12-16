@@ -1,5 +1,5 @@
 {
-  "_readme": "Ticket tiers for Metatron Summit 2027. Shared by the API (sales rules) and the website (the tier list on summit-2027.html). Prices are charged from the Stripe Price with this lookup_key; displayPrice is only what the page shows, so keep the two in step. See docs/TICKETING.md. All passes are paid from 1 January 2027 (discounts through Stripe promo codes only); speaker, staff, sponsor and press tickets are created by staff in admin.html. badgeDeadlineDays: attendees complete their badge details by this many days before their city's event.",
+  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). price: cents, before tax. lookupKey: the Stripe Price that is charged. salesStart, salesEnd, freeUntil: whole days, Toronto time, last day included. staffTickets: tickets that staff create for this city count against this tier's seats. Never change the id or lookupKey of a tier that has been sold. PRICES, SEATS AND DATES ARE PLACEHOLDERS (2026-12-16) until the business confirms them.",
   "event": {
     "id": "ms27",
     "code": "MS27",
@@ -34,15 +34,56 @@
   },
   "tiers": [
     {
+      "id": "early-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Early bird pass, Toronto",
+      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "lookupKey": "summit2027-summit-early-bird-toronto",
+      "price": 69500,
+      "salesStart": "2027-01-01",
+      "salesEnd": "2027-03-31",
+      "capacity": 100,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": [
+        "conference",
+        "workshops",
+        "hackathon"
+      ],
+      "paymentLink": ""
+    },
+    {
       "id": "pass-toronto",
       "city": "toronto",
       "kind": "paid",
-      "name": "Summit Pass, Toronto",
+      "name": "Standard pass, Toronto",
       "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "ms27_pass_toronto",
-      "displayPrice": "CA$2,499 + tax",
+      "lookupKey": "summit2027-summit-standard-toronto",
+      "price": 89500,
       "freeUntil": "2026-12-31",
-      "capacity": 300,
+      "capacity": 150,
+      "maxPerOrder": 10,
+      "review": false,
+      "staffTickets": true,
+      "days": [
+        "conference",
+        "workshops",
+        "hackathon"
+      ],
+      "paymentLink": ""
+    },
+    {
+      "id": "early-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Early bird pass, Montreal",
+      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "lookupKey": "summit2027-summit-early-bird-montreal",
+      "price": 69500,
+      "salesStart": "2027-01-01",
+      "salesEnd": "2027-04-30",
+      "capacity": 100,
       "maxPerOrder": 10,
       "review": false,
       "days": [
@@ -56,14 +97,15 @@
       "id": "pass-montreal",
       "city": "montreal",
       "kind": "paid",
-      "name": "Summit Pass, Montreal",
+      "name": "Standard pass, Montreal",
       "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "ms27_pass_montreal",
-      "displayPrice": "CA$2,499 + tax",
+      "lookupKey": "summit2027-summit-standard-montreal",
+      "price": 89500,
       "freeUntil": "2026-12-31",
-      "capacity": 300,
+      "capacity": 150,
       "maxPerOrder": 10,
       "review": false,
+      "staffTickets": true,
       "days": [
         "conference",
         "workshops",

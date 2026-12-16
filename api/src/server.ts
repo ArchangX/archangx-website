@@ -28,9 +28,11 @@ if (config.store === "memory") {
   db.settings({ ignoreUndefinedProperties: true });
   store = new FirestoreStore(db);
 }
+const pretend = config.dev.now || config.testNow;
+if (config.testNow) console.warn(`TEST_NOW: pretending it is ${config.testNow} (Stripe test key)`);
 const service = new TicketService({
   config, store, payments: config.dev.on ? devPayments(config) : stripePayments(config), mailer: makeMailer(config), sheet: makeSheetLog(config),
-  clock: config.dev.now ? () => new Date(config.dev.now + "T12:00:00-05:00") : undefined,
+  clock: pretend ? () => new Date(pretend + "T12:00:00-05:00") : undefined,
 });
 const google = googleVerifier(config);
 // local demo: "Bearer <DEV_ADMIN_TOKEN>" counts as a staff sign-in

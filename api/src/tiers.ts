@@ -11,7 +11,8 @@ export interface Tier {
   kind: "paid" | "free";
   name: string;
   summary: string;
-  displayPrice: string;
+  /** Cents, before tax. What the site shows until it has Stripe's price; `npm run stripe:sync` sets Stripe to match. */
+  price: number;
   capacity: number;
   review: boolean;
   days: DayId[];
@@ -21,8 +22,12 @@ export interface Tier {
   maxPerOrder?: number;
   /** Only emails at these domains (or their subdomains) may register. */
   emailDomains?: string[];
-  /** When sales close (ISO time); the city's start time if not set. */
+  /** First day on sale; on sale at once if not set. */
+  salesStart?: string;
+  /** Last day on sale; until the city's event starts if not set. */
   salesEnd?: string;
+  /** Tickets staff create for this city count against this tier's seats. */
+  staffTickets?: boolean;
   /** Phase 0 Stripe Payment Link, shown when the API is not deployed. */
   paymentLink?: string;
 }
@@ -31,6 +36,15 @@ export const event = data.event;
 export const cities = data.cities as Record<CityId, { code: string; name: string; dates: string; start: string; end: string; venue: string }>;
 export const days = data.days as Record<DayId, string>;
 export const tiers = data.tiers as Tier[];
+
+/** "CA$695", or "CA$695.50" when there are cents. */
+export function priceText(cents: number): string {
+  return "CA$" + (cents / 100).toLocaleString("en-CA", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
+}
+export const displayPrice = (tier: Tier) => (tier.kind === "free" ? "Free" : `${priceText(tier.price)} + tax`);
+
+/** The tier whose seats staff-created tickets use. */
+export const staffTier = (city: string) => tiers.find(t => t.city === city && t.staffTickets) ?? tiers.find(t => t.city === city);
 
 export function getTier(id: string): Tier | undefined {
   return tiers.find(t => t.id === id);
@@ -52,11 +66,21 @@ function zoneOffsetMinutes(at: Date, tz: string): number {
   return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0;
 }
 
-export type SaleMode = "free" | "paid" | "closed";
+export type SaleMode = "free" | "paid" | "soon" | "closed";
 
-/** How the tier is sold at `now`: free registration, paid checkout, or closed (the event has started). */
+export const eventStarted = (city: CityId, now = new Date()) => now >= new Date(cities[city].start);
+
+/** The instant a date (YYYY-MM-DD) starts in the event's time zone. */
+function startOfDay(day: string): Date {
+  const before = new Date(`${day}T00:00:00Z`);
+  before.setUTCDate(before.getUTCDate() - 1);
+  return endOfDay(before.toISOString().slice(0, 10));
+}
+
+/** How the tier is sold at `now`: free registration, paid checkout, not yet on sale, or closed. */
 export function saleMode(tier: Tier, now = new Date()): SaleMode {
-  if (now >= new Date(tier.salesEnd ?? cities[tier.city].start)) return "closed";
+  if (eventStarted(tier.city, now) || (tier.salesEnd && now >= endOfDay(tier.salesEnd))) return "closed";
+  if (tier.salesStart && now < startOfDay(tier.salesStart)) return "soon";
   if (tier.kind === "free") return "free";
   if (tier.freeUntil && now < endOfDay(tier.freeUntil)) return "free";
   return "paid";

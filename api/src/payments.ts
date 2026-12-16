@@ -4,6 +4,9 @@ import type { Config } from "./config.js";
 import { cities, event, type Tier } from "./tiers.js";
 import type { Order, PaidInfo } from "./types.js";
 
+/** How long a buyer has to pay. Stripe refuses less than 30 minutes from when it receives the request, so leave a margin. */
+export const CHECKOUT_MINUTES = 35;
+
 export interface Payments {
   /** Current unit price in cents for each lookup key (missing keys are left out). */
   prices(lookupKeys: string[]): Promise<Map<string, { id: string; amount: number; currency: string }>>;
@@ -53,7 +56,6 @@ export function stripePayments(config: Config): Payments {
         // customer emails are on in the Dashboard
         customer_email: order.buyer.email,
         billing_address_collection: "auto",
-        phone_number_collection: { enabled: true },
         payment_intent_data: {
           description: `${event.name}, ${city.name} ${city.dates}: ${order.quantity} × ${tier.name}`,
           receipt_email: order.buyer.email,
@@ -61,7 +63,7 @@ export function stripePayments(config: Config): Payments {
         },
         metadata: { orderId: order.id, tierId: tier.id },
         client_reference_id: order.id,
-        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+        expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
         success_url: `${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(order.id)}#thanks`,
         cancel_url: `${config.siteUrl}/summit-2027.html#tickets`,
       });

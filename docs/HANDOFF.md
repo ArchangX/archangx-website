@@ -1,8 +1,20 @@
-# Handoff: tickets and the Astro move (status 2026-12-15)
+# Handoff: tickets and the Astro move (status 2026-12-16)
 
 For whoever continues this work, person or Claude session. Read this first, then
 [TICKETING.md](TICKETING.md) (the full setup, deployment and operations guide) and decisions D12, D13 and D14 in
 [DECISIONS.md](DECISIONS.md).
+
+## Update, 2026-12-16 (replaces anything below that disagrees)
+- **Tickets:** early bird (CA$695) and standard (CA$895) per city, all set in `api/src/tiers.json`. **Placeholders**: the
+  business will send the final prices and products. How to change them: TICKETING.md §1.
+- **Stripe:** the sandbox has the four products, test Payment Links and the codes `TEST20` and `TEST100`. Nothing in live
+  mode. Tax rates are not set up.
+- **Branches:** feature → staging → main, by pull request.
+- **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
+  `archangx-staging` (not created yet). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
+- **Database:** Firestore confirmed as the recommendation: free at this size, while Cloud SQL has no free tier.
+- **When the prices are final:** also update the Luma texts in `docs/events/` (and on Luma); they still say CA$2,499.
+- **Before 31 December:** `main` must be updated, or the live page keeps offering free registration after 1 January.
 
 ## Where things stand
 
@@ -22,7 +34,7 @@ For whoever continues this work, person or Claude session. Read this first, then
     size.
   - Workflows: `deploy.yml` publishes to GitHub Pages until the cutover; `deploy-gcp.yml` runs the tests and,
     after the cutover, deploys to Cloud Run and Firebase Hosting.
-  - Firebase config: `firebase.json`, `.firebaserc` (project id `archangx-web`), `firestore.rules`.
+  - Firebase config: `firebase.json`, `.firebaserc` (staging and production projects), `firestore.rules`.
   - Docs, privacy policy and decision records are updated.
 - **Not done:** everything that needs accounts. Nothing exists yet in Stripe or Google Cloud. No DNS change. The
   real GitHub Actions runs are untested: they run on the first push or pull request.
@@ -45,12 +57,12 @@ For whoever continues this work, person or Claude session. Read this first, then
 | Tax | Fixed tax rates per event city (Ontario HST 13%; Quebec GST 5% + QST 9.975%), not Stripe Tax; to be confirmed by the accountant |
 
 ## Still open: decisions only the business can make
-1. Prices and capacities (in `api/src/tiers.json`): placeholders are CA$2,499 a pass and 300 seats per city.
+1. Prices, seats and sale dates (in `api/src/tiers.json`): placeholders, see the update above.
 2. **Assumptions made when removing the free passes; confirm or change:**
    - the hackathon is included in the Summit pass, with no separate hackathon ticket and no online participation
      (the hackathon text on the Summit page now says "everyone with a Summit pass, on site");
    - free registration until 31 December stays, as the live site promises. To stop it now, delete `freeUntil` from
-     both passes in `tiers.json` and adjust the December text in `summit-2027.astro`.
+     the standard passes in `tiers.json` and adjust the December text in `summit-2027.astro`.
 3. Partner promo codes locked to email domains (optional): the API would check the buyer's domain and pass
    `discounts: [{ promotion_code }]` to Checkout instead of `allow_promotion_codes`. Not built.
 4. Refund and cancellation policy text (none written yet). Stripe keeps its fee on refunds.
@@ -62,7 +74,7 @@ For whoever continues this work, person or Claude session. Read this first, then
 ## Steps left, in order
 
 ### A. Before 1 January (Phase 0, no Google Cloud needed)
-1. **Merge the branch** after a review: open a pull request from `feature/ticketing-astro-stripe`. The
+1. **Merge the branch** after a review: pull request into `staging`, then from `staging` into `main`. The
    `deploy-gcp.yml` test job runs on the pull request.
    - Merging to `main` deploys the Astro build to GitHub Pages. The site looks the same; the Summit page gets the
      tier cards, with the free form still working.
@@ -73,37 +85,27 @@ For whoever continues this work, person or Claude session. Read this first, then
    TICKETING.md §2:
    - settings and customer emails (the receipt);
    - tax rates;
-   - products with lookup keys `ms27_pass_toronto` and `ms27_pass_montreal`;
+   - products and prices: `npm run stripe:sync`;
    - promo codes;
    - one Payment Link per pass.
 3. Put each Payment Link URL in `paymentLink` in `api/src/tiers.json`, then commit and merge. The cards then show
    **Buy pass** instead of "Contact us to buy".
-4. Test in a Stripe sandbox (card 4242 4242 4242 4242), then make one live purchase with a 100% promo code and
-   refund it.
+4. Test in a Stripe sandbox (card 4242 4242 4242 4242), then place one live order with a 100% promo code
+   (no card; Stripe does not allow live test purchases with real cards).
 5. On 1 January, check that the nightly rebuild flipped the page. It runs at about 00:10 Toronto time; if not, use
    Actions → deploy → Run workflow. To preview locally: `cd web && BUILD_DATE=2027-01-02 npm run build`.
 6. Luma: create no paid ticket types; link to the site instead (noted in `docs/events/*.md`).
 
 ### B. Google Cloud (Phase 2), about a day of setup plus testing
 Every command is in TICKETING.md §3 to §5.
-1. Create the Google Cloud project `archangx-web` with billing and a budget alert. Add Firebase on the Blaze plan.
-2. Enable the APIs. Create the Firestore database in `northamerica-northeast1`.
-3. Create the service accounts (`tickets-api`, `github-deployer`, `tickets-scheduler`) with their roles, and set up
-   Workload Identity Federation for `ArchangX/archangx-website`.
-4. Create a Stripe **restricted** key and the webhook endpoint
-   `https://www.archangx.com/api/stripe/webhook` (5 events). Store both secrets in Secret Manager as
-   `stripe-secret-key` and `stripe-webhook-secret`.
+1. to 4. `tools/setup_gcp.sh` (TICKETING.md §3).
 5. Firebase Auth: turn on the Google provider, add `www.archangx.com` as an authorized domain, register a web app
    and copy its `apiKey`.
 6. Workspace admin: give the `tickets-api` client id domain-wide delegation for the `gmail.send` scope only.
    Create the `tickets@` mailbox.
 7. Optional: the staff Google Sheet (tab `Log`), shared with the `tickets-api` service account.
-8. GitHub repository variables (TICKETING.md §5 table):
-   - `GCP_PROJECT_ID`, `WIF_PROVIDER`, `DEPLOY_SA`, `RUNTIME_SA`, `SCHEDULER_SA`, `TASKS_AUDIENCE`;
-   - `EMAIL_MODE=log` at first;
-   - `STRIPE_TAX_RATES`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`;
-   - optional: `SHEET_ID`, `ADMIN_EMAILS`.
-9. First deploy: set `HOSTING=firebase`, run deploy-gcp, and check `https://archangx-web.web.app` and `/api/health`.
+8. GitHub environment variables (TICKETING.md §5 table).
+9. First deploy: set `HOSTING=firebase`, run deploy-gcp, and check `https://archangx-website.web.app` and `/api/health`.
    Setting `HOSTING` also stops the GitHub Pages workflow; the old Pages site stays up until DNS moves.
 10. Create the Cloud Scheduler reminders job (§5, step 3).
 11. DNS at Squarespace: point `www` to Firebase using exactly the records Firebase shows. **Never touch the MX or
@@ -122,7 +124,7 @@ Every command is in TICKETING.md §3 to §5.
 - A French version of the pages.
 
 ## Run it locally (demo mode: no accounts needed)
-Needs Node 22+ and Python 3.
+Needs Node 22.23.4 or newer (Astro refuses older versions) and Python 3.
 ```bash
 cd api && npm ci && cp .env.example .env     # STORE=memory, no Stripe key -> demo mode
 # optional: set NOW=2027-01-02 in api/.env to see paid passes (otherwise passes are free until 31 December)
