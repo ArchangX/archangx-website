@@ -22,6 +22,8 @@ interface Props {
 
 const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex } = Astro.props;
 const staging = import.meta.env.PUBLIC_STAGING === "1";
+/** Set by the deploy (tools/version.sh); "dev" on your own computer. */
+const version = import.meta.env.PUBLIC_VERSION || "dev";
 const canonical = `https://www.archangx.com/${path}`;
 ---
 <!doctype html>
@@ -48,7 +50,7 @@ const canonical = `https://www.archangx.com/${path}`;
 {(noindex || staging) && <meta name="robots" content="noindex">}
 <link rel="stylesheet" href="assets/style.css">
 <slot name="head-end" />
-{apiEnabled && <script is:inline define:vars={{ api: API_BASE }}>
+{apiEnabled && <script is:inline define:vars={{ api: API_BASE, version }}>
 // Tells our own API about errors on this page (no third party), so that they show in our logs. Never sends what comes
 // after # or ? in the address: a ticket's secret link is there.
 (function () {
@@ -60,7 +62,7 @@ const canonical = `https://www.archangx.com/${path}`;
     sent++;
     var clean = function (s) { return String(s).replace(/(https?:\/\/[^\s?#]*)[?#][^\s:)]*/g, "$1"); };
     fetch(api + "/client-error", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: clean(message).slice(0, 300), stack: clean(stack).slice(0, 3000), page: location.pathname }) }).catch(function () {});
+      body: JSON.stringify({ message: clean(message).slice(0, 300), stack: clean(stack).slice(0, 3000), page: location.pathname, version: version }) }).catch(function () {});
   }
   addEventListener("error", function (e) { if (e.message) report(e.message, (e.error && e.error.stack) || e.filename + ":" + e.lineno); });
   addEventListener("unhandledrejection", function (e) { var r = e.reason; report((r && r.message) || String(r), r && r.stack); });
@@ -84,6 +86,7 @@ const canonical = `https://www.archangx.com/${path}`;
     <nav aria-label="Footer">{footerNav.map(l => <a href={l.href}>{l.label}</a>)}</nav>
     <p>© <span class="year">2026</span> ArchAngX Corp. · Space data centres, wildfire AI and digital twins.</p>
   </div>
+  <small class="version" title="Website version">v{version}</small>
 </footer>
 <script is:inline>document.querySelectorAll(".year").forEach(e => e.textContent = new Date().getFullYear());</script>
 <slot name="end" />

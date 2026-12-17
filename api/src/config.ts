@@ -33,6 +33,8 @@ export interface Config {
   /** Cloud Scheduler calls /api/tasks/* with an OIDC token for this audience and service account. */
   tasksAudience: string;
   tasksServiceAccount: string;
+  /** The deployed code (tools/version.sh); "dev" locally. */
+  version: string;
   /** "staging" or "production": marks Slack messages and alert emails that are only tests. */
   environment: string;
   /** Who is emailed when an application or a reduced price needs a review. Empty: nobody. */
@@ -74,6 +76,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminDomain: (env.ADMIN_DOMAIN ?? "archangx.com").toLowerCase(),
     tasksAudience: env.TASKS_AUDIENCE ?? "",
     tasksServiceAccount: env.TASKS_SERVICE_ACCOUNT ?? "",
+    version: env.APP_VERSION || "dev",
     environment: env.ENVIRONMENT || "local",
     reviewEmail: env.REVIEW_EMAIL ?? "contact@archangx.com",
     slackTickets: env.SLACK_TICKETS_WEBHOOK ?? "",

@@ -38,7 +38,7 @@ jobs:
       - name: Build the site
         working-directory: web
         # No PUBLIC_API_BASE: GitHub Pages has no API, so the Summit page uses the Phase 0 form and Payment Links
-        run: npm ci && npm run build
+        run: npm ci && PUBLIC_VERSION=$(bash ../tools/version.sh) npm run build
       - name: Check every linked file exists
         run: python3 tools/check_site.py web/dist
       - name: Add content hashes to asset URLs, so visitors get changed CSS and images without clearing their cache

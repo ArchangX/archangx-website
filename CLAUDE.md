@@ -29,7 +29,8 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
   on `web/dist` in CI.
 - `tools/setup_gcp.sh`: one-time Google Cloud setup of staging or production, run in Cloud Shell; `tools/setup_alerts.sh`:
   Slack webhooks and the "API is down" email. Errors, logs and messages: `docs/TICKETING.md` §8, `api/src/alerts.ts`;
-  `tools/slack_deploy.sh` (CI only) reports deploys to Slack.
+  `tools/slack_deploy.sh` (CI only) reports deploys to Slack; `tools/version.sh` gives the version shown at the bottom
+  right of every page.
 - `.github/workflows/deploy.yml`: GitHub Pages (until `HOSTING=firebase`): builds, checks, fingerprints, publishes
   `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every PR and push, checks the branch rule,
   and deploys `staging` (with `STAGING=on`) or `main` (with `HOSTING=firebase`) to Cloud Run and Firebase Hosting (`firebase.json`, `firestore.rules`).

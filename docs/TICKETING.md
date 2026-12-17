@@ -322,6 +322,10 @@ Staging and production are separate Google Cloud projects, so their logs never m
 `[staging]`. Slack gets names, job titles, organizations, passes and amounts, never emails or phone numbers. A problem with
 Slack or email never stops a sale. Code: `api/src/alerts.ts`; browser errors come from a script in `Base.astro`.
 
+**Which version is live.** Bottom right of every page (e.g. `v2026.12.17-2bb70ee`: the day and id of the commit), in
+`/api/health`, in each `#deployments` message, and on every error report, which also tells which version of the page
+the visitor had (`siteVersion`). `tools/version.sh` computes it; nothing to change by hand.
+
 **Look at errors.** Error Reporting groups the same error together, with its count, first and last time and stack trace:
 [staging](https://console.cloud.google.com/errors?project=archangx-staging) ·
 [production](https://console.cloud.google.com/errors?project=archangx-website).
