@@ -6,7 +6,7 @@ import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import SummitTickets from "../components/SummitTickets.astro";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, passesFree, priceOf, tierViews } from "../data/tickets";
+import { buildDate, fromPrice, offersText, passesFree, priceOf, tierViews } from "../data/tickets";
 import { jsonLd, organization, SITE, summitEvent } from "../data/seo";
 import { cities, event, type CityId } from "../../../api/src/tiers";
 
@@ -50,11 +50,11 @@ const description = `${event.name} in ${c.name}, ${days}: a two-day conference o
     <div class="head"><span class="eyebrow">Questions</span><h2>Before you book</h2></div>
     <div class="cards wide">
       <div class="card"><h3>Where is the Summit in {c.name}?</h3><p>{c.venueName ? `${c.venueName}${c.streetAddress ? `, ${c.streetAddress}` : ""}, ${c.name}.` : `The ${c.name} venue will be announced on this page.`}</p></div>
-      <div class="card"><h3>How much is a pass?</h3><p>{free ? `Registration is free until 31 December 2026. From 1 January 2027, Professional passes start at ${from} plus tax.` : `Professional passes start at ${from} plus tax and VIP Executive passes at ${priceOf("vip", id)}; public agencies, startups and researchers pay less. Students pay a deposit of ${priceOf("student", id)}, refunded at check-in. Promo codes for partners and groups are entered on the payment page.`}</p></div>
+      <div class="card"><h3>How much is a pass?</h3><p>{free ? `Registration is free until 31 December 2026. From 1 January 2027, Professional passes start at ${from} plus tax.` : `Professional passes start at ${from} plus tax and VIP Executive passes at ${priceOf("vip", id)}; public agencies, startups and researchers pay less. Students pay a deposit of ${priceOf("student", id)}, refunded at check-in. Promo codes for partners are entered on the payment page.`}</p></div>
       <div class="card"><h3>What does a pass include?</h3><p>Both days: the conference and exhibition, the workshops, the hackathon and the evening celebration.{!free && " The Workshops pass covers the Day 2 workshops only, and the VIP Executive pass adds the CEO dinner, a private demo, 1:1 meetings and the VIP lounge."}</p></div>
       <div class="card"><h3>Who can attend?</h3><p>Anyone with a work or university email address. Personal addresses, such as Gmail or Outlook, are not accepted when you {free ? "register" : "book"}.</p></div>
       {!free && <div class="card"><h3>Are there free passes?</h3><p>Investors can apply for a free pass with the VIP programme, and students with a university email can apply to follow online. We review each application. {id === "toronto" ? "Invited officials and wildfire and emergency agencies" : "Invited officials"} also come free: <a href="contact.html">contact us</a>.</p></div>}
-      {!free && <div class="card"><h3>Can I book for my team?</h3><p>Yes. Buy several passes at once and name each attendee: each one gets their own ticket by email.</p></div>}
+      {!free && <div class="card"><h3>Can I book for my team?</h3><p>Yes. Buy several passes at once and name each attendee: each one gets their own ticket by email.{apiEnabled && ` ${offersText}`}</p></div>}
       <div class="card"><h3>Is there another date?</h3><p>The same programme is held in <a href={`summit-2027-${other}.html`}>{cities[other].name} on {cities[other].dates}</a>.</p></div>
     </div>
   </div>

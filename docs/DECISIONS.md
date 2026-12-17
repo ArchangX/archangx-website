@@ -173,5 +173,16 @@ the same seats; one Stripe product per pass with one price per step. Free passes
 online students, each approved by staff. The student price is a deposit, refunded automatically at check-in. The free
 passes for Telesat and MDA Space staff end; public agencies pay a reduced price, and invited officials come free.
 **Why.** Separate tiers per price step would split the seats (40 VIP seats in total, not 40 per step).
-**Trade-off.** Entitlement to a reduced price is not checked at purchase; turn on `review` for a tier if it is abused.
 **Revisit when.** Early bird ends (31 March 2027): the recommendation asks to review sales then.
+
+## D16. Staff check reduced prices; group offer and both-cities bundle (2026-12-17)
+
+**Context.** Anyone with a work or university email could buy a startup, academic, government or student pass. The
+pricing recommendation also keeps "buy 4, get the 5th free" and adds 20% off the two Professional passes.
+**Decision.** Buyers of a reduced price say how they qualify and pay; staff approve or reject each ticket, and rejecting
+always refunds. The group offer covers the passes open to everyone, not the reduced ones. Offers do not combine with each
+other or with promo codes. Both are settings in `tiers.json`.
+**Why.** Paying first keeps one flow for every pass and holds the seat; holding a card payment without taking it lasts
+only about 7 days. The API prices the offers itself, so there are no coupons to keep in step with the price steps.
+**Trade-off.** Stripe keeps its fee on each rejected purchase, and staff must review within a few days.
+**Revisit when.** Reviews take too long, or many purchases are rejected: then apply first and pay after approval.

@@ -53,6 +53,8 @@ export interface Ticket {
   badgeKind?: BadgeKind;
   /** When the badge was last printed; cleared when the attendee changes what is on it, so it shows up for reprinting. */
   badgePrintedAt?: string | null;
+  /** What the buyer told us to show that they qualify for a reduced price. */
+  proof?: string | null;
   /** Staff member who created the ticket (source "staff"). */
   createdBy?: string | null;
   emails: EmailLog[];
@@ -60,10 +62,20 @@ export interface Ticket {
 
 export type OrderStatus = "pending" | "paid" | "expired" | "failed" | "refunded" | "partially_refunded";
 
+/** Passes of one type in an order. `product`: the Stripe product, to find what was paid for them. */
+export interface OrderItem { tierId: string; quantity: number; product: string }
+
 export interface Order {
   id: string;
+  /** A tier, or the both-cities bundle. */
   tierId: string;
+  /** Attendees; each gets one ticket per item. */
   quantity: number;
+  /** One per tier. Orders from before the offers have none: see itemsOf. */
+  items?: OrderItem[];
+  /** The offer applied, and what it took off before tax, in cents. */
+  offer?: { name: string; saved: number } | null;
+  proof?: string | null;
   status: OrderStatus;
   buyer: { name: string; email: string; organization: string; phone?: string };
   attendees: Attendee[];
@@ -83,6 +95,8 @@ export interface Order {
   expiresAt?: string | null;
 }
 
+export const itemsOf = (o: Order): OrderItem[] => o.items ?? [{ tierId: o.tierId, quantity: o.quantity, product: "" }];
+
 export interface Inventory { sold: number; held: number }
 
 /** The fields of a ticket the caller provides; the store fills in id, number, timestamps and email log. */
@@ -96,4 +110,6 @@ export interface PaidInfo {
   amountTax: number;
   amountTotal: number;
   promotionCode: string | null;
+  /** Amount paid, tax included, for each Stripe product. */
+  byProduct: Record<string, number>;
 }

@@ -58,7 +58,9 @@ page that mentions a price, and Stripe (through `npm run stripe:sync`) follow it
 | `freeUntil` | Free registration until the end of this day, then paid |
 | `capacity`, `maxPerOrder` | Seats for this tier; passes per order |
 | `staffTickets` | Tickets staff create for this city use this tier's seats (one tier per city) |
-| `review` | Staff approve each ticket before it is issued (`admin.html` → Tickets): on for the two free passes, off for paid ones |
+| `review` | Staff approve each ticket before it is issued (`admin.html` → Tickets): on for the two free passes by application and the four reduced prices |
+| `proof` | What buyers of a reduced price must tell us before they pay; staff see the answer next to the ticket |
+| `groupOffer` | The group offer applies (VIP Executive, Professional and Workshops) |
 | `deposit` | The amount paid, tax included, is refunded when the attendee checks in. The ticket stays valid; staff see if a refund fails |
 | `online` | Attended online: no QR code, no badge |
 | `formerIds` | Ids of older tiers; their tickets count as this pass |
@@ -79,8 +81,22 @@ standard until 31 May in Toronto and 30 June in Montreal, then final):
 | Student online, by application | Free | Free |
 
 **Seats are placeholders, except the VIP ones.** Invited officials and (Toronto) wildfire and emergency agencies come free:
-create their ticket in `admin.html`, or give them a 100% promo code. Nobody checks automatically that a buyer is
-entitled to a startup, academic, government or student price. Not built: buy 4, get the 5th free; the both-cities bundle.
+create their ticket in `admin.html`, or give them a 100% promo code.
+
+**Reduced prices are checked by staff (D16).** Buyers of a Government, Startup, Academic or Student pass say how they
+qualify, then pay. The seat is held and the ticket waits under *To review* in `admin.html`, with the answer. *Approve*
+sends the ticket; *Reject* refunds that pass in full, tax included, and emails the attendee and the buyer. Stripe keeps
+its fee on a refund. Check the list every working day: nobody is emailed when an order arrives for review.
+
+**Offers** (`offers` in `tiers.json`, D16). Neither needs anything in Stripe, and neither combines with a promo code
+(the payment page then has no promo field).
+
+- `group`: buy 4, get the 5th free, in one order of the same pass; 10 passes include 2 free ones. Not on the reduced
+  prices or the student deposit. Each ticket carries an equal share of what was paid, so cancelling one of five with a
+  refund gives back a fifth of the total.
+- `bothCities`: the two Professional passes together at `percentOff` off the price of the day in each city, each with
+  its own city's tax. The attendee gets one ticket per city, and it takes a seat in both. On sale while both passes are.
+  Cancelling one city refunds what was paid for that city.
 
 **Change tickets or prices.** Edit `tiers.json` on a feature branch; run `npm test` in `api/`; put the sandbox key in
 `api/.env` and run `npm run stripe:sync` (dry run), then `npm run stripe:sync -- --write`; merge to `staging` and check

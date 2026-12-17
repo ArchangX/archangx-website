@@ -6,8 +6,8 @@ import type { EmailLog, Inventory, NewTicket, Order, OrderStatus, PaidInfo, Tick
 export type Reserve = "ok" | "sold_out";
 
 export interface Store {
-  /** Saves a pending order and holds `order.quantity` seats, unless that would pass `capacity`. */
-  createPendingOrder(order: Order, capacity: number): Promise<Reserve>;
+  /** Saves a pending order and holds the seats of all its items, unless one would pass its tier's `capacity`. */
+  createPendingOrder(order: Order, capacity: (tierId: string) => number): Promise<Reserve>;
   /** Saves an order as is, without touching seat counts (backfill). */
   saveOrder(order: Order): Promise<void>;
   getOrder(id: string): Promise<Order | null>;
@@ -17,7 +17,7 @@ export interface Store {
    * pending -> paid: turns the held seats into sold seats and creates the tickets, numbered per city.
    * Does nothing if the order is already paid (`already: true`), so a repeated webhook is harmless.
    */
-  completeOrder(id: string, paid: PaidInfo, makeTickets: (order: Order) => NewTicket[]):
+  completeOrder(id: string, paid: Omit<PaidInfo, "byProduct">, makeTickets: (order: Order) => NewTicket[]):
     Promise<{ order: Order; tickets: Ticket[]; already: boolean } | null>;
   /** pending -> expired or failed, releasing the held seats. False if the order was not pending. */
   closeOrder(id: string, status: Extract<OrderStatus, "expired" | "failed">): Promise<boolean>;

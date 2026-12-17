@@ -5,7 +5,7 @@ import type { Verifier } from "../src/auth.js";
 import { loadConfig } from "../src/config.js";
 import { AllowlistMailer, LogMailer } from "../src/email/mailer.js";
 import { buildMime } from "../src/email/mime.js";
-import type { Payments } from "../src/payments.js";
+import type { Line, Payments } from "../src/payments.js";
 import { TicketService } from "../src/service.js";
 import { MemoryStore } from "../src/store-memory.js";
 import { ics } from "../src/ticket-media.js";
@@ -19,15 +19,15 @@ const FEB = new Date("2027-02-01T15:00:00Z");   // passes are paid
 
 class FakePayments implements Payments {
   stripe = stripe;
-  sessions: { orderId: string; priceId: string; quantity: number }[] = [];
+  sessions: { orderId: string; priceId: string; quantity: number; lines: Line[] }[] = [];
   refunds: { pi: string; amount: number }[] = [];
   paid: PaidInfo = { paymentIntentId: "pi_1", receiptUrl: "https://pay.stripe.com/receipts/1",
-    amountSubtotal: 499800, amountDiscount: 49980, amountTax: 58474, amountTotal: 508294, promotionCode: "PARTNER10" };
+    amountSubtotal: 499800, amountDiscount: 49980, amountTax: 58474, amountTotal: 508294, promotionCode: "PARTNER10", byProduct: {} };
   async prices(keys: string[]) {
-    return new Map(keys.map(k => [k, { id: "price_" + k, amount: 249900, currency: "cad" }]));
+    return new Map(keys.map(k => [k, { id: "price_" + k, product: "prod_" + k, amount: 249900, currency: "cad" }]));
   }
-  async createCheckout(order: { id: string; quantity: number }, _t: unknown, priceId: string) {
-    this.sessions.push({ orderId: order.id, priceId, quantity: order.quantity });
+  async createCheckout(order: { id: string; quantity: number }, lines: Line[]) {
+    this.sessions.push({ orderId: order.id, priceId: lines[0].price.id, quantity: order.quantity, lines });
     return { id: "cs_" + order.id, url: "https://checkout.stripe.com/c/pay/cs_" + order.id };
   }
   async paidInfo() { return this.paid; }
@@ -104,7 +104,7 @@ describe("free registration until 31 December", () => {
   it("only the Professional passes are open, free, until the others go on sale", async () => {
     const r = await app.request("/api/tiers");
     const { tiers } = (await r.json()) as { tiers: { id: string; mode: string }[] };
-    expect(tiers).toHaveLength(allTiers.length);
+    expect(tiers).toHaveLength(allTiers.length + 1); // and the both-cities bundle
     expect(tiers.filter(t => t.mode === "free").map(t => t.id)).toEqual(["pass-toronto", "pass-montreal"]);
     expect(tiers.filter(t => t.mode !== "free").every(t => t.mode === "soon")).toBe(true);
   });
@@ -193,9 +193,10 @@ describe("paid checkout", () => {
   describe("student deposit", () => {
     async function students() {
       payments.paid = { ...payments.paid, amountSubtotal: 9800, amountDiscount: 0, amountTax: 1274, amountTotal: 11074, promotionCode: null };
-      const r = await post(app, "/api/checkout", { tierId: "student-toronto", quantity: 2, buyer, attendees: [person("s1@uni.ca"), person("s2@uni.ca")] });
+      const r = await post(app, "/api/checkout", { tierId: "student-toronto", quantity: 2, buyer, proof: "Uni, CS, 2028", attendees: [person("s1@uni.ca"), person("s2@uni.ca")] });
       const { orderId } = (await r.json()) as { orderId: string };
       await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+      for (const t of await store.ticketsForOrder(orderId)) await post(app, `/api/admin/tickets/${t.id}/approve`, {}, "Bearer staff");
       return store.ticketsForOrder(orderId);
     }
     const scan = async (code: string) => (await (await post(app, "/api/admin/checkin", { code, city: "toronto" }, "Bearer staff")).json()) as { result: string; deposit: string | null };
@@ -220,6 +221,104 @@ describe("paid checkout", () => {
       payments.refund = async () => { throw new Error("Stripe is down"); };
       expect(await scan(a.checkinCode)).toMatchObject({ result: "ok", deposit: "failed" });
       expect((await store.getTicket(a.id))?.amountPaid).toBe(5537);
+    });
+  });
+
+  describe("reduced prices", () => {
+    const startup = { tierId: "startup-toronto", quantity: 2, buyer, proof: "rocket.example, 2024, 6 people", attendees: [person(buyer.email), person("b@rocket.example")] };
+    async function bought() {
+      payments.paid = { ...payments.paid, amountSubtotal: 79000, amountDiscount: 0, amountTax: 10270, amountTotal: 89270, promotionCode: null };
+      const { orderId } = (await (await post(app, "/api/checkout", startup)).json()) as { orderId: string };
+      await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+      return store.ticketsForOrder(orderId);
+    }
+
+    it("need an answer that shows the buyer qualifies, before payment", async () => {
+      for (const id of ["government", "startup", "academic", "student"].flatMap(p => [`${p}-toronto`, `${p}-montreal`])) {
+        expect((await post(app, "/api/checkout", { ...startup, tierId: id, proof: " " })).status).toBe(400);
+      }
+      expect(payments.sessions).toHaveLength(0);
+    });
+
+    it("wait for staff, who see the answer; the ticket follows approval", async () => {
+      const [a, b] = await bought();
+      expect([a.status, b.status, a.proof]).toEqual(["pending_review", "pending_review", startup.proof]);
+      expect(mailer.sent[0].text).toContain("we refund their pass in full");
+      expect(mailer.sent.some(m => m.subject.startsWith("Your ticket"))).toBe(false);
+      expect((await (await post(app, "/api/admin/checkin", { code: a.checkinCode, city: "toronto" }, "Bearer staff")).json())).toMatchObject({ result: "not_valid" });
+      await post(app, `/api/admin/tickets/${a.id}/approve`, {}, "Bearer staff");
+      expect(mailer.sent.at(-1)!.subject).toContain("Your ticket");
+    });
+
+    it("are refunded in full when staff reject, even if they do not ask for it", async () => {
+      const [, b] = await bought();
+      const r = await post(app, `/api/admin/tickets/${b.id}/cancel`, { reason: "Founded in 2015", refund: false }, "Bearer staff");
+      expect(r.status).toBe(200);
+      expect(payments.refunds).toEqual([{ pi: "pi_1", amount: b.amountPaid }]);
+      expect((await store.getTicket(b.id))?.status).toBe("rejected");
+      expect((await store.inventory("startup-toronto")).sold).toBe(1);
+      const mail = mailer.sent.at(-1)!;
+      expect(mail.subject).toContain("Registration not confirmed");
+      expect(mail.text).toMatch(/Founded in 2015[\s\S]*A refund of/);
+      expect(mail.cc).toEqual([buyer.email]); // who paid
+    });
+  });
+
+  describe("offers", () => {
+    const people = (n: number) => Array.from({ length: n }, (_, i) => person(`p${i}@navy.example`));
+    const buy = (tierId: string, n: number) => post(app, "/api/checkout", { tierId, quantity: n, buyer, proof: "yes", attendees: people(n) });
+    const lines = () => payments.sessions.at(-1)!.lines.map(l => [l.city, l.quantity, l.amount]);
+
+    it("buy 4, get the 5th free", async () => {
+      await buy("pass-toronto", 4);
+      expect(lines()).toEqual([["toronto", 4, undefined]]);
+      const { orderId } = (await (await buy("pass-toronto", 5)).json()) as { orderId: string };
+      expect(lines()).toEqual([["toronto", 4, undefined], ["toronto", 1, 0]]);
+      expect((await store.getOrder(orderId))?.offer).toEqual({ name: "Buy 4, get the 5th free", saved: 249900 });
+      await buy("vip-toronto", 10);
+      expect(lines()).toEqual([["toronto", 8, undefined], ["toronto", 2, 0]]);
+      await buy("startup-toronto", 5); // not on reduced prices
+      expect(lines()).toEqual([["toronto", 5, undefined]]);
+    });
+
+    it("sells both cities together at 20% off, with a ticket and a seat in each", async () => {
+      const { orderId } = (await (await buy("both-cities", 2)).json()) as { orderId: string };
+      expect(lines()).toEqual([["toronto", 2, 199920], ["montreal", 2, 199920]]);
+      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 0, held: 2 });
+      const [tor, mtl] = ["toronto", "montreal"].map(c => `prod_summit2027-professional-early-bird-${c}`);
+      payments.paid = { ...payments.paid, amountDiscount: 0, amountTotal: 911555, promotionCode: null, byProduct: { [tor]: 451819, [mtl]: 459736 } };
+      await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+      const t = await store.ticketsForOrder(orderId);
+      expect(t.map(x => [x.city, x.status, x.amountPaid])).toEqual([["montreal", "approved", 229868], ["montreal", "approved", 229868],
+        ["toronto", "approved", 225910], ["toronto", "approved", 225909]]);
+      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 2, held: 0 });
+      expect(mailer.sent[0].text).toContain("Both cities, 20% off: you save CA$1,999.20");
+      expect(mailer.sent.filter(m => m.subject.startsWith("Your ticket"))).toHaveLength(4);
+      const s = (await (await app.request("/api/admin/summary", { headers: { Authorization: "Bearer staff" } })).json()) as { offers: unknown };
+      expect(s.offers).toEqual([{ name: "Both cities, 20% off", orders: 1, discount: 199920 }]);
+    });
+
+    it("holds no seat in either city when one of them is full, and frees both when the checkout expires", async () => {
+      const { orderId } = (await (await buy("both-cities", 1)).json()) as { orderId: string };
+      await webhook(app, "checkout.session.expired", { id: "cs_" + orderId, metadata: { orderId } });
+      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 0, held: 0 });
+      store.inv.set("pass-montreal", { sold: getTier("pass-montreal")!.capacity, held: 0 });
+      expect((await buy("both-cities", 1)).status).toBe(409);
+      expect((await store.inventory("pass-toronto")).held).toBe(0);
+    });
+
+    it("refuses the bundle to someone who already has a pass for one of the cities", async () => {
+      await store.createTickets([{ tierId: "vip-montreal", city: "montreal", status: "approved", source: "staff", orderId: null, buyerEmail: null,
+        attendee: person("p0@navy.example"), detailsComplete: true, manageToken: "m".repeat(22), checkinCode: "ABCDEFGHJKLM", amountPaid: 0, currency: "cad" }], 100);
+      expect((await buy("both-cities", 1)).status).toBe(409);
+    });
+
+    it("is listed with the sum of both prices, less 20%, while both cities are on sale", async () => {
+      const get = async () => ((await (await app.request("/api/tiers")).json()) as { tiers: { id: string; mode: string; price: { amount: number } }[] }).tiers.find(t => t.id === "both-cities");
+      expect(await get()).toMatchObject({ mode: "paid", price: { amount: 399840 } });
+      clock = new Date("2027-07-01T15:00:00Z"); // Toronto is over
+      expect(await get()).toMatchObject({ mode: "closed" });
+      expect((await buy("both-cities", 1)).status).toBe(410);
     });
   });
 
@@ -254,7 +353,7 @@ describe("paid checkout", () => {
   });
 
   it("refuses when there are not enough seats left", async () => {
-    await store.createPendingOrder({ id: "x", tierId: "pass-toronto", quantity: 299, status: "pending", buyer, attendees: [], currency: "cad", createdAt: "", updatedAt: "" }, 300);
+    await store.createPendingOrder({ id: "x", tierId: "pass-toronto", quantity: 299, status: "pending", buyer, attendees: [], currency: "cad", createdAt: "", updatedAt: "" }, () => 300);
     const r = await post(app, "/api/checkout", order2);
     expect(r.status).toBe(409);
   });
@@ -445,7 +544,7 @@ describe("badges", () => {
     expect((await speaker()).status).toBe(409);
     expect((await post(app, "/api/admin/tickets", { city: "online", badgeKind: "speaker", attendee: { name: "X", email: "x@y.ca" } }, "Bearer staff")).status).toBe(400);
     expect((await post(app, "/api/admin/tickets", { city: "toronto", badgeKind: "vip", attendee: { name: "X", email: "x@y.ca" } }, "Bearer staff")).status).toBe(400);
-    await store.createPendingOrder({ id: "full", tierId: "pass-toronto", quantity: 300, status: "pending", buyer: { name: "", email: "", organization: "" }, attendees: [], currency: "cad", createdAt: "", updatedAt: "" }, 300);
+    await store.createPendingOrder({ id: "full", tierId: "pass-toronto", quantity: 300, status: "pending", buyer: { name: "", email: "", organization: "" }, attendees: [], currency: "cad", createdAt: "", updatedAt: "" }, () => 300);
     const r = await post(app, "/api/admin/tickets", { city: "toronto", badgeKind: "staff", sendEmail: true, attendee: { name: "Sam Staff", email: "sam@archangx.com" } }, "Bearer staff");
     expect(r.status).toBe(201);
     expect(mailer.sent.at(-1)!.subject).toContain("Your ticket");

@@ -22,7 +22,7 @@ interface Ticket {
   id: string; number: string; tierId: string; city: string; status: string; source: string; amountPaid: number; currency: string;
   attendee: { name: string; email: string; organization: string; role: string; phone?: string; days?: string[]; notes?: string };
   orderId: string | null; createdAt: string; checkedInAt?: string | null; detailsComplete: boolean; emails: { type: string; ok: boolean; at: string }[];
-  badgeKind?: string; badgePrintedAt?: string | null;
+  badgeKind?: string; badgePrintedAt?: string | null; proof?: string | null; buyerEmail: string | null;
 }
 interface Badge {
   id: string; number: string; city: string; cityName: string; dates: string; kind: string; firstLine: string; name: string;
@@ -32,6 +32,7 @@ interface Summary {
   byTier: { id: string; name: string; capacity: number; sold: number; held: number; pending: number; approved: number; checkedIn: number; revenue: number }[];
   totals: { tickets: number; active: number; gross: number; refunded: number; tax: number; currency: string };
   promoCodes: { code: string; orders: number; discount: number }[];
+  offers: { name: string; orders: number; discount: number }[];
 }
 
 // Local demo only (api/.env DEV_ADMIN_TOKEN): skips Google sign-in. Never set in CI builds.
@@ -112,6 +113,9 @@ function Overview({ token }: { token: TokenFn }) {
       <h3 style={{ marginTop: 24 }}>Promo codes</h3>
       {s.promoCodes.length ? <ul>{s.promoCodes.map(p => <li key={p.code}><b>{p.code}</b>: {p.orders} orders, {money(p.discount, c)} discount</li>)}</ul>
         : <p className="muted">No promo code used yet. Create codes in the Stripe Dashboard (Product catalogue → Coupons).</p>}
+      <h3 style={{ marginTop: 24 }}>Offers</h3>
+      {s.offers.length ? <ul>{s.offers.map(o => <li key={o.name}><b>{o.name}</b>: {o.orders} orders, {money(o.discount, c)} saved by buyers</li>)}</ul>
+        : <p className="muted">No offer used yet.</p>}
     </>
   );
 }
@@ -132,9 +136,10 @@ function Tickets({ token }: { token: TokenFn }) {
   async function act(t: Ticket, action: "approve" | "resend" | "cancel") {
     let json: unknown = {};
     if (action === "cancel") {
-      const reason = prompt(`Reason for ${t.status === "pending_review" ? "rejecting" : "cancelling"} ${t.number} (sent to the attendee):`);
+      const pending = t.status === "pending_review", paid = t.amountPaid > 0;
+      const reason = prompt(`Reason for ${pending ? "rejecting" : "cancelling"} ${t.number} (sent to the attendee${t.buyerEmail ? " and the buyer" : ""}).${pending && paid ? ` ${money(t.amountPaid, t.currency)} will be refunded.` : ""}`);
       if (reason === null) return;
-      const refund = t.amountPaid > 0 && confirm(`Refund ${money(t.amountPaid, t.currency)} to the buyer's card?`);
+      const refund = paid && !pending && confirm(`Refund ${money(t.amountPaid, t.currency)} to the buyer's card?`);
       json = { reason, refund };
     }
     try {
@@ -163,7 +168,7 @@ function Tickets({ token }: { token: TokenFn }) {
     <>
       <div className="admin-filters">
         <select value={status} onChange={e => setStatus(e.target.value)} aria-label="Status">
-          <option value="pending_review">To review</option><option value="approved">Confirmed</option><option value="all">All</option>
+          <option value="pending_review">To review ({(list ?? []).filter(t => t.status === "pending_review").length})</option><option value="approved">Confirmed</option><option value="all">All</option>
           <option value="rejected">Rejected</option><option value="refunded">Refunded</option><option value="cancelled">Cancelled</option>
         </select>
         <input type="search" placeholder="Search name, email, organization, ticket" value={q} onChange={e => setQ(e.target.value)} />
@@ -180,6 +185,7 @@ function Tickets({ token }: { token: TokenFn }) {
             <tr key={t.id}>
               <td>{t.number}<br /><span className="muted small">{t.createdAt.slice(0, 10)} · {t.source}</span></td>
               <td><b>{t.attendee.name}</b><br />{t.attendee.email}<br />{t.attendee.organization} · {t.attendee.role}
+                {t.proof && <><br /><span className="small"><b>Eligibility:</b> {t.proof}</span></>}
                 {t.attendee.notes && <><br /><span className="muted small">{t.attendee.notes}</span></>}</td>
               <td>{t.tierId}</td>
               <td>{t.amountPaid ? money(t.amountPaid, t.currency) : t.source === "staff" ? "Staff-created" : "Free"}</td>

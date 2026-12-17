@@ -5,12 +5,12 @@ import type Stripe from "stripe";
 import type { Config } from "./config.js";
 import type { Mailer } from "./email/mailer.js";
 import * as T from "./email/templates.js";
-import { CHECKOUT_MINUTES, type Payments } from "./payments.js";
+import { CHECKOUT_MINUTES, type Line, type Payments } from "./payments.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
 import { ics, qrPng, qrSvg } from "./ticket-media.js";
-import { cities, currentPrice, days as dayNames, displayPrice, emailProblem, event, eventStarted, getTier, isEmail, priceNote, saleMode, staffTier, tierIds, tiers, type Tier } from "./tiers.js";
-import { ACTIVE, BADGE_KINDS, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
+import { bundlePrice, cities, currentPrice, days as dayNames, emailProblem, event, eventStarted, freePasses, getTier, isEmail, offers, saleMode, staffTier, tierIds, tiers, tiersOf, tierView, withBundle, type Tier } from "./tiers.js";
+import { ACTIVE, BADGE_KINDS, itemsOf, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
   constructor(public status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502, message: string) { super(message); }
@@ -85,30 +85,24 @@ export class TicketService {
   async listTiers() {
     const keys = tiers.flatMap(t => currentPrice(t, this.now)?.lookupKey ?? []);
     const prices = await this.d.payments.prices(keys).catch(() => new Map());
-    return Promise.all(tiers.map(async t => {
+    return withBundle(await Promise.all(tiers.map(async t => {
       const inv = await this.d.store.inventory(t.id);
       const price = prices.get(currentPrice(t, this.now)?.lookupKey ?? "");
-      return {
-        id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
-        kind: t.kind, mode: saleMode(t, this.now), displayPrice: displayPrice(t, this.now), priceNote: priceNote(t, this.now),
-        price: price ? { amount: price.amount, currency: price.currency } : null,
-        freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null, emailDomains: t.emailDomains ?? [], review: t.review, online: !!t.online,
-        maxPerOrder: t.maxPerOrder ?? 1, days: t.days.map(id => ({ id, label: dayNames[id] })),
-        remaining: Math.max(0, t.capacity - inv.sold - inv.held),
-      };
-    }));
+      return tierView(t, this.now, price ? { amount: price.amount, currency: price.currency } : null, Math.max(0, t.capacity - inv.sold - inv.held));
+    })));
   }
 
   async checkout(body: unknown): Promise<{ url: string; orderId: string }> {
     const b = (body ?? {}) as Record<string, unknown>;
-    const tier = getTier(str(b.tierId, 60));
+    // one pass, or the Professional passes of both cities
+    const parts = tiersOf(str(b.tierId, 60)), tier = parts[0], bundle = parts.length > 1;
     if (!tier) throw new HttpError(404, "Unknown pass.");
-    const mode = saleMode(tier, this.now);
-    if (mode === "closed") throw new HttpError(410, "Sales for this pass have closed.");
-    if (mode === "soon") throw new HttpError(400, "This pass is not on sale yet.");
-    if (mode === "free") throw new HttpError(400, "This pass is free right now: please use the registration form.");
+    const modes = parts.map(t => saleMode(t, this.now));
+    if (modes.includes("closed")) throw new HttpError(410, "Sales for this pass have closed.");
+    if (modes.includes("soon")) throw new HttpError(400, "This pass is not on sale yet.");
+    if (modes.includes("free")) throw new HttpError(400, "This pass is free right now: please use the registration form.");
     const quantity = Number(b.quantity);
-    const max = tier.maxPerOrder ?? 1;
+    const max = (bundle ? offers.bothCities.maxPerOrder : tier.maxPerOrder) ?? 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > max) throw new HttpError(400, `Choose between 1 and ${max} passes.`);
     const buyerRaw = (b.buyer ?? {}) as Record<string, unknown>;
     const buyer = { name: str(buyerRaw.name, 120), email: str(buyerRaw.email, 254).toLowerCase(), organization: str(buyerRaw.organization, 160),
@@ -123,24 +117,37 @@ export class TicketService {
     const attendees = list.map(a => readAttendee(a, tier, false));
     const emails = new Set(attendees.map(a => a.email));
     if (emails.size !== attendees.length) throw new HttpError(400, "Each attendee needs their own email address.");
-    for (const a of attendees) {
-      if (await this.hasTicket(tier.city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[tier.city].name}.`);
+    for (const { city } of parts) for (const a of attendees) {
+      if (await this.hasTicket(city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[city].name}.`);
     }
+    const proof = tier.proof ? str(b.proof, 600) : null;
+    if (proof === "") throw new HttpError(400, "Please tell us how you qualify for this price.");
 
-    const { lookupKey } = currentPrice(tier, this.now)!;
-    const price = (await this.d.payments.prices([lookupKey])).get(lookupKey);
-    if (!price) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
+    const keys = parts.map(t => currentPrice(t, this.now)!.lookupKey);
+    const found = await this.d.payments.prices(keys);
+    const prices = keys.flatMap(k => found.get(k) ?? []);
+    if (prices.length < parts.length) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
+
+    const free = tier.groupOffer && !bundle ? freePasses(quantity) : 0;
+    const lines: Line[] = parts.flatMap((t, i) => {
+      const line = { price: prices[i], city: t.city, quantity: quantity - free };
+      if (bundle) return [{ ...line, amount: bundlePrice(prices[i].amount) }];
+      return free ? [line, { ...line, quantity: free, amount: 0 }] : [line];
+    });
+    const saved = lines.reduce((s, l) => s + (l.amount === undefined ? 0 : (l.price.amount - l.amount) * l.quantity), 0);
 
     const ts = now();
     const order: Order = {
-      id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: tier.id, quantity, status: "pending", buyer, attendees,
-      currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
+      id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: bundle ? offers.bothCities.id : tier.id, quantity, status: "pending", buyer, attendees,
+      items: parts.map((t, i) => ({ tierId: t.id, quantity, product: prices[i].product })), proof,
+      offer: saved ? { name: bundle ? `Both cities, ${offers.bothCities.percentOff}% off` : offers.group.name, saved } : null,
+      currency: prices[0].currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
     };
-    if ((await this.d.store.createPendingOrder(order, tier.capacity)) === "sold_out") {
+    if ((await this.d.store.createPendingOrder(order, id => getTier(id)!.capacity)) === "sold_out") {
       throw new HttpError(409, "Sorry, there are not enough passes left.");
     }
     try {
-      const session = await this.d.payments.createCheckout(order, tier, price.id);
+      const session = await this.d.payments.createCheckout(order, lines);
       await this.d.store.updateOrder(order.id, { stripeSessionId: session.id });
       return { url: session.url, orderId: order.id };
     } catch (e) {
@@ -178,7 +185,7 @@ export class TicketService {
     return (await Promise.all(ids.map(id => this.d.store.findActiveTicket(id, email)))).some(Boolean);
   }
 
-  private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete">): NewTicket {
+  private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete" | "proof">): NewTicket {
     return {
       ...rest, tierId: tier.id, city: tier.city, attendee, status: tier.review ? "pending_review" : "approved",
       manageToken: token(), checkinCode: checkinCode(), approvedAt: tier.review ? null : now(), checkedInAt: null, statusReason: null,
@@ -223,15 +230,16 @@ export class TicketService {
 
   private async paid(orderId: string | undefined, sessionId: string): Promise<string> {
     if (!orderId) return "not our order";
-    const info = await this.d.payments.paidInfo(sessionId);
-    const tier0 = (o: Order) => getTier(o.tierId)!;
-    const res = await this.d.store.completeOrder(orderId, info, o => {
-      const each = Math.floor(info.amountTotal / o.quantity), extra = info.amountTotal - each * o.quantity;
-      return o.attendees.map((a, i) => this.newTicket(tier0(o), a, {
+    const { byProduct, ...info } = await this.d.payments.paidInfo(sessionId);
+    const res = await this.d.store.completeOrder(orderId, info, o => itemsOf(o).flatMap((item, _, all) => {
+      // each ticket carries an equal share of what was paid for its city, which is what a refund gives back
+      const total = all.length === 1 ? info.amountTotal : byProduct[item.product] ?? 0;
+      const each = Math.floor(total / item.quantity), extra = total - each * item.quantity;
+      return o.attendees.map((a, i) => this.newTicket(getTier(item.tierId)!, a, {
         source: "checkout", orderId: o.id, buyerEmail: o.buyer.email, amountPaid: each + (i === 0 ? extra : 0),
-        currency: o.currency, detailsComplete: !!a.days?.length,
+        currency: o.currency, detailsComplete: !!a.days?.length, proof: o.proof ?? null,
       }));
-    });
+    }));
     if (!res) return "unknown order";
     if (res.already) return "already paid";
     const { order, tickets } = res;
@@ -375,19 +383,20 @@ export class TicketService {
     return t;
   }
 
-  /** Rejects a pending ticket or cancels an approved one; refunds its share of the order if asked. */
+  /** Rejects a pending ticket, refunding what was paid, or cancels an approved one, refunding its share of the order if asked. */
   async cancel(id: string, by: string, reason: string, refund: boolean) {
     const before = await this.d.store.getTicket(id);
     if (!before) throw new HttpError(404, "Ticket not found.");
     if (!ACTIVE.includes(before.status)) throw new HttpError(409, "This ticket is not active.");
+    const rejected = before.status === "pending_review";
     let refunded: number | null = null;
-    if (refund && before.amountPaid > 0 && before.orderId) {
+    if ((refund || rejected) && before.amountPaid > 0 && before.orderId) {
       const order = await this.d.store.getOrder(before.orderId);
       if (!order?.paymentIntentId) throw new HttpError(409, "This ticket's payment cannot be refunded here; refund it in the Stripe Dashboard.");
       await this.d.payments.refund(order.paymentIntentId, before.amountPaid, `Ticket ${before.number}: ${reason || "cancelled"} (${by})`);
       refunded = before.amountPaid;
     }
-    const to = refunded ? "refunded" : before.status === "pending_review" ? "rejected" : "cancelled";
+    const to = rejected ? "rejected" : refunded ? "refunded" : "cancelled";
     const t = await this.d.store.setTicketStatus(id, ACTIVE, to, { statusReason: reason || `${to} by ${by}` });
     if (!t) throw new HttpError(409, "The ticket changed meanwhile; reload and try again.");
     await this.d.sheet.log(to, t);
@@ -513,11 +522,14 @@ export class TicketService {
         revenue: mine.filter(x => ACTIVE.includes(x.status)).reduce((s, x) => s + x.amountPaid, 0) };
     }));
     const paid = orders.filter(o => o.status === "paid" || o.status === "partially_refunded" || o.status === "refunded");
-    const promo = new Map<string, { orders: number; discount: number }>();
-    for (const o of paid) if (o.promotionCode) {
-      const p = promo.get(o.promotionCode) ?? { orders: 0, discount: 0 };
-      p.orders++; p.discount += o.amountDiscount ?? 0;
-      promo.set(o.promotionCode, p);
+    const promo = new Map<string, { orders: number; discount: number }>(), offer: typeof promo = new Map();
+    const add = (to: typeof promo, key: string, discount: number) => {
+      const p = to.get(key) ?? { orders: 0, discount: 0 };
+      to.set(key, { orders: p.orders + 1, discount: p.discount + discount });
+    };
+    for (const o of paid) {
+      if (o.promotionCode) add(promo, o.promotionCode, o.amountDiscount ?? 0);
+      if (o.offer) add(offer, o.offer.name, o.offer.saved);
     }
     return {
       byTier,
@@ -527,6 +539,7 @@ export class TicketService {
         tax: paid.reduce((s, o) => s + (o.amountTax ?? 0), 0), currency: event.currency,
       },
       promoCodes: [...promo].map(([code, v]) => ({ code, ...v })),
+      offers: [...offer].map(([name, v]) => ({ name, ...v })),
     };
   }
 
@@ -534,7 +547,7 @@ export class TicketService {
     const tickets = await this.d.store.listTickets();
     const head = ["number", "status", "tier", "city", "name", "email", "organization", "role", "phone", "linkedin", "days",
       "evening", "notes", "amount_paid", "currency", "order", "buyer_email", "source", "created", "approved", "checked_in",
-      "badge_kind", "badge_name", "badge_printed"];
+      "badge_kind", "badge_name", "badge_printed", "eligibility"];
     const cell = (v: unknown) => {
       let s = String(v ?? "");
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // keeps spreadsheets from running a cell as a formula
@@ -543,7 +556,7 @@ export class TicketService {
     const rows = tickets.map(t => [t.number, t.status, t.tierId, t.city, t.attendee.name, t.attendee.email, t.attendee.organization,
       t.attendee.role, t.attendee.phone, t.attendee.linkedin, (t.attendee.days ?? []).join("; "), t.attendee.evening, t.attendee.notes,
       (t.amountPaid / 100).toFixed(2), t.currency, t.orderId, t.buyerEmail, t.source, t.createdAt, t.approvedAt, t.checkedInAt,
-      t.badgeKind ?? "attendee", badgeFirstLine(t.attendee), t.badgePrintedAt]);
+      t.badgeKind ?? "attendee", badgeFirstLine(t.attendee), t.badgePrintedAt, t.proof]);
     return [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
   }
 
@@ -579,7 +592,7 @@ export class TicketService {
 
   private async send(t: Ticket, type: string, r: T.Rendered, extra: Partial<Parameters<Mailer["send"]>[0]> = {}) {
     const to = [t.attendee.email];
-    const cc = t.buyerEmail && t.buyerEmail !== t.attendee.email && type.startsWith("ticket") ? [t.buyerEmail] : undefined;
+    const cc = t.buyerEmail && t.buyerEmail !== t.attendee.email && (type.startsWith("ticket") || type === "cancelled") ? [t.buyerEmail] : undefined;
     try {
       await this.d.mailer.send({ to, cc, subject: r.subject, text: r.text, html: r.html, ...extra });
       await this.d.store.addEmailLog(t.id, { type, at: now(), ok: true });

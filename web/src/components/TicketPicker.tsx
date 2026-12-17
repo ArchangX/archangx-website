@@ -3,6 +3,7 @@
 // tiers show without JavaScript; the forms need it.
 import { useCallback, useEffect, useRef, useState, type SubmitEvent } from "react";
 import BuyFlow, { citiesOf, clearDraft, loadDraft, Thanks, type Draft } from "./BuyFlow";
+import { offers } from "../../../api/src/tiers";
 import { api, ApiError, money, type TierView } from "../lib/api";
 
 const EVENING = ["No", "Yes", "Yes, with family"];
@@ -44,7 +45,7 @@ export default function TicketPicker({ initial, city: only }: { initial: TierVie
   }, []);
 
   const onSale = tiers.filter(t => t.mode === "free" || t.mode === "paid");
-  const shown = onSale.filter(t => t.city === city);
+  const shown = onSale.filter(t => t.city === city || (only && t.city === "both"));
   return (
     <div className="tickets">
       {!only && <div className="city-tabs" role="tablist" aria-label="City">
@@ -62,6 +63,8 @@ export default function TicketPicker({ initial, city: only }: { initial: TierVie
               <p className="price">{priceLabel(t)}</p>
               {t.mode === "paid" && t.priceNote && <p className="save">{t.priceNote}</p>}
               <p>{t.summary}</p>
+              {t.mode === "paid" && t.groupOffer && <p className="muted small">{offers.group.name}.</p>}
+              {t.mode === "paid" && t.review && <p className="muted small">We check that you qualify after you pay, and refund you in full if you don’t.</p>}
               {t.remaining !== null && t.remaining > 0 && t.remaining <= 20 && <p className="muted small">Only {t.remaining} left</p>}
               <button className="btn" type="button" disabled={soldOut} onClick={() => (t.mode === "paid" ? setBuying({ tierId: t.id, cancelled: false }) : setOpen(t))}>
                 {soldOut ? "Sold out" : t.mode === "paid" ? "Buy passes" : t.review ? "Apply" : "Register"}

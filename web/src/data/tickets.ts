@@ -1,21 +1,17 @@
 // The ticket tiers as the website shows them at build time, from the same file the API sells from
 // (api/src/tiers.json). The page is rebuilt every night, so "free until 31 December" turns into prices on its own.
-import { cities, currentPrice, days, displayPrice, event, getTier, priceNote, priceText, saleMode, tiers, type CityId } from "../../../api/src/tiers";
+import { cities, currentPrice, event, getTier, offers, priceText, saleMode, tiers, tierView, type CityId } from "../../../api/src/tiers";
 import type { TierView } from "../lib/api";
 
 export function tierViews(at = new Date()): TierView[] {
   return tiers.map(t => {
     const price = currentPrice(t, at);
-    return {
-    id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
-    kind: t.kind, mode: saleMode(t, at), displayPrice: displayPrice(t, at),
-    priceNote: priceNote(t, at), price: price ? { amount: price.price, currency: event.currency } : null,
-    freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null,
-    emailDomains: t.emailDomains ?? [], review: t.review, online: !!t.online, maxPerOrder: t.maxPerOrder ?? 1,
-    days: t.days.map(id => ({ id, label: days[id] })), remaining: null,
-    };
+    return tierView(t, at, price ? { amount: price.price, currency: event.currency } : null, null);
   });
 }
+
+/** The offers, in words for the pages. They need the tickets API, so pages sold by Payment Link do not mention them. */
+export const offersText = `${offers.group.name}, on VIP Executive, Professional and Workshops passes. Come to both cities and save ${offers.bothCities.percentOff}% on the two Professional passes.`;
 
 /** The Payment Link for the price of the day, if there is one. */
 export const paymentLink = (id: string, at = new Date()) => currentPrice(getTier(id)!, at)?.paymentLink;
