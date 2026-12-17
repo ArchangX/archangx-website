@@ -163,3 +163,15 @@ The free-until-31-December registration stays, as the live site promises. The re
 **Why.** Badges need clean per-attendee details and one QR for badge and check-in: the custom system already holds
 both, so badges cost a page, not a new tool. It keeps the lowest fees and the purchase on our own site.
 **Revisit when.** More events are planned, or companies ask for invoices (turn `invoice_creation` back on).
+
+## D15. Nine passes per city, with price steps (2026-12-17)
+
+**Context.** The pricing recommendation of 16 December 2026 replaces the placeholder early bird and standard passes: VIP
+Executive, Investor, Professional, Government, Startup, Academic, Workshops, Student and Student online, in each city.
+**Decision.** One tier per pass and city, holding its own price steps (`prices` in `tiers.json`), so that all steps share
+the same seats; one Stripe product per pass with one price per step. Free passes return, narrowing D14: investors and
+online students, each approved by staff. The student price is a deposit, refunded automatically at check-in. The free
+passes for Telesat and MDA Space staff end; public agencies pay a reduced price, and invited officials come free.
+**Why.** Separate tiers per price step would split the seats (40 VIP seats in total, not 40 per step).
+**Trade-off.** Entitlement to a reduced price is not checked at purchase; turn on `review` for a tier if it is abused.
+**Revisit when.** Early bird ends (31 March 2027): the recommendation asks to review sales then.

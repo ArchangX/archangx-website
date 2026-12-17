@@ -27,12 +27,15 @@ ${bodyHtml}
 const button = (href: string, label: string) =>
   `<p style="margin:24px 0"><a href="${esc(href)}" style="display:inline-block;background:#0f5a32;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:99px">${esc(label)}</a></p>`;
 
+/** Where the attendee goes: the city's venue, or online. */
+export const venueOf = (t: Ticket) => (getTier(t.tierId)?.online ? "Online (link sent before the event)" : cities[t.city as keyof typeof cities].venue);
+
 function ticketRows(t: Ticket): [string, string][] {
   const tier = getTier(t.tierId);
   const city = cities[t.city as keyof typeof cities];
   const rows: [string, string][] = [
     ["Ticket", t.number], ["Name", t.attendee.name || "To be completed"], ["Pass", tier?.name ?? t.tierId],
-    ["Where and when", `${city.venue} · ${city.dates}`],
+    ["Where and when", `${venueOf(t)} · ${city.dates}`],
   ];
   if (t.attendee.days?.length) rows.push(["Days", dayLabels(t.attendee.days).join(", ")]);
   return rows;
@@ -103,17 +106,18 @@ export function detailsReminder(siteUrl: string, t: Ticket, deadline: string): R
 export function ticketEmail(siteUrl: string, t: Ticket, kind: "ticket" | "reminder" = "ticket"): Rendered {
   const url = manageUrl(siteUrl, t);
   const city = cities[t.city as keyof typeof cities];
+  const online = !!getTier(t.tierId)?.online;
   const title = kind === "reminder" ? `See you soon in ${city.name}` : "Your ticket";
   const intro = kind === "reminder"
-    ? `${event.name} in ${city.name} is coming up (${city.dates}). Bring this QR code, on your phone or printed.`
-    : `Your registration is confirmed. Show this QR code at the entrance, on your phone or printed.`;
+    ? `${event.name} in ${city.name} is coming up (${city.dates}). ${online ? "We email you the link to join." : "Bring this QR code, on your phone or printed."}`
+    : `Your registration is confirmed. ${online ? "We email you the link to join before the event." : "Show this QR code at the entrance, on your phone or printed."}`;
   const missing = !t.detailsComplete ? " Please also open your ticket to check the name on your badge and tell us which days you will attend." : "";
   return {
     subject: kind === "reminder" ? `Reminder: ${event.name}, ${city.name}, ${city.dates}` : `Your ticket: ${event.name}, ${city.name} (${t.number})`,
-    text: `Hello ${t.attendee.name},\n\n${intro}${missing}\n\n${textTable(ticketRows(t))}\nCheck-in code: ${t.checkinCode}\n\nYour ticket and QR code: ${url}\nThe calendar file is attached.\n`,
-    html: layout(title, `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(intro + missing)}</p>
+    text: `Hello ${t.attendee.name},\n\n${intro}${missing}\n\n${textTable(ticketRows(t))}${online ? "" : `\nCheck-in code: ${t.checkinCode}`}\n\nYour ticket${online ? "" : " and QR code"}: ${url}\nThe calendar file is attached.\n`,
+    html: layout(title, `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(intro + missing)}</p>${online ? "" : `
 <p style="text-align:center;margin:20px 0"><img src="cid:qr" width="220" height="220" alt="QR code for ticket ${esc(t.number)}" style="display:inline-block"></p>
-<p style="text-align:center;font:600 15px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em">${esc(t.number)}<br><span style="font-weight:400;color:#536059">Check-in code ${esc(t.checkinCode)}</span></p>
+<p style="text-align:center;font:600 15px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em">${esc(t.number)}<br><span style="font-weight:400;color:#536059">Check-in code ${esc(t.checkinCode)}</span></p>`}
 ${table(ticketRows(t))}${button(url, "Open your ticket")}<p style="color:#536059;font-size:14px">The calendar file is attached.</p>`),
   };
 }

@@ -6,6 +6,7 @@ import type { Payments } from "./payments.js";
 import { tiers, type Tier } from "./tiers.js";
 import type { Order, PaidInfo } from "./types.js";
 
+const prices = tiers.flatMap(t => t.prices ?? []);
 const TAX: Record<string, number> = { toronto: 0.13, montreal: 0.14975 };
 
 export function devPayments(config: Config): Payments & { quote(orderId: string, promo: string): PaidInfo | null } {
@@ -22,9 +23,9 @@ export function devPayments(config: Config): Payments & { quote(orderId: string,
   return {
     stripe: null as unknown as Stripe,
     quote,
-    async prices(keys) { return new Map(tiers.filter(t => keys.includes(t.lookupKey ?? "")).map(t => [t.lookupKey!, { id: "price_dev_" + t.lookupKey, amount: t.price, currency: "cad" }])); },
-    async createCheckout(order: Order, tier: Tier) {
-      orders.set(order.id, { quantity: order.quantity, city: tier.city, price: tier.price, promo: "" });
+    async prices(keys) { return new Map(prices.filter(p => keys.includes(p.lookupKey)).map(p => [p.lookupKey, { id: "price_dev_" + p.lookupKey, amount: p.price, currency: "cad" }])); },
+    async createCheckout(order: Order, tier: Tier, priceId: string) {
+      orders.set(order.id, { quantity: order.quantity, city: tier.city, price: prices.find(p => "price_dev_" + p.lookupKey === priceId)!.price, promo: "" });
       return { id: "cs_dev_" + order.id, url: `${config.dev.apiUrl}/api/dev/checkout/${order.id}` };
     },
     async paidInfo(sessionId) {

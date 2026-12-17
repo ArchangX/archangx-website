@@ -1,6 +1,7 @@
 // What goes with a ticket: the QR code (holds only the check-in code) and the calendar file.
 import QRCode from "qrcode";
 import { cities, event, getTier } from "./tiers.js";
+import { venueOf } from "./email/templates.js";
 import type { Ticket } from "./types.js";
 
 export const qrText = (t: Ticket) => `${event.code}:${t.checkinCode}`;
@@ -41,8 +42,8 @@ export function ics(t: Ticket, manageUrl: string): string {
     `DTSTART:${icsDate(city.start)}`,
     `DTEND:${icsDate(city.end)}`,
     `SUMMARY:${icsText(`${event.name}, ${city.name}`)}`,
-    `LOCATION:${icsText(city.venue)}`,
-    `DESCRIPTION:${icsText(`${tier?.name ?? "Ticket"} ${t.number}. Your ticket and QR code: ${manageUrl}`)}`,
+    `LOCATION:${icsText(venueOf(t))}`,
+    `DESCRIPTION:${icsText(`${tier?.name ?? "Ticket"} ${t.number}. Your ticket: ${manageUrl}`)}`,
     `URL:${manageUrl}`,
     "END:VEVENT", "END:VCALENDAR",
   ];

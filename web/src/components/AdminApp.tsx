@@ -213,7 +213,7 @@ declare global {
 function CheckIn({ token }: { token: TokenFn }) {
   const [city, setCity] = useState("toronto");
   const [code, setCode] = useState("");
-  const [result, setResult] = useState<{ result: string; ticket: { number: string; name: string; organization: string; tier?: string; checkedInAt?: string | null; notes: string } | null; badge?: Badge | null } | null>(null);
+  const [result, setResult] = useState<{ result: string; ticket: { number: string; name: string; organization: string; tier?: string; checkedInAt?: string | null; notes: string } | null; badge?: Badge | null; deposit?: "refunded" | "failed" | null } | null>(null);
   const [autoPrint, setAutoPrint] = useState(false);
   const one = useRef<HTMLDivElement>(null);
   const [scanning, setScanning] = useState(false);
@@ -272,6 +272,7 @@ function CheckIn({ token }: { token: TokenFn }) {
           <b>{LABEL[result.result] ?? result.result}</b>
           {result.ticket && <p>{result.ticket.name} · {result.ticket.organization}<br />{result.ticket.tier} · {result.ticket.number}
             {result.ticket.notes && <><br />Notes: {result.ticket.notes}</>}</p>}
+          {result.deposit && <p>{result.deposit === "refunded" ? "Deposit refunded to their card." : "The deposit could not be refunded: refund it in the Stripe Dashboard."}</p>}
           {result.badge && <p><button className="btn ghost small-btn" type="button"
             onClick={() => printBadges(one.current, () => markPrinted([result.badge!.id], token))}>Print badge</button></p>}
         </div>

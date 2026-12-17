@@ -27,8 +27,8 @@ flowchart LR
 | **Firestore** | Orders, tickets, attendee details, seat counts, check-ins | — |
 | **Tickets API** | The sales rules (`api/src/tiers.json`) | Order confirmation, the ticket (QR code + calendar file), badge-details reminders, cancellation, reminders 7 days and 1 day before |
 
-**Scope (decided 2026-12-15).** Two events only (Toronto and Montreal), paid passes only (discounts through Stripe
-promo codes; no free tiers), a Stripe receipt for buyers (no company invoices), and printed badges.
+**Scope (D14, D15).** Two events only (Toronto and Montreal), nine passes per city, discounts through Stripe promo codes, a
+Stripe receipt for buyers (no company invoices), and printed badges.
 
 **A ticket's life.** Stripe confirms payment (webhook) → one ticket per attendee is created, numbered
 `MS27-TOR-000123`, confirmed at once and emailed. Until the end of 31 December 2026 passes are free (`freeUntil`):
@@ -53,15 +53,34 @@ page that mentions a price, and Stripe (through `npm run stripe:sync`) follow it
 
 | Field | Meaning |
 |---|---|
-| `price` | Cents, before tax. `lookupKey` names the Stripe Price that is charged |
+| `prices` | One or more prices, in order. `price`: cents, before tax. `until`: last day of that price, Toronto time; the last one has none. `lookupKey`: the Stripe Price that is charged. All prices of a pass share its seats |
 | `salesStart`, `salesEnd` | First and last day on sale, Toronto time. Without `salesEnd`: until the event starts |
 | `freeUntil` | Free registration until the end of this day, then paid |
 | `capacity`, `maxPerOrder` | Seats for this tier; passes per order |
 | `staffTickets` | Tickets staff create for this city use this tier's seats (one tier per city) |
-| `review` | Staff approve each ticket before it is issued; off for all passes |
+| `review` | Staff approve each ticket before it is issued (`admin.html` → Tickets): on for the two free passes, off for paid ones |
+| `deposit` | The amount paid, tax included, is refunded when the attendee checks in. The ticket stays valid; staff see if a refund fails |
+| `online` | Attended online: no QR code, no badge |
+| `formerIds` | Ids of older tiers; their tickets count as this pass |
 
-**The prices, seats and dates there are placeholders until the business confirms them** (2026-12-16): early bird
-CA$695, 100 seats per city, from 1 January to 31 March (Toronto) and 30 April (Montreal); standard CA$895, 150 seats.
+**Passes and prices** (CA$ before tax, from the pricing recommendation of 16 December 2026; early bird until 31 March,
+standard until 31 May in Toronto and 30 June in Montreal, then final):
+
+| Pass | Toronto | Montreal |
+|---|---|---|
+| VIP Executive (40 and 15 seats) | 1,795 → 2,195 → 2,495 | 1,195 → 1,345 → 1,495 |
+| Investor, by application | Free | Free |
+| Professional (the main pass) | 795 → 1,095 → 1,295 | 495 → 695 → 795 |
+| Government and public agency | 395 | 295 |
+| Startup | 395 → 495 | 295 → 345 |
+| Academic and researcher | 295 | 145 → 195 |
+| Workshops (Day 2) | 395 | 245 |
+| Student, in person (deposit) | 49 | 29 |
+| Student online, by application | Free | Free |
+
+**Seats are placeholders, except the VIP ones.** Invited officials and (Toronto) wildfire and emergency agencies come free:
+create their ticket in `admin.html`, or give them a 100% promo code. Nobody checks automatically that a buyer is
+entitled to a startup, academic, government or student price. Not built: buy 4, get the 5th free; the both-cities bundle.
 
 **Change tickets or prices.** Edit `tiers.json` on a feature branch; run `npm test` in `api/`; put the sandbox key in
 `api/.env` and run `npm run stripe:sync` (dry run), then `npm run stripe:sync -- --write`; merge to `staging` and check

@@ -9,7 +9,7 @@ import type { Payments } from "../src/payments.js";
 import { TicketService } from "../src/service.js";
 import { MemoryStore } from "../src/store-memory.js";
 import { ics } from "../src/ticket-media.js";
-import { displayPrice, endOfDay, saleMode, getTier, tiers as allTiers } from "../src/tiers.js";
+import { currentPrice, displayPrice, endOfDay, saleMode, getTier, priceNote, tiers as allTiers } from "../src/tiers.js";
 import type { PaidInfo } from "../src/types.js";
 
 const SECRET = "whsec_test_secret";
@@ -101,10 +101,12 @@ describe("free registration until 31 December", () => {
     expect(r.status).toBe(400);
   });
 
-  it("only the passes are on sale", async () => {
+  it("only the Professional passes are open, free, until the others go on sale", async () => {
     const r = await app.request("/api/tiers");
-    const { tiers } = (await r.json()) as { tiers: { id: string }[] };
-    expect(tiers.map(t => t.id)).toEqual(["early-toronto", "pass-toronto", "early-montreal", "pass-montreal"]);
+    const { tiers } = (await r.json()) as { tiers: { id: string; mode: string }[] };
+    expect(tiers).toHaveLength(allTiers.length);
+    expect(tiers.filter(t => t.mode === "free").map(t => t.id)).toEqual(["pass-toronto", "pass-montreal"]);
+    expect(tiers.filter(t => t.mode !== "free").every(t => t.mode === "soon")).toBe(true);
   });
 
   it("staff can approve a ticket waiting for review", async () => {
@@ -161,23 +163,82 @@ describe("paid checkout", () => {
   });
 
   it("sells each pass type separately, but only one pass per person and city", async () => {
-    const one = { tierId: "early-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] };
+    const one = { tierId: "vip-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] };
     const { orderId } = (await (await post(app, "/api/checkout", one)).json()) as { orderId: string };
-    expect(payments.sessions[0].priceId).toBe("price_summit2027-summit-early-bird-toronto");
+    expect(payments.sessions[0].priceId).toBe("price_summit2027-vip-early-bird-toronto");
     expect(await store.inventory("pass-toronto")).toEqual({ sold: 0, held: 0 });
     await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
     expect((await post(app, "/api/checkout", { ...one, tierId: "pass-toronto" })).status).toBe(409);
-    expect((await post(app, "/api/checkout", { ...one, tierId: "early-montreal" })).status).toBe(200);
+    expect((await post(app, "/api/checkout", { ...one, tierId: "vip-montreal" })).status).toBe(200);
   });
 
-  it("lets early bird attendees edit their ticket after early bird sales close", async () => {
-    const one = { tierId: "early-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] };
-    const { orderId } = (await (await post(app, "/api/checkout", one)).json()) as { orderId: string };
-    await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
-    const [t] = await store.ticketsForOrder(orderId);
-    clock = new Date("2027-05-01T15:00:00Z");
-    expect((await post(app, "/api/checkout", one)).status).toBe(410);
-    expect(((await (await app.request(`/api/ticket/${t.manageToken}`)).json()) as { editable: boolean }).editable).toBe(true);
+  it("charges the price of the day, against the same seats", async () => {
+    const buy = async (n: number) => (await post(app, "/api/checkout", { tierId: "pass-toronto", quantity: 1, buyer, attendees: [person(`p${n}@navy.example`)] })).status;
+    expect(await buy(1)).toBe(200);
+    clock = new Date("2027-04-01T15:00:00Z");
+    expect(await buy(2)).toBe(200);
+    clock = new Date("2027-06-01T15:00:00Z");
+    expect(await buy(3)).toBe(200);
+    expect(payments.sessions.map(x => x.priceId)).toEqual(["early-bird", "standard", "final"].map(n => `price_summit2027-professional-${n}-toronto`));
+    expect((await store.inventory("pass-toronto")).held).toBe(3);
+  });
+
+  it("keeps tickets of the former early bird tier working as Professional passes", async () => {
+    await store.createTickets([{ tierId: "early-toronto", city: "toronto", status: "approved", source: "checkout", orderId: null, buyerEmail: null,
+      attendee: person("a1@navy.example"), detailsComplete: true, manageToken: "m".repeat(22), checkinCode: "ABCDEFGHJKLM", amountPaid: 69500, currency: "cad" }], 100);
+    expect(await (await app.request(`/api/ticket/${"m".repeat(22)}`)).json()).toMatchObject({ tier: "Professional pass, Toronto", editable: true });
+    expect((await post(app, "/api/checkout", { tierId: "vip-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] })).status).toBe(409);
+  });
+
+  describe("student deposit", () => {
+    async function students() {
+      payments.paid = { ...payments.paid, amountSubtotal: 9800, amountDiscount: 0, amountTax: 1274, amountTotal: 11074, promotionCode: null };
+      const r = await post(app, "/api/checkout", { tierId: "student-toronto", quantity: 2, buyer, attendees: [person("s1@uni.ca"), person("s2@uni.ca")] });
+      const { orderId } = (await r.json()) as { orderId: string };
+      await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+      return store.ticketsForOrder(orderId);
+    }
+    const scan = async (code: string) => (await (await post(app, "/api/admin/checkin", { code, city: "toronto" }, "Bearer staff")).json()) as { result: string; deposit: string | null };
+
+    it("is refunded once, at check-in, and the ticket stays valid", async () => {
+      const [a, b] = await students();
+      expect(await scan(a.checkinCode)).toMatchObject({ result: "ok", deposit: "refunded" });
+      expect(await scan(a.checkinCode)).toMatchObject({ result: "already", deposit: null });
+      expect(await scan(b.checkinCode)).toMatchObject({ result: "ok", deposit: "refunded" });
+      expect(payments.refunds).toEqual([{ pi: "pi_1", amount: 5537 }, { pi: "pi_1", amount: 5537 }]);
+      const before = mailer.sent.length;
+      await webhook(app, "charge.refunded", { id: "ch_1", object: "charge", payment_intent: "pi_1", refunded: true, amount: 11074, amount_refunded: 11074 });
+      expect((await store.listTickets()).map(t => t.status)).toEqual(["approved", "approved"]);
+      expect(mailer.sent).toHaveLength(before); // no cancellation email
+      // cancelling later must not refund again
+      await post(app, `/api/admin/tickets/${a.id}/cancel`, { refund: true }, "Bearer staff");
+      expect(payments.refunds).toHaveLength(2);
+    });
+
+    it("lets the student in when the refund fails, and says so", async () => {
+      const [a] = await students();
+      payments.refund = async () => { throw new Error("Stripe is down"); };
+      expect(await scan(a.checkinCode)).toMatchObject({ result: "ok", deposit: "failed" });
+      expect((await store.getTicket(a.id))?.amountPaid).toBe(5537);
+    });
+  });
+
+  it("investors apply: staff approve them before the ticket is sent", async () => {
+    const r = await post(app, "/api/register", { tierId: "investor-toronto", attendee: person("vc@fund.example") });
+    expect(await r.json()).toMatchObject({ status: "pending_review" });
+    expect(mailer.sent.at(-1)!.subject).toContain("Registration received");
+  });
+
+  it("online students get no QR code and no badge", async () => {
+    await post(app, "/api/register", { tierId: "student-online-toronto", attendee: person("s@uni.ca", { days: ["conference-online"] }) });
+    const [t] = await store.listTickets();
+    expect((await post(app, `/api/admin/tickets/${t.id}/approve`, {}, "Bearer staff")).status).toBe(200);
+    const mail = mailer.sent.at(-1)!;
+    expect(mail.text).toContain("Online (link sent before the event)");
+    expect(mail.text + mail.html).not.toMatch(/QR code|cid:qr/);
+    expect(mail.inline).toEqual([]);
+    const r = await app.request("/api/admin/badges?city=toronto", { headers: { Authorization: "Bearer staff" } });
+    expect(((await r.json()) as { badges: unknown[] }).badges).toHaveLength(0);
   });
 
   it("rejects a bad signature", async () => {
@@ -280,25 +341,55 @@ describe("email files", () => {
 
 describe("tickets file", () => {
   it("is consistent", () => {
-    expect(new Set(allTiers.map(t => t.id)).size).toBe(allTiers.length);
-    expect(new Set(allTiers.map(t => t.lookupKey)).size).toBe(allTiers.length);
+    const unique = (list: string[]) => expect(new Set(list).size).toBe(list.length);
+    unique(allTiers.flatMap(t => [t.id, ...(t.formerIds ?? [])]));
+    unique(allTiers.flatMap(t => (t.prices ?? []).map(p => p.lookupKey)));
     for (const t of allTiers) {
-      expect(Number.isInteger(t.price) && t.price >= 50, `${t.id}: price is in cents`).toBe(true);
       expect(t.capacity).toBeGreaterThan(0);
+      expect(!!t.prices?.length, `${t.id}: paid tiers have prices, free ones none`).toBe(t.kind === "paid");
+      const prices = t.prices ?? [];
+      for (const p of prices) expect(Number.isInteger(p.price) && p.price >= 50, `${t.id}: price is in cents`).toBe(true);
+      // each price ends after the one before; only the last one has no end
+      expect(prices.map(p => !!p.until)).toEqual(prices.map((_, i) => i < prices.length - 1));
+      const ends = prices.flatMap(p => p.until ?? []);
+      expect(ends).toEqual([...ends].sort());
+      if (prices.length > 1) expect(prices.every(p => p.name), `${t.id}: prices are named`).toBe(true);
     }
     for (const city of new Set(allTiers.map(t => t.city))) {
       expect(allTiers.filter(t => t.city === city && t.staffTickets), `${city}: one tier for staff tickets`).toHaveLength(1);
     }
   });
 
-  it("puts early bird on sale from its first to its last day, Toronto time", () => {
-    const early = getTier("early-toronto")!;
-    expect(saleMode(early, new Date("2027-01-01T04:59:00Z"))).toBe("soon");
-    expect(saleMode(early, new Date("2027-01-01T05:00:00Z"))).toBe("paid");
-    expect(saleMode(early, new Date("2027-04-01T03:59:00Z"))).toBe("paid"); // summer time by then
-    expect(saleMode(early, new Date("2027-04-01T04:00:00Z"))).toBe("closed");
-    expect(displayPrice({ ...early, price: 69500 })).toBe("CA$695 + tax");
-    expect(displayPrice({ ...early, price: 249950 })).toBe("CA$2,499.50 + tax");
+  it("has the recommended prices of 16 December 2026", () => {
+    const dollars = (city: string) => Object.fromEntries(allTiers.filter(t => t.city === city).map(t => [t.id.replace("-" + city, ""), (t.prices ?? []).map(p => p.price / 100)]));
+    expect(dollars("toronto")).toEqual({ vip: [1795, 2195, 2495], investor: [], pass: [795, 1095, 1295], government: [395], startup: [395, 495],
+      academic: [295], workshops: [395], student: [49], "student-online": [] });
+    expect(dollars("montreal")).toEqual({ vip: [1195, 1345, 1495], investor: [], pass: [495, 695, 795], government: [295], startup: [295, 345],
+      academic: [145, 195], workshops: [245], student: [29], "student-online": [] });
+  });
+
+  it("changes price at midnight Toronto time, and closes when the event starts", () => {
+    const vip = getTier("vip-toronto")!, montreal = getTier("pass-montreal")!;
+    const name = (t: typeof vip, at: string) => currentPrice(t, new Date(at))!.name;
+    expect(saleMode(vip, new Date("2027-01-01T04:59:00Z"))).toBe("soon");
+    expect(saleMode(vip, new Date("2027-01-01T05:00:00Z"))).toBe("paid");
+    expect(name(vip, "2027-04-01T03:59:00Z")).toBe("Early bird"); // summer time by then
+    expect(name(vip, "2027-04-01T04:00:00Z")).toBe("Standard");
+    expect(name(vip, "2027-06-01T03:59:00Z")).toBe("Standard");
+    expect(name(vip, "2027-06-01T04:00:00Z")).toBe("Final");
+    expect(name(montreal, "2027-06-30T12:00:00Z")).toBe("Standard");
+    expect(name(montreal, "2027-07-01T12:00:00Z")).toBe("Final");
+    expect(saleMode(vip, new Date("2027-06-21T12:00:00Z"))).toBe("closed");
+  });
+
+  it("says what a pass costs now and later", () => {
+    const vip = getTier("vip-toronto")!;
+    expect(displayPrice(vip, FEB)).toBe("CA$1,795 + tax");
+    expect(priceNote(vip, FEB)).toBe("Early bird until 31 March, then CA$2,195 until 31 May, then CA$2,495");
+    expect(priceNote(vip, new Date("2027-06-05T12:00:00Z"))).toBe("");
+    expect(displayPrice({ ...vip, prices: [{ price: 249950, lookupKey: "x" }] })).toBe("CA$2,499.50 + tax");
+    expect(displayPrice(getTier("investor-toronto")!)).toBe("Free");
+    expect(priceNote(getTier("workshops-toronto")!, FEB)).toBe("");
   });
 });
 

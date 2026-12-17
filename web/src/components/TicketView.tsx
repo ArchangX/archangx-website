@@ -6,7 +6,7 @@ import { api, API_BASE, type ApiError, type Day } from "../lib/api";
 interface View {
   number: string; checkinCode: string | null; status: string; tier: string; city: string; dates: string; venue: string; detailsComplete: boolean; checkedIn: boolean;
   attendee: { name: string; email: string; organization: string; role: string; phone?: string; linkedin?: string; days?: string[]; evening?: string; notes?: string; badgeName?: string };
-  days: Day[]; canEditEmail: boolean; editable: boolean;
+  days: Day[]; canEditEmail: boolean; editable: boolean; online: boolean;
   badge: { kind: string; firstLine: string; deadline: string; printed: boolean };
 }
 
@@ -36,9 +36,9 @@ export default function TicketView() {
         <h2>{v.attendee.name || "Your ticket"}</h2>
         <p className="ticket-no">{v.number}</p>
         <p>{v.tier}<br />{v.venue} · {v.dates}</p>
-        {v.status === "approved"
+        {v.checkinCode
           ? <img className="qr" src={`${base}/qr.png`} width={240} height={240} alt={`QR code for ticket ${v.number}`} />
-          : v.status === "pending_review" ? <p className="muted">Your QR code appears here once your registration is confirmed.</p> : null}
+          : v.status === "pending_review" ? <p className="muted">{v.online ? "We email you once your registration is confirmed." : "Your QR code appears here once your registration is confirmed."}</p> : null}
         {v.checkinCode && <p className="ticket-no">Check-in code {v.checkinCode}</p>}
         {v.status === "approved" && <p><a className="btn ghost" href={`${base}/calendar.ics`}>Add to calendar</a></p>}
       </div>
@@ -72,14 +72,14 @@ function Details({ v, tok, onSaved }: { v: View; tok: string; onSaved: (v: View)
   return (
     <form className="contact" onSubmit={save}>
       <h3>{v.detailsComplete ? "Your details" : "Please add your details"}</h3>
-      <p className="muted small">Your name, organization and job title are printed on your badge. Please check them by {v.badge.deadline}; badges are printed after that.</p>
+      {!v.online && <p className="muted small">Your name, organization and job title are printed on your badge. Please check them by {v.badge.deadline}; badges are printed after that.</p>}
       <label htmlFor="tv-name">Full name<input id="tv-name" required {...bind("name")} /></label>
       {v.canEditEmail && <label htmlFor="tv-email">Attendee's work or university email<input id="tv-email" type="email" required {...bind("email")} /></label>}
       <label htmlFor="tv-org">Organization<input id="tv-org" required {...bind("organization")} /></label>
       <label htmlFor="tv-role">Job title or role<input id="tv-role" required {...bind("role")} /></label>
-      <label htmlFor="tv-badge">Name on your badge, in large letters (optional)
+      {!v.online && <><label htmlFor="tv-badge">Name on your badge, in large letters (optional)
         <input id="tv-badge" maxLength={30} placeholder={(f.name.trim().split(/\s+/)[0] || "First name")} {...bind("badgeName")} /></label>
-      <BadgePreview first={f.badgeName.trim() || f.name.trim().split(/\s+/)[0] || ""} name={f.name} organization={f.organization} role={f.role} kind={v.badge.kind} />
+      <BadgePreview first={f.badgeName.trim() || f.name.trim().split(/\s+/)[0] || ""} name={f.name} organization={f.organization} role={f.role} kind={v.badge.kind} /></>}
       <label htmlFor="tv-phone">Phone number<input id="tv-phone" type="tel" required pattern="[0-9 +.\(\)\/\-]{7,25}" {...bind("phone")} /></label>
       <label htmlFor="tv-li">LinkedIn profile (optional)<input id="tv-li" placeholder="https://www.linkedin.com/in/your-name" {...bind("linkedin")} /></label>
       <fieldset><legend>Days you will attend</legend>
@@ -88,8 +88,8 @@ function Details({ v, tok, onSaved }: { v: View; tok: string; onSaved: (v: View)
             onChange={e => setDays(e.target.checked ? [...days, d.id] : days.filter(x => x !== d.id))} /> {d.label}</label>
         ))}
       </fieldset>
-      <label htmlFor="tv-evening">Evening celebration
-        <select id="tv-evening" {...bind("evening")}><option>No</option><option>Yes</option><option>Yes, with family</option></select></label>
+      {!v.online && <label htmlFor="tv-evening">Evening celebration
+        <select id="tv-evening" {...bind("evening")}><option>No</option><option>Yes</option><option>Yes, with family</option></select></label>}
       <label htmlFor="tv-notes">Interests, accessibility or dietary needs (optional)<textarea id="tv-notes" {...bind("notes")} /></label>
       <p className={"form-msg " + (msg ? (msg.ok ? "ok" : "err") : "")} role="status">{msg?.text ?? ""}</p>
       <button className="btn" type="submit" disabled={busy}>Save</button>

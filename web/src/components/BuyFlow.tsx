@@ -68,13 +68,8 @@ function check(step: string, d: Draft, tier: TierView | undefined): Errors {
 }
 const bad = (e: Errors) => Object.keys(e).length > 0;
 
-export const untilDate = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-
-/** How much cheaper a pass is than the dearest one for the same city, in cents. */
-export function saving(t: TierView, all: TierView[]): number {
-  const prices = all.filter(x => x.city === t.city && x.mode === "paid" && x.price).map(x => x.price!.amount);
-  return t.price && prices.length ? Math.max(...prices) - t.price.amount : 0;
-}
+/** The cities these passes are for, as [id, name]. */
+export const citiesOf = (tiers: TierView[]) => [...new Map(tiers.map(t => [t.city, t.cityName]))];
 
 function Field({ id, label, error, hint, ...input }: { id: string; label: string; error?: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -100,7 +95,8 @@ function FullScreen({ label, onClose, children }: { label: string; onClose: () =
 const closeDialog = (e: { currentTarget: HTMLElement }) => e.currentTarget.closest("dialog")?.close();
 const CloseButton = () => <button type="button" className="buy-x" aria-label="Close" onClick={closeDialog}>×</button>;
 
-export default function BuyFlow({ tiers, tierId, cancelled, onClose }: { tiers: TierView[]; tierId: string | null; cancelled: boolean; onClose: () => void }) {
+/** `city` is shown first; the buyer can switch when `tiers` has passes for both. */
+export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose }: { tiers: TierView[]; city: string; tierId: string | null; cancelled: boolean; onClose: () => void }) {
   const paid = tiers.filter(t => t.mode === "paid");
   const tierOf = (d: Draft) => paid.find(t => t.id === d.tierId);
   const [d, setD] = useState<Draft>(() => {
@@ -108,6 +104,7 @@ export default function BuyFlow({ tiers, tierId, cancelled, onClose }: { tiers: 
     return tierId ? { ...kept, tierId } : kept;
   });
   const tier = tierOf(d);
+  const [city, setCity] = useState(tier?.city ?? start);
   const [step, setStep] = useState(() => (cancelled && !stepsOf(d).some(s => bad(check(s, d, tierOf(d)))) ? "review" : "pass"));
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -163,17 +160,22 @@ export default function BuyFlow({ tiers, tierId, cancelled, onClose }: { tiers: 
   if (step === "pass") body = (
     <>
       <h2 tabIndex={-1}>Choose your pass</h2>
-      <p>Every pass includes both days and the evening celebration.</p>
+      {citiesOf(paid).length > 1 && <div className="city-tabs" role="group" aria-label="City">
+        {citiesOf(paid).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={city === id} className={city === id ? "on" : ""}
+            onClick={() => { setCity(id); if (tier?.city !== id) change({ tierId: "" }); }}>{label}</button>
+        ))}
+      </div>}
       <fieldset className="buy-passes"><legend className="sr-only">Pass</legend>
-        {paid.map(t => {
-          const gone = t.remaining === 0, off = saving(t, paid);
+        {paid.filter(t => t.city === city).map(t => {
+          const gone = t.remaining === 0;
           return (
             <label key={t.id} className={"buy-pass" + (gone ? " gone" : "")}>
               <input type="radio" name="tier" value={t.id} checked={d.tierId === t.id} disabled={gone}
                 onChange={() => { change({ tierId: t.id, qty: Math.max(1, Math.min(d.qty, maxQty(t))) }); }} />
-              <span><b>{t.name}</b><small>{t.dates}{t.salesEnd ? ` · on sale until ${untilDate(t.salesEnd)}` : ""}</small></span>
+              <span><b>{t.name}</b><small>{t.summary.split(". ")[0].replace(/\.$/, "")}</small></span>
               <span className="buy-price"><b>{gone ? "Sold out" : t.price ? money(t.price.amount, t.price.currency) : t.displayPrice}</b>
-                {!gone && off > 0 && <small>Save {money(off, t.price!.currency)}</small>}</span>
+                {!gone && t.priceNote && <small>{t.priceNote.split(",")[0]}</small>}</span>
             </label>
           );
         })}
