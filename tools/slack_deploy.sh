@@ -16,6 +16,7 @@ case " $* " in
                    [ "${GITHUB_EVENT_NAME:-}" != schedule ] || { echo "the nightly rebuild went well: nothing sent"; exit 0; } ;;
 esac
 # a merged pull request is named by its title, which is the first line of the merge commit's body
+head="$head · v$(bash "$(dirname "$0")/version.sh")"
 what=$(git log -1 --format=%s); title=$(git log -1 --format=%b | sed -n 1p)
 if [[ "$what" =~ ^Merge\ pull\ request\ (#[0-9]+) ]] && [ -n "$title" ]; then what="$title (${BASH_REMATCH[1]})"; fi
 

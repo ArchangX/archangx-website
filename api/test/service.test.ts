@@ -664,7 +664,7 @@ describe("alerts and logs", () => {
     store.getTicketByManageToken = async () => { throw new Error("Firestore is down"); };
     for (let i = 0; i < 3; i++) expect((await app.request("/api/ticket/secret-token-123456789")).status).toBe(500);
     expect(logs).toHaveLength(3);
-    expect(logs[0]).toMatchObject({ severity: "ERROR", message: "GET /api/ticket/:token failed: Firestore is down", stack_trace: expect.stringContaining("Error: Firestore is down"),
+    expect(logs[0]).toMatchObject({ serviceContext: { service: "tickets-api", version: "dev" }, severity: "ERROR", message: "GET /api/ticket/:token failed: Firestore is down", stack_trace: expect.stringContaining("Error: Firestore is down"),
       "@type": expect.stringContaining("ReportedErrorEvent"), route: "/api/ticket/:token" });
     expect(JSON.stringify(logs) + JSON.stringify(slack)).not.toContain("secret-token");
     expect(slack.map(m => m.url)).toEqual(["https://slack/errors"]);

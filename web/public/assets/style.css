@@ -240,6 +240,7 @@ footer.site nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 
 footer.site nav a { color: var(--night-ink); text-decoration: none; opacity: .8; transition: opacity .2s; }
 footer.site nav a:hover { opacity: 1; text-decoration: underline; }
 footer.site p { margin-inline: auto; font-size: 14px; }
+footer.site .version { position: absolute; right: 14px; bottom: 10px; font-size: 11px; opacity: .55; }
 
 /* registration and ticket dialogs (summit-2027.html) */
 dialog#register-dialog { width: min(580px, 100% - 32px); max-height: 92vh; padding: 0; border: 0; border-radius: var(--radius);

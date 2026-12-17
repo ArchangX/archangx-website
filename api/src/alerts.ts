@@ -13,7 +13,7 @@ export class Alerts {
   private seen = new Map<string, number>();
   private sent: number[] = [];
 
-  constructor(private config: Pick<Config, "environment" | "slackTickets" | "slackErrors">,
+  constructor(private config: Pick<Config, "version" | "environment" | "slackTickets" | "slackErrors">,
     private print: (line: string) => void = console.log, private post: typeof fetch = fetch) {}
 
   info(message: string, fields: Fields = {}) { this.print(JSON.stringify({ severity: "INFO", message, ...fields })); }
@@ -30,7 +30,7 @@ export class Alerts {
       severity: "ERROR", message: `${what}: ${reason}`, ...(stack ? { stack_trace: stack } : {}),
       // makes Error Reporting pick the line up, with or without a stack
       "@type": "type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent",
-      serviceContext: { service: fields.source === "website" ? "website" : "tickets-api", version: process.env.K_REVISION ?? "local" },
+      serviceContext: { service: fields.source === "website" ? "website" : "tickets-api", version: typeof fields.siteVersion === "string" ? fields.siteVersion : this.config.version },
       ...fields,
     }));
     const t = Date.now(), key = what + reason.replace(/\d+/g, "#").slice(0, 200);

@@ -51,7 +51,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
   const limited = (c: Context) => { if (!allow(clientIp(c))) throw new HttpError(429, "Too many requests. Please wait a minute."); };
 
   // ---- public ----
-  app.get("/api/health", c => c.json({ ok: true }));
+  app.get("/api/health", c => c.json({ ok: true, version: config.version }));
   app.get("/api/tiers", async c => {
     const res = c.json({ tiers: await service.listTiers() });
     res.headers.set("Cache-Control", "public, max-age=30");
@@ -75,7 +75,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     if (!message) return c.body(null, 204);
     const e = new Error(message);
     e.stack = text(b.stack, 3000) || `Error: ${message}`;
-    await alerts.error(`Website error on ${text(b.page, 100).split(/[?#]/)[0] || "a page"}`, e, { source: "website", browser: (c.req.header("user-agent") ?? "").slice(0, 300) });
+    await alerts.error(`Website error on ${text(b.page, 100).split(/[?#]/)[0] || "a page"}`, e, { source: "website", siteVersion: text(b.version, 40) || "unknown", browser: (c.req.header("user-agent") ?? "").slice(0, 300) });
     return c.body(null, 204);
   });
 
