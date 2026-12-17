@@ -1,13 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 ---
-<Base title={"FDI map — ArchangX"} description={"Who backs Canadian space, defence tech and AI from abroad: an interactive map and table of foreign investors and partners and the Canadian companies they back, built from public announcements and updated every quarter."} path="fdi-map.html" ogTitle={"FDI map: who backs Canadian space, defence tech and AI from abroad"} ogDescription={"Foreign investors and partners and the Canadian space, defence-tech and AI companies they back, from public announcements. Updated every quarter."} ogImage="https://www.archangx.com/assets/fdi-map-og.png" nav="fdi-map.html">
-<Fragment slot="head">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-</Fragment>
+<Base title={"FDI Map: Who Backs Canadian Space, Defence Tech and AI — ArchangX"} description={"Who backs Canadian space, defence tech and AI from abroad: an interactive map and table of foreign investors and partners and the Canadian companies they back, built from public announcements and updated every quarter."} path="fdi-map.html" ogTitle={"FDI map: who backs Canadian space, defence tech and AI from abroad"} ogDescription={"Foreign investors and partners and the Canadian space, defence-tech and AI companies they back, from public announcements. Updated every quarter."} ogImage="https://www.archangx.com/assets/fdi-map-og.png" nav="fdi-map.html">
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / FDI map</div>
+  <Crumbs here="FDI map" />
   <span class="eyebrow">FDI map · foreign capital into Canada</span>
   <h1>Who backs Canadian space, defence tech and AI <span class="flame-text">from abroad</span></h1>
 <!-- fdi-counts:start -->

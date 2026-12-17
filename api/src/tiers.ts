@@ -33,7 +33,7 @@ export interface Tier {
 }
 
 export const event = data.event;
-export const cities = data.cities as Record<CityId, { code: string; name: string; dates: string; start: string; end: string; venue: string }>;
+export const cities = data.cities as Record<CityId, { code: string; name: string; region: string; venueName?: string; streetAddress?: string; dates: string; start: string; end: string; venue: string }>;
 export const days = data.days as Record<DayId, string>;
 export const tiers = data.tiers as Tier[];
 

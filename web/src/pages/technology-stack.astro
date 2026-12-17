@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 ---
-<Base title={"Metatron Technology Stack: 21 layers of a space data centre — ArchangX"} description={"Metatron, ArchangX's space data centre stack: 21 layers in six bands, from orbit and power to data, AI and agents, plus seven planes that cut across all of them."} path="technology-stack.html" ogDescription={"How a constellation of satellites becomes a data centre in orbit: 21 layers, 7 cross-cutting planes, 10 Gb/s optical links and an alert on the ground in about 1.5 minutes. Every layer modelled before it flies."} nav="technology-stack.html">
+<Base title={"Metatron Technology Stack: 21 layers of a space data centre — ArchangX"} description={"Metatron, ArchangX's space data centre stack: 21 layers in six bands, from orbit and power to data, AI and agents, plus seven planes that cut across all of them."} path="technology-stack.html" ogImage="https://www.archangx.com/assets/og-technology-stack.jpg" ogDescription={"How a constellation of satellites becomes a data centre in orbit: 21 layers, 7 cross-cutting planes, 10 Gb/s optical links and an alert on the ground in about 1.5 minutes. Every layer modelled before it flies."} nav="technology-stack.html">
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / Technology Stack</div>
+  <Crumbs here="Technology Stack" />
   <span class="eyebrow">Technology Stack</span>
   <h1>The space data centre, <span class="flame-text">layer by layer</span></h1>
   <p>Metatron is the software and protocol stack that turns a constellation of satellites into a data centre in orbit. It spans 21 layers, from the orbit itself to the applications people use, and seven planes that cut across all of them: security, sovereignty, regulation, risk, the digital twin, operations and engineering governance. Every layer is designed together, and every layer is modelled in our digital twin before anything flies.</p>

@@ -11,7 +11,7 @@ interface Props {
   /** og:title and og:description, when they differ from the title and description. */
   ogTitle?: string;
   ogDescription?: string;
-  /** Absolute URL of the share image. */
+  /** Absolute URL of the share image, 1200 x 630 (tools/og_images.py). */
   ogImage?: string;
   /** The header nav link to mark as the current page (an href from src/data/nav.ts). */
   nav?: string;
@@ -24,7 +24,7 @@ const staging = import.meta.env.PUBLIC_STAGING === "1";
 const canonical = `https://www.archangx.com/${path}`;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,14 @@ const canonical = `https://www.archangx.com/${path}`;
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:title" content={ogTitle ?? title}>
 <meta property="og:description" content={ogDescription ?? description}>
-<meta property="og:image" content={ogImage ?? "https://www.archangx.com/assets/logo.png"}>
+<meta property="og:image" content={ogImage ?? "https://www.archangx.com/assets/og-home.jpg"}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ArchangX">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
 <slot name="head" />
 <link rel="canonical" href={canonical}>
 {(noindex || staging) && <meta name="robots" content="noindex">}
@@ -45,7 +52,7 @@ const canonical = `https://www.archangx.com/${path}`;
 {staging && <p class="staging-bar" role="note">Test site: nothing here is real, and no card is charged. The live site is <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
 <header class="site">
   <div class="wrap bar">
-    <a class="brand" href="index.html" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="64" height="25">ARCHANGX</a>
+    <a class="brand" href="./" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="64" height="25">ARCHANGX</a>
     <nav class="main" aria-label="Pages">{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{l.label}</a>)}</nav>
   </div>
 </header>
@@ -54,7 +61,7 @@ const canonical = `https://www.archangx.com/${path}`;
 </main>
 <footer class="site">
   <div class="wrap">
-    <img src="assets/logo-dark.png" alt="ArchangX" width="280" height="142">
+    <img src="assets/logo-dark.webp" alt="ArchangX" width="280" height="142" loading="lazy">
     <nav aria-label="Footer">{footerNav.map(l => <a href={l.href}>{l.label}</a>)}</nav>
     <p>© <span class="year">2026</span> ArchAngX Corp. · Space data centres, wildfire AI and digital twins.</p>
   </div>

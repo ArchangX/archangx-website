@@ -14,6 +14,7 @@ Cloud, then to Firebase Hosting. No third-party scripts or fonts on the public p
 | Digital Twin | `web/src/pages/digital-twin.astro` |
 | Exhibitions | `web/src/pages/exhibitions.astro` |
 | Metatron Summit 2027: programme, tickets and registration | `web/src/pages/summit-2027.astro` |
+| Metatron Summit in Toronto, and in Montreal (one page per city) | `web/src/pages/summit-2027-[city].astro` |
 | FDI map: who backs Canadian space, defence tech and AI from abroad (generated from `web/public/data/fdi-map.json`) | `web/src/pages/fdi-map.astro` |
 | About (Shahin Vakilinia) | `web/src/pages/about.astro` |
 | Contact | `web/src/pages/contact.astro` |

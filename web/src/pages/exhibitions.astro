@@ -1,11 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 import { buildDate, fromPrice, passesFree } from "../data/tickets";
 const free = passesFree(buildDate()); // rebuilt every night, so the ticket text changes on its own
 ---
-<Base title={"Exhibitions — ArchangX"} description={"Meet ArchangX: live demonstrations of wildfire detection, the space data centre stack and its digital twin. Next: Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July."} path="exhibitions.html" nav="exhibitions.html">
+<Base title={"Exhibitions and Live Demonstrations — ArchangX"} description={"Meet ArchangX: live demonstrations of wildfire detection, the space data centre stack and its digital twin. Next: Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July."} path="exhibitions.html" nav="exhibitions.html">
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / Exhibitions</div>
+  <Crumbs here="Exhibitions" />
   <span class="eyebrow">Exhibitions</span>
   <h1>See it <span class="flame-text">live</span></h1>
   <p>Our demonstrations show wildfire detection, the data centre stack and the digital twin running side by side. Next stops: Metatron Summit 2027 in Toronto, 21–22 June, and Montreal, 14–15 July.</p>
