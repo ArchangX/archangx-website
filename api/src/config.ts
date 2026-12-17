@@ -16,7 +16,7 @@ export interface Config {
   stripeAutomaticTax: boolean;
   /** "gmail" sends through the Gmail API as mailFrom; "log" prints emails (local runs and tests). */
   emailMode: "gmail" | "log";
-  /** If set, only these addresses ("@domain", or "*" for everyone) are emailed, marked "[TEST]"; the rest are only logged. For staging. */
+  /** If set, only these addresses (or "@domain") are emailed; the rest are only logged. For staging. */
   emailAllowlist: string[];
   mailFrom: string;
   /** The mailbox that sends, when mailFrom is only an alias of it. Google signs in as a mailbox, never as an alias. */
