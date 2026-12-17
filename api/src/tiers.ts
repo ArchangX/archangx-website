@@ -33,7 +33,7 @@ export interface Tier {
   formerIds?: string[];
   /** What was paid is refunded when the attendee checks in. */
   deposit?: boolean;
-  /** A reduced price: what buyers must tell us so that staff can check they qualify (with `review`). */
+  /** A free pass by application or a reduced price: what people must tell us so that staff can check they qualify (with `review`). */
   proof?: string;
   /** The "buy 4, get the 5th free" offer applies. */
   groupOffer?: boolean;

@@ -1,6 +1,8 @@
-// The paid purchase: a full-screen dialog that asks one thing at a time, then opens Stripe Checkout.
+// Getting a pass: a full-screen dialog that asks one thing at a time. A paid pass then opens Stripe Checkout:
 //   pass -> name -> contact -> is it for you? -> work -> one step per other attendee -> proof (reduced prices) -> review -> Stripe
-// The answers stay in this browser tab (sessionStorage) until the purchase is done, so closing the dialog, or going
+// A free one (by application, or while registration is free) is for one person and is sent to our API:
+//   pass -> name -> contact -> work -> days -> proof -> review -> sent
+// The answers stay in this browser tab (sessionStorage) until it is done, so closing the dialog, or going
 // back from Stripe, loses nothing. The API checks everything again.
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { emailProblem, freePasses, offers, tiersOf } from "../../../api/src/tiers";
@@ -9,13 +11,16 @@ import { api, ApiError, money, type TierView } from "../lib/api";
 interface Person { name: string; email: string; organization: string; role: string }
 export interface Draft {
   tierId: string; qty: number; attending: boolean | null; role: string; others: Person[]; proof: string;
+  linkedin: string; days: string[]; evening: string; notes: string; // free passes only: paying attendees add these from their ticket
   buyer: { name: string; email: string; phone: string; organization: string };
 }
 type Errors = Record<string, string>;
 
 const KEY = "ms27-purchase";
+const EVENING = ["No", "Yes", "Yes, with family"];
+const LINKEDIN = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i;
 const PHONE = /^[0-9 +.()/-]{7,25}$/;
-const empty = (): Draft => ({ tierId: "", qty: 1, attending: null, role: "", others: [], proof: "", buyer: { name: "", email: "", phone: "", organization: "" } });
+const empty = (): Draft => ({ tierId: "", qty: 1, attending: null, role: "", others: [], proof: "", linkedin: "", days: [], evening: "No", notes: "", buyer: { name: "", email: "", phone: "", organization: "" } });
 
 export function loadDraft(): Draft | null {
   try { const d = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); return d?.buyer && Array.isArray(d.others) ? { ...empty(), ...d } : null; } catch { return null; }
@@ -25,8 +30,13 @@ export const clearDraft = () => { try { sessionStorage.removeItem(KEY); } catch 
 
 const othersCount = (d: Draft) => d.qty - (d.attending ? 1 : 0);
 const other = (d: Draft, i: number): Person => d.others[i] ?? { name: "", email: "", organization: d.buyer.organization, role: "" };
-const stepsOf = (d: Draft) => ["pass", "name", "contact", "attending", "work",
-  ...(d.attending === null ? [] : Array.from({ length: othersCount(d) }, (_, i) => `guest-${i}`)), ...(tiersOf(d.tierId)[0]?.proof ? ["proof"] : []), "review"];
+/** Free passes are applied for (or registered for); the others are bought. */
+const isFree = (t: TierView | undefined) => t?.mode === "free";
+const linkOf = (d: Draft) => { const l = d.linkedin.trim(); return l && !/^https?:/i.test(l) ? "https://" + l : l; };
+const daysOf = (d: Draft, t: TierView) => t.days.filter(x => d.days.includes(x.id));
+const stepsOf = (d: Draft, t: TierView | undefined) => isFree(t) ? ["pass", "name", "contact", "work", "days", ...(t!.proof ? ["proof"] : []), "review"]
+  : ["pass", "name", "contact", "attending", "work",
+  ...(d.attending === null ? [] : Array.from({ length: othersCount(d) }, (_, i) => `guest-${i}`)), ...(t?.proof ? ["proof"] : []), "review"];
 const attendeesOf = (d: Draft): Person[] => [
   ...(d.attending ? [{ name: d.buyer.name, email: d.buyer.email, organization: d.buyer.organization, role: d.role }] : []),
   ...Array.from({ length: othersCount(d) }, (_, i) => other(d, i))];
@@ -54,8 +64,10 @@ function check(step: string, d: Draft, tier: TierView | undefined): Errors {
   if (step === "attending" && d.attending === null) e.attending = "Please choose one.";
   if (step === "work") {
     need("organization", d.buyer.organization, "Please enter your organization.");
-    if (d.attending) need("role", d.role, "Please enter your job title or role.");
+    if (d.attending || isFree(tier)) need("role", d.role, "Please enter your job title or role.");
+    if (isFree(tier) && d.linkedin.trim() && !LINKEDIN.test(linkOf(d))) e.linkedin = "Please enter a LinkedIn link (https://www.linkedin.com/in/…) or leave it empty.";
   }
+  if (step === "days" && tier && !daysOf(d, tier).length) e.days = "Please choose at least one.";
   if (step === "proof") need("proof", d.proof, "Please tell us, so that we can confirm your pass.");
   if (step.startsWith("guest-")) {
     const i = Number(step.slice(6)), p = other(d, i);
@@ -97,23 +109,26 @@ function FullScreen({ label, onClose, children }: { label: string; onClose: () =
 const closeDialog = (e: { currentTarget: HTMLElement }) => e.currentTarget.closest("dialog")?.close();
 const CloseButton = () => <button type="button" className="buy-x" aria-label="Close" onClick={closeDialog}>×</button>;
 
-/** `city` is shown first; the buyer can switch when `tiers` has passes for both. */
-export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose }: { tiers: TierView[]; city: string; tierId: string | null; cancelled: boolean; onClose: () => void }) {
-  const paid = tiers.filter(t => t.mode === "paid");
-  const tierOf = (d: Draft) => paid.find(t => t.id === d.tierId);
+/** `city` is shown first; the buyer can switch when `tiers` has passes for both. `onSent`: a free pass was applied for. */
+export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose, onSent }: { tiers: TierView[]; city: string; tierId: string | null; cancelled: boolean;
+  onClose: () => void; onSent: (d: Draft, number: string) => void }) {
+  const tierOf = (d: Draft) => tiers.find(t => t.id === d.tierId);
   const [d, setD] = useState<Draft>(() => {
     const kept = loadDraft() ?? empty();
-    return tierId ? { ...kept, tierId } : kept;
+    const t = tierId ? tiers.find(x => x.id === tierId) : undefined;
+    return t ? { ...kept, tierId: t.id, qty: Math.max(1, Math.min(kept.qty, maxQty(t))) } : kept;
   });
   const tier = tierOf(d);
   const [city, setCity] = useState(tier?.city ?? start);
-  const [step, setStep] = useState(() => (cancelled && !stepsOf(d).some(s => bad(check(s, d, tierOf(d)))) ? "review" : "pass"));
+  const [step, setStep] = useState(() => (cancelled && !stepsOf(d, tierOf(d)).some(s => bad(check(s, d, tierOf(d)))) ? "review" : "pass"));
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [honey, setHoney] = useState(""); // filled in only by bots
   const form = useRef<HTMLFormElement>(null);
 
-  const steps = stepsOf(d), at = Math.max(0, steps.indexOf(step));
+  const apply = isFree(tier);
+  const steps = stepsOf(d, tier), at = Math.max(0, steps.indexOf(step));
   const change = (patch: Partial<Draft>) => {
     const next = { ...d, ...patch };
     setD(next); saveDraft(next); setErrors({});
@@ -142,21 +157,27 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
-    const list = stepsOf(from);
+    const list = stepsOf(from, tierOf(from));
     go(list[list.indexOf(step) + 1]);
   }
-  async function pay() {
+  async function finish() {
     const wrong = steps.find(s => bad(check(s, d, tier)));
     if (wrong) { go(wrong); setErrors(check(wrong, d, tier)); return; }
     setBusy(true); setProblem("");
     try {
+      if (apply) {
+        const r = await api<{ number: string }>("/register", { method: "POST", json: { tierId: d.tierId, _honey: honey, proof: d.proof, attendee: {
+          ...d.buyer, role: d.role, linkedin: linkOf(d), days: daysOf(d, tier!).map(x => x.id), evening: tier!.online ? "No" : d.evening, notes: d.notes } } });
+        onSent(d, r.number);
+        return;
+      }
       const r = await api<{ url: string }>("/checkout", { method: "POST", json: { tierId: d.tierId, quantity: d.qty, buyer: d.buyer, proof: d.proof, attendees: attendeesOf(d) } });
       location.assign(r.url);
     } catch (e) { setProblem((e as ApiError).message); setBusy(false); }
   }
 
   const free = freeOf(tier, d.qty), bundle = tier?.city === "both";
-  const total = tier?.price ? money(tier.price.amount * (d.qty - free), tier.price.currency) : null;
+  const total = apply ? "Free" : tier?.price ? money(tier.price.amount * (d.qty - free), tier.price.currency) : null;
   const group = offers.group.buy + offers.group.free; // passes in one "buy 4, get the 5th free"
   const first = d.buyer.name.trim().split(/\s+/)[0];
 
@@ -164,37 +185,38 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
   if (step === "pass") body = (
     <>
       <h2 tabIndex={-1}>Choose your pass</h2>
-      {citiesOf(paid).length > 1 && <div className="city-tabs" role="group" aria-label="City">
-        {citiesOf(paid).map(([id, label]) => (
+      {citiesOf(tiers).length > 1 && <div className="city-tabs" role="group" aria-label="City">
+        {citiesOf(tiers).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={city === id} className={city === id ? "on" : ""}
             onClick={() => { setCity(id); if (tier?.city !== id) change({ tierId: "" }); }}>{label}</button>
         ))}
       </div>}
       <fieldset className="buy-passes"><legend className="sr-only">Pass</legend>
-        {paid.filter(t => t.city === city).map(t => {
+        {tiers.filter(t => t.city === city).map(t => {
           const gone = t.remaining === 0;
           return (
             <label key={t.id} className={"buy-pass" + (gone ? " gone" : "")}>
               <input type="radio" name="tier" value={t.id} checked={d.tierId === t.id} disabled={gone}
                 onChange={() => { change({ tierId: t.id, qty: Math.max(1, Math.min(d.qty, maxQty(t))) }); }} />
               <span><b>{t.name}</b><small>{t.summary.split(". ")[0].replace(/\.$/, "")}</small></span>
-              <span className="buy-price"><b>{gone ? "Sold out" : t.price ? money(t.price.amount, t.price.currency) : t.displayPrice}</b>
-                {!gone && t.priceNote && <small>{t.priceNote.split(",")[0]}</small>}</span>
+              <span className="buy-price"><b>{gone ? (isFree(t) ? "Full" : "Sold out") : isFree(t) ? "Free" : t.price ? money(t.price.amount, t.price.currency) : t.displayPrice}</b>
+                {!gone && isFree(t) && t.review && <small>By application</small>}
+                {!gone && !isFree(t) && t.priceNote && <small>{t.priceNote.split(",")[0]}</small>}</span>
             </label>
           );
         })}
       </fieldset>
-      <div className="buy-qty">
+      {!apply && <div className="buy-qty">
         <span id="buy-qty-label">{bundle ? "How many people?" : "How many passes?"}</span>
         <div role="group" aria-labelledby="buy-qty-label">
           <button type="button" aria-label="One less" disabled={d.qty <= 1} onClick={() => { change({ qty: d.qty - 1 }); }}>−</button>
           <output aria-live="polite">{d.qty}</output>
           <button type="button" aria-label="One more" disabled={!tier || d.qty >= maxQty(tier)} onClick={() => { change({ qty: d.qty + 1 }); }}>+</button>
         </div>
-      </div>
-      {tier?.groupOffer && maxQty(tier) >= group && <p className="buy-hint" aria-live="polite">{(d.qty + offers.group.free) % group === 0 && d.qty < maxQty(tier)
+      </div>}
+      {!apply && tier?.groupOffer && maxQty(tier) >= group && <p className="buy-hint" aria-live="polite">{(d.qty + offers.group.free) % group === 0 && d.qty < maxQty(tier)
         ? "Add one more: it’s free." : free ? `${offers.group.name}: ${free === 1 ? "one of these is free" : `${free} of these are free`}.` : `${offers.group.name}.`}</p>}
-      {tier?.proof && <p className="buy-hint">We check that you qualify for this price after you pay, and refund you in full if you don’t.</p>}
+      {tier?.review && <p className="buy-hint">{apply ? "We review each application and reply by email." : "We check that you qualify for this price after you pay, and refund you in full if you don’t."}</p>}
       <p className="buy-error buy-slot" role="alert">{errors.tier}</p>
     </>
   );
@@ -208,7 +230,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     <>
       <h2 tabIndex={-1}>{first ? `Nice to meet you, ${first}.` : "Nice to meet you."} How can we reach you?</h2>
       <Field id="buy-email" label="Work or university email" type="email" data-first autoComplete="email" maxLength={254}
-        hint="Your receipt goes here. Personal addresses such as Gmail are not accepted." error={errors.email} {...buyer("email")} />
+        hint={(apply ? "We reply to this address." : "Your receipt goes here.") + " Personal addresses such as Gmail are not accepted."} error={errors.email} {...buyer("email")} />
       <Field id="buy-phone" label="Phone number" type="tel" autoComplete="tel" maxLength={25} placeholder="+1 416 555 0123" error={errors.phone} {...buyer("phone")} />
     </>
   );
@@ -227,8 +249,35 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     <>
       <h2 tabIndex={-1}>Where do you work or study?</h2>
       <Field id="buy-org" label="Organization" data-first autoComplete="organization" maxLength={160} error={errors.organization} {...buyer("organization")} />
-      {d.attending && <Field id="buy-role" label="Job title or role" autoComplete="organization-title" maxLength={120} hint="Printed on your badge."
+      {(d.attending || apply) && <Field id="buy-role" label="Job title or role" autoComplete="organization-title" maxLength={120} hint={tier?.online ? undefined : "Printed on your badge."}
         error={errors.role} value={d.role} onChange={e => { change({ role: e.target.value }); }} />}
+      {apply && <Field id="buy-linkedin" label="LinkedIn profile (optional)" autoComplete="url" maxLength={200} placeholder="linkedin.com/in/your-name"
+        error={errors.linkedin} value={d.linkedin} onChange={e => { change({ linkedin: e.target.value }); }} />}
+    </>
+  );
+  else if (step === "days" && tier) body = (
+    <>
+      <h2 tabIndex={-1}>What will you join?</h2>
+      <fieldset className="buy-passes"><legend className="sr-only">Days</legend>
+        {tier.days.map((x, i) => (
+          <label key={x.id} className="buy-pass">
+            <input type="checkbox" data-first={i === 0 ? "" : undefined} checked={d.days.includes(x.id)}
+              onChange={e => { change({ days: e.target.checked ? [...d.days, x.id] : d.days.filter(y => y !== x.id) }); }} />
+            <span><b>{x.label}</b></span>
+          </label>
+        ))}
+      </fieldset>
+      {errors.days && <p className="buy-error" role="alert">{errors.days}</p>}
+      {!tier.online && <div className="buy-field">
+        <span id="buy-evening" className="buy-label">Evening celebration</span>
+        <div className="city-tabs" role="group" aria-labelledby="buy-evening">
+          {EVENING.map(x => <button key={x} type="button" aria-pressed={d.evening === x} className={d.evening === x ? "on" : ""} onClick={() => { change({ evening: x }); }}>{x}</button>)}
+        </div>
+      </div>}
+      <div className="buy-field">
+        <label htmlFor="buy-notes">{tier.online ? "Interests or accessibility needs (optional)" : "Interests, accessibility or dietary needs (optional)"}</label>
+        <textarea id="buy-notes" rows={2} maxLength={1000} value={d.notes} onChange={e => { change({ notes: e.target.value }); }} />
+      </div>
     </>
   );
   else if (step.startsWith("guest-")) {
@@ -250,13 +299,13 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     );
   } else if (step === "proof") body = (
     <>
-      <h2 tabIndex={-1}>Help us confirm your price</h2>
-      <p>{tier?.proof}.{d.qty > 1 && " Please answer for everyone on this order."}</p>
+      <h2 tabIndex={-1}>{apply ? "Tell us about you" : "Help us confirm your price"}</h2>
+      <p>{tier?.proof}.{!apply && d.qty > 1 && " Please answer for everyone on this order."}</p>
       <div className={"buy-field" + (errors.proof ? " bad" : "")}>
         <label htmlFor="buy-proof">Your answer</label>
         <textarea id="buy-proof" data-first rows={4} maxLength={600} aria-invalid={!!errors.proof} aria-describedby="buy-proof-note"
           value={d.proof} onChange={e => { change({ proof: e.target.value }); }} />
-        <p id="buy-proof-note" className={errors.proof ? "buy-error" : "buy-hint"}>{errors.proof || "We check this before we send the tickets. If you don’t qualify, we refund you in full."}</p>
+        <p id="buy-proof-note" className={errors.proof ? "buy-error" : "buy-hint"}>{errors.proof || (apply ? "We read this when we review your application." : "We check this before we send the tickets. If you don’t qualify, we refund you in full.")}</p>
       </div>
     </>
   );
@@ -265,27 +314,36 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
       <h2 tabIndex={-1}>Everything right?</h2>
       {cancelled && !problem && <p className="buy-note" role="status">You haven’t paid, and nothing was charged. Your details are still here.</p>}
       <dl className="buy-review">
-        <div><dt>Pass</dt><dd><b>{tier?.name}</b> × {d.qty}<br /><span>{tier?.dates}</span></dd>
+        <div><dt>Pass</dt><dd><b>{tier?.name}</b>{!apply && ` × ${d.qty}`}<br /><span>{tier?.dates}</span></dd>
           <button type="button" onClick={() => go("pass")}>Edit<span className="sr-only"> pass</span></button></div>
-        <div><dt>Receipt to</dt><dd><b>{d.buyer.name}</b><br /><span>{d.buyer.email} · {d.buyer.phone}</span></dd>
+        <div><dt>{apply ? "You" : "Receipt to"}</dt><dd><b>{d.buyer.name}</b><br /><span>{d.buyer.email} · {d.buyer.phone}</span></dd>
           <button type="button" onClick={() => go("name")}>Edit<span className="sr-only"> your details</span></button></div>
-        {attendeesOf(d).map((p, i) => (
+        {apply && tier && <>
+          <div><dt>Work</dt><dd><b>{d.role}</b><br /><span>{d.buyer.organization}{d.linkedin.trim() && ` · ${d.linkedin.trim()}`}</span></dd>
+            <button type="button" onClick={() => go("work")}>Edit<span className="sr-only"> your work</span></button></div>
+          <div><dt>Joining</dt><dd><b>{daysOf(d, tier).map(x => x.label).join(", ")}</b><br />
+            <span>{[!tier.online && `Evening celebration: ${d.evening.toLowerCase()}`, d.notes.trim()].filter(Boolean).join(" · ")}</span></dd>
+            <button type="button" onClick={() => go("days")}>Edit<span className="sr-only"> your days</span></button></div>
+        </>}
+        {!apply && attendeesOf(d).map((p, i) => (
           <div key={i}><dt>{d.qty === 1 ? "Attendee" : `Attendee ${i + 1}`}</dt><dd><b>{p.name}</b><br /><span>{p.email} · {p.role}, {p.organization}</span></dd>
             <button type="button" onClick={() => go(d.attending ? (i === 0 ? "work" : `guest-${i - 1}`) : `guest-${i}`)}>Edit<span className="sr-only"> attendee {i + 1}</span></button></div>
         ))}
         {tier?.proof && <div><dt>Your answer</dt><dd><span>{d.proof}</span></dd>
           <button type="button" onClick={() => go("proof")}>Edit<span className="sr-only"> your answer</span></button></div>}
         {free > 0 && tier?.price && <div><dt>Offer</dt><dd><b>{offers.group.name}</b><br /><span>You save {money(tier.price.amount * free, tier.price.currency)}</span></dd></div>}
-        {total && <div className="buy-total"><dt>Total</dt><dd><b>{total}</b> <span>+ tax</span></dd></div>}
+        {total && <div className="buy-total"><dt>Total</dt><dd><b>{total}</b>{!apply && <> <span>+ tax</span></>}</dd></div>}
       </dl>
-      <p className="buy-hint">{free || bundle ? "Promo codes can’t be added to an offer." : "Have a promo code? Enter it on the next page."} We hold your {d.qty === 1 ? "seat" : "seats"} for 35 minutes while you pay. Stripe handles
-        the payment; we never see your card number. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+      {apply ? <p className="buy-hint">{tier?.review ? "We review each application and reply by email." : "We email your ticket right away."} ArchangX stores your details on
+        Google Cloud in Canada and uses them only for this event. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+      : <p className="buy-hint">{free || bundle ? "Promo codes can’t be added to an offer." : "Have a promo code? Enter it on the next page."} We hold your {d.qty === 1 ? "seat" : "seats"} for 35 minutes while you pay. Stripe handles
+        the payment; we never see your card number. <a href="privacy.html" target="_blank">Privacy policy</a></p>}
       {problem && <p className="buy-error" role="alert">{problem}</p>}
     </>
   );
 
   return (
-    <FullScreen label="Buy Summit passes" onClose={onClose}>
+    <FullScreen label="Get Summit passes" onClose={onClose}>
       <div className="buy-progress" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
         <i style={{ width: `${((at + 1) / steps.length) * 100}%` }} /></div>
       <div className="buy-top">
@@ -293,37 +351,43 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
         <span className="buy-brand">Metatron Summit 2027</span>
         <CloseButton />
       </div>
-      <form ref={form} className="buy-body" noValidate onSubmit={e => { e.preventDefault(); if (busy) return; if (step === "review") void pay(); else next(); }}>
+      <form ref={form} className="buy-body" noValidate onSubmit={e => { e.preventDefault(); if (busy) return; if (step === "review") void finish(); else next(); }}>
         <div className="buy-step" key={step}>
           {body}
-          {step !== "attending" && <button className="btn buy-go" type="submit" disabled={busy}>{step !== "review" ? "Continue" : busy ? "Opening secure payment…" : "Continue to payment"}</button>}
-          {!["attending", "review", "pass", "proof"].includes(step) && <p className="buy-enter" aria-hidden="true">or press <b>Enter ↵</b></p>}
+          {apply && <input type="text" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={e => setHoney(e.target.value)} />}
+          {step !== "attending" && <button className="btn buy-go" type="submit" disabled={busy}>{step !== "review" ? "Continue" : apply ? (busy ? "Sending…" : tier?.review ? "Send application" : "Register") : busy ? "Opening secure payment…" : "Continue to payment"}</button>}
+          {!["attending", "review", "pass", "days", "proof"].includes(step) && <p className="buy-enter" aria-hidden="true">or press <b>Enter ↵</b></p>}
         </div>
       </form>
-      {step !== "review" && <div className="buy-sum"><span>{tier ? `${tier.name} × ${d.qty}` : "No pass chosen yet"}</span>{tier && <b>{total ? `${total} + tax` : tier.displayPrice}</b>}</div>}
+      {step !== "review" && <div className="buy-sum"><span>{tier ? tier.name + (apply ? "" : ` × ${d.qty}`) : "No pass chosen yet"}</span>{tier && <b>{apply ? "Free" : total ? `${total} + tax` : tier.displayPrice}</b>}</div>}
     </FullScreen>
   );
 }
 
-/** After Stripe: what happens next. `d` is what this tab remembers of the purchase, if anything. */
-export function Thanks({ d, tier, onClose }: { d: Draft | null; tier: TierView | undefined; onClose: () => void }) {
+/** After Stripe, or once a free pass is applied for (`number`): what happens next. `d` is what this tab remembers, if anything. */
+export function Thanks({ d, tier, number, onClose }: { d: Draft | null; tier: TierView | undefined; number?: string; onClose: () => void }) {
+  const heading = number === undefined ? (d?.attending && !tier?.review ? "You’re in." : "Order received.") : tier?.review ? "Application sent." : "You’re in.";
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
   return (
-    <FullScreen label="Order received" onClose={onClose}>
+    <FullScreen label={heading} onClose={onClose}>
       <div className="buy-progress"><i style={{ width: "100%" }} /></div>
       <div className="buy-top"><span /><span className="buy-brand">Metatron Summit 2027</span><CloseButton /></div>
       <div className="buy-body">
         <div className="buy-step">
           <span className="buy-tick" aria-hidden="true">✓</span>
-          <h2 ref={title} tabIndex={-1}>{d?.attending && !tier?.review ? "You’re in." : "Order received."} <span className="flame-text">Thank you!</span></h2>
-          {tier && d && <p><b>{tier.name} × {d.qty}</b><br />{tier.cityName}, {tier.dates}</p>}
-          <ol className="buy-next">
+          <h2 ref={title} tabIndex={-1}>{heading} <span className="flame-text">Thank you!</span></h2>
+          {tier && d && <p><b>{tier.name}{number === undefined && ` × ${d.qty}`}</b><br />{tier.cityName}, {tier.dates}</p>}
+          {number !== undefined ? <ol className="buy-next">
+            {number && <li><b>Your number</b> is {number}. We have emailed you a confirmation.</li>}
+            {tier?.review && <li><b>We review</b> your application and reply by email{d ? `, to ${d.buyer.email}` : ""}.</li>}
+            <li><b>Your ticket</b> {tier?.review ? "follows by email once you are approved" : "is on its way by email"}, {tier?.online ? "and we send the link to join before the event" : "with a QR code for the door"}.</li>
+          </ol> : <ol className="buy-next">
             <li><b>Your receipt</b> comes from Stripe{d ? `, to ${d.buyer.email}` : " by email"}.</li>
             {tier?.review && <li><b>We check</b> that everyone qualifies for this price. If someone doesn’t, we refund their pass in full.</li>}
             <li><b>Tickets</b> {tier?.review ? "then go" : "go"} to each attendee by email, with a QR code for the door.</li>
             <li><b>Badge details:</b> each attendee can check their badge and add their days and dietary needs from the link in that email.</li>
-          </ol>
+          </ol>}
           <button className="btn buy-go" type="button" onClick={closeDialog}>Back to the Summit</button>
           <p className="buy-hint">Nothing after an hour? Check your spam folder, then write to <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>
         </div>

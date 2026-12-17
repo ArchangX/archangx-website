@@ -1,11 +1,11 @@
 // admin.html: staff page. Google sign-in through Firebase Auth (ArchangX accounts only; the API checks again),
-// then: sales overview, the ticket list (cancel and refund, resend, badge type, CSV export, speaker and staff tickets),
+// then: applications to review, sales overview, the ticket list (cancel and refund, resend, badge type, CSV export, speaker and staff tickets),
 // badge printing (4 × 3 in, a Letter sheet of 6 or one per label) and door check-in with a badge printed on arrival.
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, API_BASE, money, type ApiError } from "../lib/api";
-import { cities, event } from "../../../api/src/tiers";
+import { cities, dayLabels, event, getTier } from "../../../api/src/tiers";
 import { BADGE_KINDS } from "../../../api/src/types";
 
 const CITIES = Object.entries(cities).map(([id, c]) => ({ id, name: c.name }));
@@ -20,7 +20,7 @@ const firebaseConfig = {
 interface Ticket {
   manageToken: string;
   id: string; number: string; tierId: string; city: string; status: string; source: string; amountPaid: number; currency: string;
-  attendee: { name: string; email: string; organization: string; role: string; phone?: string; days?: string[]; notes?: string };
+  attendee: { name: string; email: string; organization: string; role: string; phone?: string; linkedin?: string; days?: string[]; evening?: string; notes?: string };
   orderId: string | null; createdAt: string; checkedInAt?: string | null; detailsComplete: boolean; emails: { type: string; ok: boolean; at: string }[];
   badgeKind?: string; badgePrintedAt?: string | null; proof?: string | null; buyerEmail: string | null;
 }
@@ -39,7 +39,7 @@ interface Summary {
 const DEV_TOKEN = import.meta.env.PUBLIC_DEV_ADMIN_TOKEN ?? "";
 
 export default function AdminApp() {
-  if (DEV_TOKEN) return <Staff email="local demo (no sign-in)" token={async () => DEV_TOKEN} onSignOut={null} />;
+  if (DEV_TOKEN) return <Staff email="local demo (no sign-in)" token={async () => DEV_TOKEN} onSignOut={() => location.reload()} />;
   return <SignedIn />;
 }
 
@@ -65,24 +65,28 @@ function SignedIn() {
   return <Staff email={user.email ?? ""} token={token} onSignOut={() => signOut(auth)} />;
 }
 
-function Staff({ email, token, onSignOut }: { email: string; token: TokenFn; onSignOut: (() => void) | null }) {
-  type Tab = "overview" | "tickets" | "badges" | "checkin";
-  // admin.html#badges or #checkin opens that tab (handy as a bookmark on the door laptop)
-  const [tab, setTabState] = useState<Tab>(() => (["overview", "badges", "checkin"].includes(location.hash.slice(1)) ? location.hash.slice(1) as Tab : "tickets"));
+function Staff({ email, token, onSignOut }: { email: string; token: TokenFn; onSignOut: () => void }) {
+  type Tab = "applications" | "overview" | "tickets" | "badges" | "checkin";
+  const tickets = useTickets(token);
+  const waiting = tickets.list?.filter(t => t.status === "pending_review").length ?? 0;
+  // admin.html#applications, #badges or #checkin opens that tab (handy as a bookmark on the door laptop)
+  const [tab, setTabState] = useState<Tab>(() => (["applications", "overview", "badges", "checkin"].includes(location.hash.slice(1)) ? location.hash.slice(1) as Tab : "tickets"));
   const setTab = (t: Tab) => { setTabState(t); history.replaceState(null, "", t === "tickets" ? location.pathname : "#" + t); };
   return (
     <div className="admin">
       <div className="admin-bar">
         <div className="city-tabs" role="tablist">
-          {(["tickets", "overview", "badges", "checkin"] as const).map(t => (
+          {(["tickets", "applications", "overview", "badges", "checkin"] as const).map(t => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-              {t === "checkin" ? "Check-in" : t[0].toUpperCase() + t.slice(1)}</button>
+              {t === "checkin" ? "Check-in" : cap(t)}{t === "applications" && waiting > 0 && <b className="count" aria-label={`${waiting} to review`}>{waiting}</b>}</button>
           ))}
         </div>
-        <span className="muted small">{email}{onSignOut && <> · <button type="button" className="linkish" onClick={onSignOut}>Sign out</button></>}</span>
+        <div className="admin-user"><span className="muted small">{email}</span>
+          <button type="button" className="btn ghost small-btn" onClick={onSignOut}>Log out</button></div>
       </div>
       {tab === "overview" && <Overview token={token} />}
-      {tab === "tickets" && <Tickets token={token} />}
+      {tab === "tickets" && <Tickets token={token} {...tickets} />}
+      {tab === "applications" && <Applications {...tickets} />}
       {tab === "badges" && <Badges token={token} />}
       {tab === "checkin" && <CheckIn token={token} />}
     </div>
@@ -120,11 +124,9 @@ function Overview({ token }: { token: TokenFn }) {
   );
 }
 
-function Tickets({ token }: { token: TokenFn }) {
+/** Every ticket, with the actions staff take on them. Loaded once for the Tickets and Applications tabs. */
+function useTickets(token: TokenFn) {
   const [list, setList] = useState<Ticket[] | null>(null);
-  const [status, setStatus] = useState("approved");
-  const [adding, setAdding] = useState(false);
-  const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
@@ -148,6 +150,61 @@ function Tickets({ token }: { token: TokenFn }) {
       load();
     } catch (e) { setMsg(`${t.number}: ${(e as ApiError).message}`); }
   }
+
+  return { list, msg, setMsg, load, act };
+}
+type TicketList = ReturnType<typeof useTickets>;
+
+/** Free passes by application, and reduced prices waiting for a check that the buyer qualifies. */
+function Applications({ list, msg, load, act }: TicketList) {
+  const [status, setStatus] = useState("pending_review");
+  const all = (list ?? []).filter(t => t.source !== "staff" && (t.status === "pending_review" || getTier(t.tierId)?.review));
+  const groups = [["pending_review", "To review"], ["approved", "Approved"], ["rejected", "Not approved"]] as const;
+  const inGroup = (t: Ticket, g: string) => (g === "rejected" ? !["pending_review", "approved"].includes(t.status) : t.status === g);
+  const shown = all.filter(t => inGroup(t, status));
+  return (
+    <>
+      <div className="admin-filters">
+        <div className="city-tabs" role="group" aria-label="Status">
+          {groups.map(([id, label]) => <button key={id} type="button" aria-pressed={status === id} className={status === id ? "on" : ""}
+            onClick={() => setStatus(id)}>{label} ({all.filter(t => inGroup(t, id)).length})</button>)}
+        </div>
+        <button className="btn ghost" type="button" onClick={load}>Reload</button>
+      </div>
+      {msg && <p className="form-msg ok" role="status">{msg}</p>}
+      {!list ? <p className="muted">Loading…</p> : !shown.length ? <p className="muted">{status === "pending_review" ? "Nothing to review." : "None yet."}</p> : (
+        <div className="cards applications">{shown.map(t => {
+          const a = t.attendee, online = getTier(t.tierId)?.online;
+          const rows: [string, ReactNode][] = [
+            ["Answer", t.proof || "None given"],
+            ["Email", <a href={`mailto:${a.email}`}>{a.email}</a>],
+            ["Phone", a.phone], ["LinkedIn", a.linkedin && <a href={a.linkedin} target="_blank" rel="noreferrer">{a.linkedin.replace(/^https?:\/\/(www\.)?/i, "")}</a>],
+            ["Joining", dayLabels(a.days ?? []).join(", ")], ["Evening", !online && a.evening], ["Notes", a.notes],
+            ["Paid", t.amountPaid ? money(t.amountPaid, t.currency) : t.orderId ? null : "Free pass"], ["Bought by", t.buyerEmail !== a.email && t.buyerEmail],
+            ["Received", new Date(t.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })], ["Number", t.number],
+          ];
+          return (
+            <div className="card" key={t.id}>
+              <span className="tag">{getTier(t.tierId)?.name ?? t.tierId}</span>
+              <h3>{a.name}</h3>
+              <p>{a.role}, {a.organization}</p>
+              <dl>{rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              {t.status === "pending_review" && <div className="actions">
+                <button type="button" className="btn small-btn" onClick={() => act(t, "approve")}>Approve</button>
+                <button type="button" className="btn ghost small-btn" onClick={() => act(t, "cancel")}>{t.amountPaid ? "Reject and refund" : "Reject"}</button>
+              </div>}
+            </div>
+          );
+        })}</div>
+      )}
+    </>
+  );
+}
+
+function Tickets({ token, list, msg, setMsg, load, act }: { token: TokenFn } & TicketList) {
+  const [status, setStatus] = useState("approved");
+  const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState("");
 
   async function setKind(t: Ticket, kind: string) {
     try { await api(`/admin/tickets/${t.id}/badge`, { method: "POST", json: { kind }, token: await token() }); setMsg(`${t.number}: badge is now ${kind}`); load(); }

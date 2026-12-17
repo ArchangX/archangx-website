@@ -75,11 +75,11 @@ export function registrationReceived(siteUrl: string, t: Ticket): Rendered {
   const url = manageUrl(siteUrl, t);
   const line = t.orderId
     ? "Thank you for your order. We check that you qualify for this price and will confirm by email; your ticket with its QR code follows. If you do not qualify, we refund your pass in full."
-    : "Thank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.";
+    : `Thank you for applying. We review each application and will confirm by email; your ticket${getTier(t.tierId)?.online ? "" : " with its QR code"} follows once it is approved.`;
   return {
-    subject: `Registration received: ${event.name}, ${cities[t.city as keyof typeof cities].name}`,
-    text: `Hello ${t.attendee.name},\n\n${line}\n\n${textTable(ticketRows(t))}\n\nSee or update your registration: ${url}\n`,
-    html: layout("Registration received", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(line)}</p>${table(ticketRows(t))}${button(url, "See or update your registration")}`),
+    subject: `${t.orderId ? "Order" : "Application"} received: ${event.name}, ${cities[t.city as keyof typeof cities].name}`,
+    text: `Hello ${t.attendee.name},\n\n${line}\n\n${textTable(ticketRows(t))}\n\nSee or update your ${t.orderId ? "details" : "application"}: ${url}\n`,
+    html: layout(t.orderId ? "Order received" : "Application received", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(line)}</p>${table(ticketRows(t))}${button(url, t.orderId ? "See or update your details" : "See or update your application")}`),
   };
 }
 

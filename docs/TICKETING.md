@@ -58,8 +58,8 @@ page that mentions a price, and Stripe (through `npm run stripe:sync`) follow it
 | `freeUntil` | Free registration until the end of this day, then paid |
 | `capacity`, `maxPerOrder` | Seats for this tier; passes per order |
 | `staffTickets` | Tickets staff create for this city use this tier's seats (one tier per city) |
-| `review` | Staff approve each ticket before it is issued (`admin.html` → Tickets): on for the two free passes by application and the four reduced prices |
-| `proof` | What buyers of a reduced price must tell us before they pay; staff see the answer next to the ticket |
+| `review` | Staff approve each ticket before it is issued (`admin.html` → Applications): on for the two free passes by application and the four reduced prices |
+| `proof` | What applicants for a free pass, and buyers of a reduced price, must tell us; staff see the answer in `admin.html` → Applications |
 | `groupOffer` | The group offer applies (VIP Executive, Professional and Workshops) |
 | `deposit` | The amount paid, tax included, is refunded when the attendee checks in. The ticket stays valid; staff see if a refund fails |
 | `online` | Attended online: no QR code, no badge |
@@ -84,9 +84,13 @@ standard until 31 May in Toronto and 30 June in Montreal, then final):
 create their ticket in `admin.html`, or give them a 100% promo code.
 
 **Reduced prices are checked by staff (D16).** Buyers of a Government, Startup, Academic or Student pass say how they
-qualify, then pay. The seat is held and the ticket waits under *To review* in `admin.html`, with the answer. *Approve*
+qualify, then pay. The seat is held and the ticket waits in `admin.html` → Applications, with the answer. *Approve*
 sends the ticket; *Reject* refunds that pass in full, tax included, and emails the attendee and the buyer. Stripe keeps
 its fee on a refund. Check the list every working day: nobody is emailed when an order arrives for review.
+
+**Applications for free passes** (Investor, Student online) use the same steps as a purchase, without payment. Each one is
+saved in Firestore as a ticket with the status `pending_review`, with everything the applicant typed, and shows in
+`admin.html` → Applications, next to the reduced prices to check. It also gets a row in the staff Sheet, if one is set up.
 
 **Offers** (`offers` in `tiers.json`, D16). Neither needs anything in Stripe, and neither combines with a promo code
 (the payment page then has no promo field).
@@ -269,6 +273,8 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Change a badge type (e.g. a paying attendee who also speaks) | `admin.html` → Tickets → the *Badge* menu on the ticket's row |
 | Print badges in advance | After the badge deadline: `admin.html` → Badges → city → *Not printed yet* → paper (*Letter sheet, 6 badges of 4 × 3 in*, for ready-made perforated badge sheets, or *one per page* for a label printer) → *Print*. In the print dialog: scale 100%, headers and footers off. Then *Mark as printed*. A badge whose details change afterwards comes back on the *Not printed yet* list |
 | Print badges at the door | `admin.html` → Check-in → *Print each badge on check-in* (a 4 × 3 in label printer set as the default printer), or *Print badge* after a scan. Bookmark `admin.html#checkin` on the door laptop |
+| Review applications and reduced prices | `admin.html` → Applications: the number on the tab is what is waiting. *Approve* emails the ticket; *Reject* asks for a reason, refunds what was paid and emails the attendee |
+| Log out | `admin.html` → *Log out*, at the top right. Do it on a shared or door laptop |
 | Cancel a paid ticket, with refund of its share | `admin.html` → Cancel → confirm refund. Refunding a whole order in the Stripe Dashboard cancels all its tickets automatically |
 | Resend a ticket | `admin.html` → Resend ("email failed" marks tickets whose email bounced) |
 | Promo codes | Stripe Dashboard → Coupons. Use per code is in `admin.html` → Overview |

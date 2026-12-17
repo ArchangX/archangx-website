@@ -30,7 +30,7 @@ const description = `${event.name} in ${c.name}, ${days}: a two-day conference o
   <span class="eyebrow">{c.name} · {c.dates}</span>
   <h1>Metatron Summit <span class="flame-text">{c.name}</span></h1>
   <p>A two-day conference on data centres in orbit and the wildfire mission that proves them: ten panels, a live digital twin demonstration, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. {c.venue}.</p>
-  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled && !free ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
+  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
 </div>
 
 <section class="block">
