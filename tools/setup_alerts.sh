@@ -5,7 +5,8 @@
 #   bash tools/setup_alerts.sh staging
 #   bash tools/setup_alerts.sh production
 #
-# It asks for two Slack incoming webhooks (api.slack.com/apps) and keeps them only in Secret Manager. It also has Google
+# It asks for the Slack incoming webhooks (api.slack.com/apps) and keeps them only in Secret Manager. Staging uses one
+# channel for everything (#staging-alerts); production has #summit-tickets and #website-errors. It also has Google
 # check the API every 15 minutes and email ALERT_EMAIL (contact@archangx.com) when it stops answering.
 # To replace a webhook: NEW_WEBHOOKS=1 bash tools/setup_alerts.sh staging. Details: docs/TICKETING.md §8.
 set -euo pipefail
@@ -42,20 +43,27 @@ step "APIs"
 gcloud services enable secretmanager.googleapis.com monitoring.googleapis.com logging.googleapis.com clouderrorreporting.googleapis.com
 
 step "Slack"
-save_webhook() { # save_webhook SECRET WHAT
+save_webhook() { # save_webhook SECRET CHANNEL [ADDRESS]
   if [ -z "${NEW_WEBHOOKS:-}" ] && [ -n "$(gcloud secrets versions list "$1" --filter='state=enabled' --limit=1 --format='value(name)' 2>/dev/null)" ]; then
     echo "   $1: already saved"
   else
-    local url
-    read -rsp "   Webhook for $2 (nothing is shown): " url; echo
+    local url=${3:-}
+    if [ -z "$url" ]; then read -rsp "   Paste the webhook of $2 (nothing is shown): " url; echo; fi
     [[ "$url" =~ ^https://hooks\.slack\.com/services/ ]] || { echo "That is not a Slack webhook address. Nothing was saved." >&2; exit 1; }
     gcloud secrets describe "$1" >/dev/null 2>&1 || gcloud secrets create "$1" --replication-policy=user-managed --locations="$REGION"
     printf '%s' "$url" | gcloud secrets versions add "$1" --data-file=- >/dev/null
   fi
   gcloud secrets add-iam-policy-binding "$1" --member="serviceAccount:$RUNTIME" --role=roles/secretmanager.secretAccessor --quiet >/dev/null
 }
-save_webhook slack-tickets-webhook "purchases and applications"
-save_webhook slack-errors-webhook "errors"
+if [ "$ENVIRONMENT" = staging ]; then # everything from staging goes to one channel
+  both=""
+  if [ -n "${NEW_WEBHOOKS:-}" ]; then read -rsp "   Paste the webhook of #staging-alerts (nothing is shown): " both; echo; fi
+  save_webhook slack-tickets-webhook "#staging-alerts" "$both"
+  save_webhook slack-errors-webhook "#staging-alerts" "$both"
+else
+  save_webhook slack-tickets-webhook "#summit-tickets"
+  save_webhook slack-errors-webhook "#website-errors"
+fi
 
 step "Email to $ALERT_EMAIL when the API stops answering"
 label="Tickets API ($ENVIRONMENT)"

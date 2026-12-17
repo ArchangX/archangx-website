@@ -632,6 +632,22 @@ describe("alerts and logs", () => {
     expect(slack[0].text).not.toContain("vc@fund.example"); // contact details stay out of Slack
   });
 
+  it("what staff decide reaches the tickets channel; cancelling a confirmed ticket does not", async () => {
+    const app = setup(FEB, conf("production"));
+    for (const n of [1, 2]) await post(app, "/api/register", { tierId: "investor-toronto", proof: "Orbit Fund", attendee: person(`vc${n}@fund.example`) });
+    await buy(app, "government-toronto");
+    const [a, b, paid] = (await store.listTickets()).sort((x, y) => x.number.localeCompare(y.number));
+    slack = [];
+    await post(app, `/api/admin/tickets/${a.id}/approve`, {}, "Bearer staff");
+    await post(app, `/api/admin/tickets/${b.id}/cancel`, { reason: "Not an investor" }, "Bearer staff");
+    await post(app, `/api/admin/tickets/${paid.id}/cancel`, { reason: "Not public sector" }, "Bearer staff");
+    await post(app, `/api/admin/tickets/${a.id}/cancel`, { reason: "Asked to cancel" }, "Bearer staff");
+    expect(slack.map(m => m.url)).toEqual(Array(3).fill("https://slack/tickets"));
+    expect(slack[0].text).toBe(`:white_check_mark: *Approved* by ops: Investor pass, Toronto\nAda Lovelace, Analytical Engines Ltd · ${a.number}`);
+    expect(slack[1].text).toBe(`:no_entry: *Rejected* by ops: Investor pass, Toronto\nAda Lovelace, Analytical Engines Ltd · ${b.number}`);
+    expect(slack[2].text).toMatch(/Rejected\* by ops: Government[^\n]*\n.* refunded$/);
+  });
+
   it("a purchase reaches Slack once; only a reduced price is emailed for review", async () => {
     let app = setup(FEB, conf("production"));
     await buy(app, "pass-toronto");

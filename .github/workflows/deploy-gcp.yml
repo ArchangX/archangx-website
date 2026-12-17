@@ -165,3 +165,20 @@ jobs:
             curl -fsSI "https://$PROJECT.web.app/assets/logo.png" | grep -i '^x-robots-tag: noindex' || { echo "::error::The test site is visible to search engines."; exit 1; }
           fi
           [ "$PAGES_ONLY" = on ] || curl -fsS --retry 5 --retry-all-errors "https://$PROJECT.web.app/api/health"
+
+  notify:
+    needs: [test, deploy]
+    # the same condition as "deploy", but also when the tests or the deploy fail
+    if: >-
+      always() && github.event_name != 'pull_request' &&
+      ((github.ref == 'refs/heads/staging' && vars.STAGING == 'on') ||
+       (github.ref == 'refs/heads/main' && vars.HOSTING == 'firebase'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tell the Slack deployments channel
+        env:
+          SLACK_DEPLOYMENTS_WEBHOOK: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
+          WHERE: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
+          SITE: ${{ github.ref == 'refs/heads/main' && 'https://www.archangx.com' || 'https://staging.archangx.com' }}
+        run: bash tools/slack_deploy.sh "$WHERE" "$SITE" "${{ needs.test.result }}" "${{ needs.deploy.result }}"

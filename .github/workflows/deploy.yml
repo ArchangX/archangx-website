@@ -59,3 +59,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  notify:
+    needs: [build, deploy]
+    if: always() && vars.HOSTING != 'firebase'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tell the Slack deployments channel
+        env:
+          SLACK_DEPLOYMENTS_WEBHOOK: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
+        run: bash tools/slack_deploy.sh Production https://www.archangx.com "${{ needs.build.result }}" "${{ needs.deploy.result }}"
