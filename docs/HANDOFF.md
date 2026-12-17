@@ -9,7 +9,7 @@ For whoever continues this work, person or Claude session. Read this first, then
   TICKETING.md §1). Seats are placeholders, except the VIP ones.
 - **Stripe:** the sandbox has a product for each of the 14 paid passes, with all 25 prices (2026-12-17), and the codes `TEST20` and `TEST100`. Nothing in live
   mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
-- **Alerts and logs (2026-12-17, D17):** TICKETING.md §8. Slack is off until the webhooks are saved and `SLACK=on` is set.
+- **Alerts and logs (2026-12-17, D17):** TICKETING.md §8. Slack is on for staging. Production needs its billing account, the setup scripts and `SLACK=on`.
 - **contact@archangx.com** is now the only address shown on the site (2026-12-17). Confirm that it exists and who reads it. The
   Phase 0 form still delivers to Shahin's mailbox until contact@ is activated with FormSubmit (`RegisterDialog.astro`).
 - **Branches:** feature → staging → main, by pull request.

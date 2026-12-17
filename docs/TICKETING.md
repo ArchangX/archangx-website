@@ -308,11 +308,15 @@ Compared with Luma: Luma Plus is US$59 a month with no platform fee (the free pl
 
 | What happens | Email to contact@archangx.com | Slack | Log |
 |---|---|---|---|
-| New application (investor, online student) | yes | tickets channel | yes |
-| Purchase at a reduced price | yes, to check it | tickets channel | yes |
-| Purchase at the normal price | no | tickets channel | yes |
-| Error in the API, or in a visitor's browser | no | errors channel, once an hour per error | yes, every time |
+| New application (investor, online student) | yes | `#summit-tickets` | yes |
+| Purchase at a reduced price | yes, to check it | `#summit-tickets` | yes |
+| Purchase at the normal price | no | `#summit-tickets` | yes |
+| Staff approve or reject one of these | no | `#summit-tickets` | yes |
+| Error in the API, or in a visitor's browser | no | `#website-errors`, once an hour per error | yes, every time |
 | The API stops answering | yes, from Google | no | no |
+| A deploy of staging or production ends | no | `#deployments` (a nightly rebuild only if it fails) | GitHub Actions |
+
+On staging, everything except deploys goes to one channel, `#staging-alerts`.
 
 Staging and production are separate Google Cloud projects, so their logs never mix. Messages from staging start with
 `[staging]`. Slack gets names, job titles, organizations, passes and amounts, never emails or phone numbers. A problem with
@@ -330,7 +334,7 @@ choose the period at the top:
 ```
 resource.type="cloud_run_revision" severity>=ERROR          all errors
 jsonPayload.source="website"                                errors in visitors' browsers
-jsonPayload.ticket="MS27-TOR-000123"                          everything logged about one ticket
+jsonPayload.ticket="MS27-TOR-000123"                        everything logged about one ticket
 jsonPayload.message="order paid"                            purchases
 jsonPayload.message="application received"                  applications
 httpRequest.status>=500                                     requests that failed
@@ -339,9 +343,12 @@ httpRequest.status>=500                                     requests that failed
 Or in a terminal: `gcloud logging read 'severity>=ERROR' --project=archangx-staging --freshness=1d --limit=20`.
 
 **Turn on Slack** (once per environment):
-1. In Slack, create the channels, e.g. `#summit-tickets` and `#website-errors`; for staging, `#staging-alerts` can take both.
+1. In Slack, create the channels: `#staging-alerts`, `#summit-tickets`, `#website-errors` and `#deployments`.
 2. At https://api.slack.com/apps: *Create New App* → *From scratch* → *Incoming Webhooks* → on → *Add New Webhook to
    Workspace*, once per channel. A webhook address is a secret: anyone who has it can post to the channel.
-3. In Cloud Shell: `bash tools/setup_alerts.sh staging` (or `production`). It asks for the two addresses, keeps them in
-   Secret Manager, and sets up the email for when the API stops answering.
+3. In Cloud Shell: `bash tools/setup_alerts.sh staging` (or `production`). It asks for the addresses, keeps them in
+   Secret Manager, and sets up the email for when the API stops answering. To replace them later, put `NEW_WEBHOOKS=1` in
+   front of the command, then deploy again.
 4. In GitHub, add `SLACK=on` to that environment and run *Actions → deploy-gcp → Run workflow* on its branch.
+5. Deployments, once for both: GitHub → *Settings → Secrets and variables → Actions → New repository secret*, name
+   `SLACK_DEPLOYMENTS_WEBHOOK`, value the webhook of `#deployments`. The messages come from `tools/slack_deploy.sh`.

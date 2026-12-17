@@ -402,6 +402,7 @@ export class TicketService {
     if (!t) throw new HttpError(409, "Only a ticket waiting for review can be approved.");
     await this.d.sheet.log("approved", t);
     await this.sendTicket(t);
+    await this.tellReviewed(t, ":white_check_mark: *Approved*", by);
     return t;
   }
 
@@ -423,6 +424,7 @@ export class TicketService {
     if (!t) throw new HttpError(409, "The ticket changed meanwhile; reload and try again.");
     await this.d.sheet.log(to, t);
     await this.send(t, "cancelled", T.cancellation(this.d.config.siteUrl, t, reason, refunded, t.currency));
+    if (rejected) await this.tellReviewed(t, ":no_entry: *Rejected*", by, refunded);
     return t;
   }
 
@@ -644,6 +646,13 @@ export class TicketService {
   }
 
   private adminLink = (label: string, hash = "") => `<${this.d.config.siteUrl}/admin.html${hash}|${label}>`;
+
+  /** Tells the tickets channel what staff decided about an application or a reduced price. */
+  private async tellReviewed(t: Ticket, what: string, by: string, refunded: number | null = null) {
+    this.d.alerts.info(t.status === "approved" ? "ticket approved" : "ticket rejected", { ticket: t.number, tier: t.tierId });
+    await this.d.alerts.tickets(`${what} by ${slackText(by.split("@")[0])}: ${slackText(passName(t.tierId))}\n` +
+      `${slackText(`${t.attendee.name}, ${t.attendee.organization}`)} · ${t.number}${refunded ? ` · ${T.money(refunded, t.currency)} refunded` : ""}`);
+  }
 
   /** Emails the team that tickets wait for a review: one email per application or order. */
   private async askForReview(tickets: Ticket[]) {
