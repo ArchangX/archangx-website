@@ -62,7 +62,7 @@ jobs:
         working-directory: web
         env:
           PUBLIC_API_BASE: /api
-        run: npm ci && npm run build && npx astro check && python3 ../tools/check_site.py dist
+        run: npm ci && npm test && npm run build && npx astro check && python3 ../tools/check_site.py dist
 
   deploy:
     needs: test
