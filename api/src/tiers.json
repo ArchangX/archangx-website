@@ -1,5 +1,5 @@
 {
-  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). prices: in order; `price` in cents, before tax; `until`: last day of that price, Toronto time; `lookupKey`: the Stripe Price that is charged. salesStart, salesEnd, freeUntil: whole days, Toronto time, last day included. review: staff approve each ticket. deposit: refunded at check-in. online: no seat, badge or door check-in. formerIds: ids of older tiers whose tickets now count as this pass. cities: when a venue is confirmed, update `venue` and add `venueName` and `streetAddress` (search engines show them). staffTickets: tickets that staff create for this city count against this tier's seats. Never change the id or lookupKey of a tier that has been sold. Passes, prices and price dates: pricing recommendation of 2026-12-16. SEATS ARE PLACEHOLDERS, except the VIP ones, until the business confirms them.",
+  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). prices: in order; `price` in cents, before tax; `until`: last day of that price, Toronto time; `lookupKey`: the Stripe Price that is charged. salesStart, salesEnd, freeUntil: whole days, Toronto time, last day included. review: staff approve each ticket. deposit: refunded at check-in. online: no seat, badge or door check-in. formerIds: ids of older tiers whose tickets now count as this pass. cities: when a venue is confirmed, update `venue` and add `venueName` and `streetAddress` (search engines show them). proof: what buyers of a reduced price must tell us; staff check it (use with review). groupOffer: the `group` offer applies to this pass. offers: `group` gives `free` passes for every `buy` bought in one order; `bothCities` sells its passes together at `percentOff` off; neither combines with a promo code. staffTickets: tickets that staff create for this city count against this tier's seats. Never change the id or lookupKey of a tier that has been sold. Passes, prices and price dates: pricing recommendation of 2026-12-16. SEATS ARE PLACEHOLDERS, except the VIP ones, until the business confirms them.",
   "event": {
     "id": "ms27",
     "code": "MS27",
@@ -36,6 +36,17 @@
     "conference-online": "Day 1 conference online",
     "hackathon-online": "Day 2 hackathon online"
   },
+  "offers": {
+    "group": { "name": "Buy 4, get the 5th free", "buy": 4, "free": 1 },
+    "bothCities": {
+      "id": "both-cities",
+      "name": "Professional pass, both cities",
+      "summary": "The Professional pass for Toronto and for Montreal, for the same person. You get one ticket for each city.",
+      "tiers": ["pass-toronto", "pass-montreal"],
+      "percentOff": 20,
+      "maxPerOrder": 10
+    }
+  },
   "tiers": [
     {
       "id": "vip-toronto",
@@ -51,7 +62,7 @@
       "salesStart": "2027-01-01",
       "capacity": 40,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -80,7 +91,7 @@
       "freeUntil": "2026-12-31",
       "capacity": 150,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "staffTickets": true,
       "days": ["conference", "workshops", "hackathon"]
     },
@@ -96,7 +107,7 @@
       "salesStart": "2027-01-01",
       "capacity": 40,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your department or agency, and a link to its website",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -112,7 +123,7 @@
       "salesStart": "2027-01-01",
       "capacity": 40,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your company’s website, the year it was founded and how many people work there",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -127,7 +138,7 @@
       "salesStart": "2027-01-01",
       "capacity": 40,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your university or institute, your position, and a link to your profile page if you have one",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -142,7 +153,7 @@
       "salesStart": "2027-01-01",
       "capacity": 40,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "days": ["workshops"]
     },
     {
@@ -157,7 +168,7 @@
       "salesStart": "2027-01-01",
       "capacity": 50,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your school, your program and the year you graduate",
       "deposit": true,
       "days": ["conference", "workshops", "hackathon"]
     },
@@ -187,7 +198,7 @@
       "salesStart": "2027-01-01",
       "capacity": 15,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -216,7 +227,7 @@
       "freeUntil": "2026-12-31",
       "capacity": 100,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "staffTickets": true,
       "days": ["conference", "workshops", "hackathon"]
     },
@@ -232,7 +243,7 @@
       "salesStart": "2027-01-01",
       "capacity": 30,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your department or agency, and a link to its website",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -248,7 +259,7 @@
       "salesStart": "2027-01-01",
       "capacity": 30,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your company’s website, the year it was founded and how many people work there",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -264,7 +275,7 @@
       "salesStart": "2027-01-01",
       "capacity": 30,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your university or institute, your position, and a link to your profile page if you have one",
       "days": ["conference", "workshops", "hackathon"]
     },
     {
@@ -279,7 +290,7 @@
       "salesStart": "2027-01-01",
       "capacity": 30,
       "maxPerOrder": 10,
-      "review": false,
+      "review": false, "groupOffer": true,
       "days": ["workshops"]
     },
     {
@@ -294,7 +305,7 @@
       "salesStart": "2027-01-01",
       "capacity": 50,
       "maxPerOrder": 10,
-      "review": false,
+      "review": true, "proof": "Your school, your program and the year you graduate",
       "deposit": true,
       "days": ["conference", "workshops", "hackathon"]
     },

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import SummitTickets from "../components/SummitTickets.astro";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, passesFree } from "../data/tickets";
+import { buildDate, fromPrice, offersText, passesFree } from "../data/tickets";
 
 // Built every night (deploy workflow), so the page switches from "free until 31 December" to paid passes by itself.
 // BUILD_DATE=2027-01-02 npm run build previews the page as it will look on that day.
@@ -20,7 +20,7 @@ const description = free
   <p>Two days on the stack that puts data centres in orbit and the wildfire mission that proves it: a live digital twin demonstration, ten panels, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. Held twice, in Toronto and in Montreal, with the same programme. Venues to be announced.</p>
   {free
     ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Professional passes will start at {fromPrice()} plus tax. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
-    : <div class="notice"><b>Tickets</b><p>Professional passes start at {fromPrice()} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Public agencies, startups, researchers and students pay less. Promo codes for partners and groups are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
+    : <div class="notice"><b>Tickets</b><p>Professional passes start at {fromPrice()} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Public agencies, startups, researchers and students pay less. {apiEnabled && `${offersText} `}Promo codes for partners are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
   <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled && !free ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
 </div>
 

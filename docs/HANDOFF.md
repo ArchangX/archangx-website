@@ -66,7 +66,8 @@ taken with the user" and remove it here.
 1. **Seats** for every pass except VIP (`capacity` in `api/src/tiers.json`). Also: what the reduced passes include (assumed:
    both days and the evening), whether online students may join the hackathon on site (assumed: online only), and the
    end of free passes for Telesat and MDA Space staff, which the live site still promises for 2027.
-   Wanted or not: buy 4, get the 5th free, and 20% off for both cities (recommended, not built).
+   Group offer, both-cities bundle and staff checks of reduced prices are built (D16): confirm the bundle's discount (20%, as
+   recommended) and who reviews the orders each day.
 2. **Refund and cancellation policy.** None is written. Buyers look for it: once there is one, add it to "Before you
    book" on the city pages (`summit-2027-[city].astro`) and to the checkout. Stripe keeps its fee on refunds.
 3. **Taxes.** The accountant confirms the rates (Ontario HST 13%; Quebec GST 5% + QST 9.975%), the GST/HST and QST

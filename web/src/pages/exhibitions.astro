@@ -1,7 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
-import { buildDate, fromPrice, passesFree, priceOf } from "../data/tickets";
+import { apiEnabled } from "../lib/api";
+import { buildDate, fromPrice, offersText, passesFree, priceOf } from "../data/tickets";
 const both = (pass: string) => `${priceOf(pass, "toronto")} in Toronto and ${priceOf(pass, "montreal")} in Montreal`;
 const free = passesFree(buildDate()); // rebuilt every night, so the ticket text changes on its own
 ---
@@ -175,7 +176,7 @@ const free = passesFree(buildDate()); // rebuilt every night, so the ticket text
 <section class="block" id="tickets">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Tickets</span><h2>Who it's for</h2>
-      <p>{free ? `Registration is free until 31 December 2026. These are the prices from 1 January 2027, plus tax.` : "Prices are plus tax."} Use a work or university email; personal addresses are not accepted. See <a href="summit-2027.html#register">all passes</a>.</p></div>
+      <p>{free ? `Registration is free until 31 December 2026. These are the prices from 1 January 2027, plus tax.` : "Prices are plus tax."} {apiEnabled && `${offersText} `}Use a work or university email; personal addresses are not accepted. See <a href="summit-2027.html#register">all passes</a>.</p></div>
     <div class="cards">
       <div class="card"><span class="tag">From {fromPrice()}</span><h3>Industry and executives</h3><p>The Professional pass is {both("pass")}. The VIP Executive pass, with the CEO dinner, a private demo, 1:1 meetings and the VIP lounge, is {both("vip")}. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p></div>
       <div class="card"><span class="tag">Free by application</span><h3>Investors</h3><p>Venture capital, family offices, limited partners and corporate venture attend free, with everything in the VIP Executive pass. We review each application.</p></div>

@@ -1,5 +1,5 @@
 // The emails we send about attendance. Stripe sends the money ones itself (receipt, refund receipt).
-import { cities, dayLabels, event, getTier } from "../tiers.js";
+import { cities, dayLabels, event, getTier, passName } from "../tiers.js";
 import type { Order, Ticket } from "../types.js";
 
 export interface Rendered { subject: string; text: string; html: string }
@@ -48,9 +48,9 @@ const textTable = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}
 
 /** To the buyer after payment. Stripe sends the receipt separately. */
 export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket[]): Rendered {
-  const tier = getTier(order.tierId);
   const rows: [string, string][] = [
-    ["Order", order.id], ["Passes", `${order.quantity} × ${tier?.name ?? order.tierId}`],
+    ["Order", order.id], ["Passes", `${order.quantity} × ${passName(order.tierId)}`],
+    ...(order.offer ? [["Offer", `${order.offer.name}: you save ${money(order.offer.saved, order.currency)}`] as [string, string]] : []),
     ...(order.amountDiscount ? [["Discount", `${money(order.amountDiscount, order.currency)}${order.promotionCode ? ` (code ${order.promotionCode})` : ""}`] as [string, string]] : []),
     ...(order.amountTax ? [["Tax", money(order.amountTax, order.currency)] as [string, string]] : []),
     ["Total paid", money(order.amountTotal ?? 0, order.currency)],
@@ -58,7 +58,7 @@ export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket
   const list = tickets.map(t => `${t.number}: ${t.attendee.name || "(attendee to be named)"} <${t.attendee.email}>`);
   const pending = tickets.some(t => t.status === "pending_review");
   const next = pending
-    ? "We review each registration and send each attendee their ticket by email once it is confirmed."
+    ? "We check that each attendee qualifies for this price, then send them their ticket by email. If someone does not qualify, we refund their pass in full."
     : "Each attendee receives their own ticket by email, with a QR code for the door.";
   return {
     subject: `Order confirmed: ${event.name} (${order.quantity} ${order.quantity === 1 ? "pass" : "passes"})`,
@@ -73,20 +73,24 @@ ${order.receiptUrl ? button(order.receiptUrl, "View your receipt") : order.amoun
 /** Free registration received, or paid ticket waiting for review. */
 export function registrationReceived(siteUrl: string, t: Ticket): Rendered {
   const url = manageUrl(siteUrl, t);
+  const line = t.orderId
+    ? "Thank you for your order. We check that you qualify for this price and will confirm by email; your ticket with its QR code follows. If you do not qualify, we refund your pass in full."
+    : "Thank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.";
   return {
     subject: `Registration received: ${event.name}, ${cities[t.city as keyof typeof cities].name}`,
-    text: `Hello ${t.attendee.name},\n\nThank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.\n\n${textTable(ticketRows(t))}\n\nSee or update your registration: ${url}\n`,
-    html: layout("Registration received", `<p>Hello ${esc(t.attendee.name)},</p><p>Thank you for registering. We review each registration and will confirm by email; your ticket with its QR code follows once it is approved.</p>${table(ticketRows(t))}${button(url, "See or update your registration")}`),
+    text: `Hello ${t.attendee.name},\n\n${line}\n\n${textTable(ticketRows(t))}\n\nSee or update your registration: ${url}\n`,
+    html: layout("Registration received", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(line)}</p>${table(ticketRows(t))}${button(url, "See or update your registration")}`),
   };
 }
 
 /** Asks an attendee named by the buyer to add their days and other details. */
 export function completeDetails(siteUrl: string, t: Ticket, buyerName: string): Rendered {
   const url = manageUrl(siteUrl, t);
+  const check = t.status === "pending_review" ? " We check that you qualify for this price; your ticket with its QR code follows once it is confirmed." : "";
   return {
     subject: `Your pass for ${event.name}: please add your details`,
-    text: `Hello ${t.attendee.name},\n\n${buyerName} has bought you a pass to ${event.name}.\nPlease check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs: ${url}\n\n${textTable(ticketRows(t))}\n`,
-    html: layout("Please add your details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(buyerName)} has bought you a pass to ${esc(event.name)}. Please check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs.</p>${table(ticketRows(t))}${button(url, "Add your details")}`),
+    text: `Hello ${t.attendee.name},\n\n${buyerName} has bought you a pass to ${event.name}.${check}\nPlease check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs: ${url}\n\n${textTable(ticketRows(t))}\n`,
+    html: layout("Please add your details", `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(buyerName)} has bought you a pass to ${esc(event.name)}.${esc(check)} Please check how your name appears on your badge, and tell us which days you will attend and any dietary or accessibility needs.</p>${table(ticketRows(t))}${button(url, "Add your details")}`),
   };
 }
 

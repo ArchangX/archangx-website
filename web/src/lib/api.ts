@@ -25,11 +25,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
 }
 
 export interface Day { id: string; label: string }
-export interface TierView {
-  id: string; name: string; summary: string; city: string; cityName: string; dates: string; kind: "paid" | "free";
-  mode: "free" | "paid" | "soon" | "closed"; displayPrice: string; priceNote: string; price: { amount: number; currency: string } | null;
-  freeUntil: string | null; salesEnd: string | null; emailDomains: string[]; review: boolean; online: boolean; maxPerOrder: number; days: Day[]; remaining: number | null;
-}
+export type { TierView } from "../../../api/src/tiers";
 
 export const money = (cents: number, currency = "cad") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), trailingZeroDisplay: "stripIfInteger" }) // "CA$695"

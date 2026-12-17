@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { FieldValue, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { now, ticketNumber, type Reserve, type Store } from "./store.js";
 import { cities, event } from "./tiers.js";
-import { ACTIVE, type EmailLog, type Inventory, type NewTicket, type Order, type OrderStatus, type PaidInfo, type Ticket, type TicketStatus } from "./types.js";
+import { ACTIVE, itemsOf, type EmailLog, type Inventory, type NewTicket, type Order, type OrderStatus, type PaidInfo, type Ticket, type TicketStatus } from "./types.js";
 
 export class FirestoreStore implements Store {
   constructor(private db: Firestore) {}
@@ -17,6 +17,11 @@ export class FirestoreStore implements Store {
     const snap = await tx.get(this.invRef(tierId));
     const d = snap.data() as Partial<Inventory> | undefined;
     return { sold: d?.sold ?? 0, held: d?.held ?? 0 };
+  }
+
+  /** The seat counts of every tier in an order (reads come before writes in a transaction). */
+  private readItems(tx: Transaction, order: Order) {
+    return Promise.all(itemsOf(order).map(async item => ({ ...item, ...(await this.readInv(tx, item.tierId)) })));
   }
 
   /** Reads the city counters a batch of tickets needs (all reads must come before writes in a transaction). */
@@ -43,11 +48,11 @@ export class FirestoreStore implements Store {
     return out;
   }
 
-  async createPendingOrder(order: Order, capacity: number): Promise<Reserve> {
+  async createPendingOrder(order: Order, capacity: (tierId: string) => number): Promise<Reserve> {
     return this.db.runTransaction(async tx => {
-      const i = await this.readInv(tx, order.tierId);
-      if (i.sold + i.held + order.quantity > capacity) return "sold_out";
-      tx.set(this.invRef(order.tierId), { sold: i.sold, held: i.held + order.quantity }, { merge: true });
+      const items = await this.readItems(tx, order);
+      if (items.some(i => i.sold + i.held + i.quantity > capacity(i.tierId))) return "sold_out";
+      for (const i of items) tx.set(this.invRef(i.tierId), { sold: i.sold, held: i.held + i.quantity }, { merge: true });
       tx.set(this.orders().doc(order.id), order);
       return "ok";
     });
@@ -69,7 +74,7 @@ export class FirestoreStore implements Store {
     return q.empty ? null : (q.docs[0].data() as Order);
   }
 
-  async completeOrder(id: string, paid: PaidInfo, makeTickets: (order: Order) => NewTicket[]) {
+  async completeOrder(id: string, paid: Omit<PaidInfo, "byProduct">, makeTickets: (order: Order) => NewTicket[]) {
     const res = await this.db.runTransaction(async tx => {
       const ref = this.orders().doc(id);
       const snap = await tx.get(ref);
@@ -78,12 +83,14 @@ export class FirestoreStore implements Store {
       if (o.status === "paid" || o.status === "refunded" || o.status === "partially_refunded") {
         return { order: o, tickets: [] as Ticket[], already: true };
       }
-      const i = await this.readInv(tx, o.tierId);
+      const items = await this.readItems(tx, o);
       const updated: Order = { ...o, ...paid, status: "paid", updatedAt: now() };
       const list = makeTickets(updated);
       const next = await this.readCounters(tx, list);
-      const held = o.status === "pending" ? Math.max(0, i.held - o.quantity) : i.held;
-      tx.set(this.invRef(o.tierId), { sold: i.sold + o.quantity, held }, { merge: true });
+      for (const i of items) {
+        const held = o.status === "pending" ? Math.max(0, i.held - i.quantity) : i.held;
+        tx.set(this.invRef(i.tierId), { sold: i.sold + i.quantity, held }, { merge: true });
+      }
       tx.set(ref, updated);
       return { order: updated, tickets: this.writeTickets(tx, list, next), already: false };
     });
@@ -97,8 +104,7 @@ export class FirestoreStore implements Store {
       const snap = await tx.get(ref);
       const o = snap.data() as Order | undefined;
       if (!o || o.status !== "pending") return false;
-      const i = await this.readInv(tx, o.tierId);
-      tx.set(this.invRef(o.tierId), { held: Math.max(0, i.held - o.quantity) }, { merge: true });
+      for (const i of await this.readItems(tx, o)) tx.set(this.invRef(i.tierId), { held: Math.max(0, i.held - i.quantity) }, { merge: true });
       tx.update(ref, { status, updatedAt: now() });
       return true;
     });

@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { now, ticketNumber, type Reserve, type Store } from "./store.js";
 import { cities, event, getTier } from "./tiers.js";
-import { ACTIVE, type EmailLog, type Inventory, type NewTicket, type Order, type OrderStatus, type PaidInfo, type Ticket, type TicketStatus } from "./types.js";
+import { ACTIVE, itemsOf, type EmailLog, type Inventory, type NewTicket, type Order, type OrderStatus, type PaidInfo, type Ticket, type TicketStatus } from "./types.js";
 
 export class MemoryStore implements Store {
   orders = new Map<string, Order>();
@@ -26,10 +26,13 @@ export class MemoryStore implements Store {
     return { ...t, id: randomUUID(), number: ticketNumber(event.code, code, n), createdAt: ts, updatedAt: ts, emails: [] };
   }
 
-  async createPendingOrder(order: Order, capacity: number): Promise<Reserve> {
-    const i = this.invFor(order.tierId);
-    if (i.sold + i.held + order.quantity > capacity) return "sold_out";
-    i.held += order.quantity;
+  async createPendingOrder(order: Order, capacity: (tierId: string) => number): Promise<Reserve> {
+    const full = itemsOf(order).some(({ tierId, quantity }) => {
+      const i = this.invFor(tierId);
+      return i.sold + i.held + quantity > capacity(tierId);
+    });
+    if (full) return "sold_out";
+    for (const { tierId, quantity } of itemsOf(order)) this.invFor(tierId).held += quantity;
     this.orders.set(order.id, structuredClone(order));
     return "ok";
   }
@@ -47,16 +50,18 @@ export class MemoryStore implements Store {
     return structuredClone([...this.orders.values()].find(o => o.paymentIntentId === pi) ?? null);
   }
 
-  async completeOrder(id: string, paid: PaidInfo, makeTickets: (order: Order) => NewTicket[]) {
+  async completeOrder(id: string, paid: Omit<PaidInfo, "byProduct">, makeTickets: (order: Order) => NewTicket[]) {
     const o = this.orders.get(id);
     if (!o) return null;
     if (o.status === "paid" || o.status === "refunded" || o.status === "partially_refunded") {
       return { order: structuredClone(o), tickets: await this.ticketsForOrder(id), already: true };
     }
-    const i = this.invFor(o.tierId);
-    // an order that expired before payment arrived (rare) still gets its seats: the buyer has paid
-    if (o.status === "pending") i.held = Math.max(0, i.held - o.quantity);
-    i.sold += o.quantity;
+    for (const { tierId, quantity } of itemsOf(o)) {
+      const i = this.invFor(tierId);
+      // an order that expired before payment arrived (rare) still gets its seats: the buyer has paid
+      if (o.status === "pending") i.held = Math.max(0, i.held - quantity);
+      i.sold += quantity;
+    }
     Object.assign(o, paid, { status: "paid" as OrderStatus, updatedAt: now() });
     const tickets = makeTickets(structuredClone(o)).map(t => this.build(t));
     for (const t of tickets) this.tickets.set(t.id, t);
@@ -66,8 +71,10 @@ export class MemoryStore implements Store {
   async closeOrder(id: string, status: Extract<OrderStatus, "expired" | "failed">) {
     const o = this.orders.get(id);
     if (!o || o.status !== "pending") return false;
-    const i = this.invFor(o.tierId);
-    i.held = Math.max(0, i.held - o.quantity);
+    for (const { tierId, quantity } of itemsOf(o)) {
+      const i = this.invFor(tierId);
+      i.held = Math.max(0, i.held - quantity);
+    }
     o.status = status;
     o.updatedAt = now();
     return true;
