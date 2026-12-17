@@ -57,20 +57,57 @@ For whoever continues this work, person or Claude session. Read this first, then
 | Badges (2026-12-15) | Done: see "Where things stand" and TICKETING.md §1 and §6 |
 | Tax | Fixed tax rates per event city (Ontario HST 13%; Quebec GST 5% + QST 9.975%), not Stripe Tax; to be confirmed by the accountant |
 
-## Still open: decisions only the business can make
-1. Prices, seats and sale dates (in `api/src/tiers.json`): placeholders, see the update above.
-2. **Assumptions made when removing the free passes; confirm or change:**
-   - the hackathon is included in the Summit pass, with no separate hackathon ticket and no online participation
-     (the hackathon text on the Summit page now says "everyone with a Summit pass, on site");
-   - free registration until 31 December stays, as the live site promises. To stop it now, delete `freeUntil` from
-     the standard passes in `tiers.json` and adjust the December text in `summit-2027.astro`.
-3. Partner promo codes locked to email domains (optional): the API would check the buyer's domain and pass
-   `discounts: [{ promotion_code }]` to Checkout instead of `allow_promotion_codes`. Not built.
-4. Refund and cancellation policy text (none written yet). Stripe keeps its fee on refunds.
-5. Tax registrations (GST/HST, QST) and whether the receipt must show the tax numbers: ask the accountant.
-6. The sending mailbox `tickets@archangx.com`: create it, or choose another address.
-7. Badge paper: ready-made perforated 4 × 3 in badge sheets (6 per Letter page) and holders, or a 4 × 3 in label
-   printer for printing at the door. Both layouts are built.
+## Still open: questions for the business (updated 2026-12-16)
+Ask about these before building anything that depends on them. When one is answered, act on it, move it to "Decisions
+taken with the user" and remove it here.
+
+**Needed before tickets go on sale**
+1. **Prices, seats, sale dates and products.** CA$695 early bird and CA$895 standard are placeholders in
+   `api/src/tiers.json`; the real ones were promised. Then run `npm run stripe:sync` and update the Luma texts.
+2. **Refund and cancellation policy.** None is written. Buyers look for it: once there is one, add it to "Before you
+   book" on the city pages (`summit-2027-[city].astro`) and to the checkout. Stripe keeps its fee on refunds.
+3. **Taxes.** The accountant confirms the rates (Ontario HST 13%; Quebec GST 5% + QST 9.975%), the GST/HST and QST
+   registrations, and whether receipts must show the tax numbers.
+4. **Billing account** for the production Google Cloud project `archangx-website`. Without it, production cannot run
+   the ticket system, only the site with Payment Links.
+5. **One paid test purchase on staging**, by the user (they enter Stripe's test card): checks the receipt button, the
+   tax lines, contact@archangx.com and that no phone number shows on the receipt.
+
+**Design and content**
+6. **Ask for the visit details during the purchase?** Today days, evening celebration and dietary needs are asked on
+   the ticket page after paying, which the user questioned. Recommended, not yet approved:
+   - a "Plan your visit" step for a buyer who attends (days already ticked, evening, optional needs), reusing the
+     phone number already given;
+   - guests still answer for themselves from their ticket email;
+   - the ticket page shows the ticket and QR code first, with the form behind "Change my details".
+   The API already accepts these fields at checkout (`readDetails` in `api/src/service.ts`).
+7. **Spelling: "ArchangX" or "ArchAngX"?** The site mixes them. Search engines are told "ArchangX" is the name and
+   "ArchAngX Corp." the legal name (`web/src/data/seo.ts`).
+8. **Venues** for Toronto and Montreal. When known, set `venue`, `venueName` and `streetAddress` in `tiers.json`.
+9. **Hackathon: on site only, or online too?** The text says on site only, but its card is still labelled "On site or
+   online" (`summit-2027.astro`).
+10. **French pages?** At least the Montreal one.
+
+**Search engines (SEO.md)**
+11. Which goal comes first: Summit tickets (recommended), investors and partners, or being known for space data centres?
+12. Can Shahin write or review one or two expert articles a month? Original articles and links from other sites matter
+    most for ranking.
+13. May AI companies use the pages for training? `robots.txt` allows it now; AI search works either way.
+14. Google Search Console and Bing Webmaster Tools need the user's accounts, after the live site is updated.
+
+**Settings**
+15. **Branch protection** on `main` and `staging` (pull requests only, passing checks): not set up.
+16. **Klarna and Affirm** appear as payment options in Stripe: keep them or turn them off?
+17. **Lock staging to employees, later.** The user suggested a VPN. Alternative: serve the staging pages from Cloud Run
+    behind Google's sign-in (Identity-Aware Proxy), keeping the Stripe webhook reachable. First confirm the cost and
+    that access can be limited to @archangx.com.
+18. **Badge paper:** ready-made perforated 4 × 3 in sheets (6 per Letter page) and holders, or a 4 × 3 in label printer.
+    Both layouts are built.
+19. **Promo codes locked to a partner's email domain** (optional, not built): the API would check the buyer's domain
+    and pass `discounts` to Checkout instead of `allow_promotion_codes`.
+
+Assumed, to confirm: the hackathon is included in every pass, and free registration stays until 31 December as the
+live site promises (`freeUntil` in `tiers.json`).
 
 ## Steps left, in order
 
