@@ -2,6 +2,8 @@
 // site and API share one origin (no CORS). CORS_ORIGINS is only needed when they are on different hosts.
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
+import { routePath } from "hono/route";
+import type { Alerts } from "./alerts.js";
 import type { Verifier } from "./auth.js";
 import type { Config } from "./config.js";
 import { HttpError, type TicketService } from "./service.js";
@@ -19,9 +21,9 @@ function limiter(perMinute: number) {
 
 const clientIp = (c: Context) => (c.req.header("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
 
-export function createApp(service: TicketService, verifier: Verifier, config: Config) {
+export function createApp(service: TicketService, verifier: Verifier, config: Config, alerts: Alerts) {
   const app = new Hono();
-  const allow = limiter(20);
+  const allow = limiter(20), allowReport = limiter(10);
 
   if (config.corsOrigins.length) {
     app.use("/api/*", cors({ origin: config.corsOrigins, allowHeaders: ["Content-Type", "Authorization"], allowMethods: ["GET", "POST", "PUT"] }));
@@ -32,9 +34,14 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     c.res.headers.set("X-Content-Type-Options", "nosniff");
   });
 
-  app.onError((err, c) => {
-    if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
-    console.error(err);
+  app.onError(async (err, c) => {
+    // the route's pattern, not the address: /api/ticket/:token would put a ticket's secret link in the log
+    const where = { method: c.req.method, route: routePath(c, -1) };
+    if (err instanceof HttpError) {
+      if (err.status >= 500) await alerts.error(err.message, err.cause ?? err, where);
+      return c.json({ error: err.message }, err.status);
+    }
+    await alerts.error(`${where.method} ${where.route} failed`, err, where);
     return c.json({ error: "Something went wrong. Please try again, or email contact@archangx.com." }, 500);
   });
 
@@ -58,6 +65,20 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     return c.json(await service.register(b), 201);
   });
 
+  // errors in visitors' browsers, sent by the script in web/src/layouts/Base.astro
+  app.post("/api/client-error", async c => {
+    if (!allowReport(clientIp(c))) return c.body(null, 204);
+    const b = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    // a ticket's address holds its secret link after the #: drop everything after # or ?
+    const text = (v: unknown, max: number) => (typeof v === "string" ? v : "").replace(/(https?:\/\/[^\s?#]*)[?#][^\s:)]*/g, "$1").slice(0, max);
+    const message = text(b.message, 300);
+    if (!message) return c.body(null, 204);
+    const e = new Error(message);
+    e.stack = text(b.stack, 3000) || `Error: ${message}`;
+    await alerts.error(`Website error on ${text(b.page, 100).split(/[?#]/)[0] || "a page"}`, e, { source: "website", browser: (c.req.header("user-agent") ?? "").slice(0, 300) });
+    return c.body(null, 204);
+  });
+
   // ---- an attendee's own ticket (the token is in the emailed link) ----
   app.get("/api/ticket/:token", async c => c.json(await service.getOwnTicket(c.req.param("token"))));
   app.put("/api/ticket/:token", async c => { limited(c); return c.json(await service.updateOwnTicket(c.req.param("token"), await body(c))); });
@@ -75,7 +96,8 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     let ev;
     try {
       ev = service.verifyWebhook(raw, c.req.header("stripe-signature") ?? "");
-    } catch {
+    } catch (e) {
+      alerts.warn(`Stripe webhook refused: ${(e as Error).message.split("\n")[0]}`);
       return c.json({ error: "bad signature" }, 400);
     }
     return c.json({ received: true, result: await service.handleEvent(ev) });

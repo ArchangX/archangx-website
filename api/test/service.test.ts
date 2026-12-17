@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Alerts } from "../src/alerts.js";
 import { createApp } from "../src/app.js";
 import type { Verifier } from "../src/auth.js";
 import { loadConfig } from "../src/config.js";
@@ -41,12 +42,18 @@ const staffVerifier: Verifier = {
 };
 
 let store: MemoryStore, payments: FakePayments, mailer: LogMailer, clock: Date, service: TicketService;
-const config = loadConfig({ SITE_URL: "https://www.archangx.com", STRIPE_WEBHOOK_SECRET: SECRET });
+const ENV = { SITE_URL: "https://www.archangx.com", STRIPE_WEBHOOK_SECRET: SECRET, REVIEW_EMAIL: "" };
+let logs: Record<string, unknown>[], slack: { url: string; text: string }[];
 
-function setup(at: Date) {
+function setup(at: Date, config = loadConfig(ENV)) {
   store = new MemoryStore(); payments = new FakePayments(); mailer = new LogMailer(true); clock = at;
-  service = new TicketService({ config, store, payments, mailer, sheet: { async log() {} }, clock: () => clock });
-  return createApp(service, staffVerifier, config);
+  logs = []; slack = [];
+  const alerts = new Alerts(config, l => logs.push(JSON.parse(l)), (async (url: string, init: { body: string }) => {
+    slack.push({ url, ...JSON.parse(init.body) });
+    return new Response("ok");
+  }) as unknown as typeof fetch);
+  service = new TicketService({ config, alerts, store, payments, mailer, sheet: { async log() {} }, clock: () => clock });
+  return createApp(service, staffVerifier, config, alerts);
 }
 
 const person = (email: string, extra: Record<string, unknown> = {}) => ({
@@ -601,5 +608,76 @@ describe("badges", () => {
     expect(mailer.sent.at(-1)!.subject).toContain("please check your details by 7 June 2027");
     expect(await run(4)).toBe(0);
     expect(await run(1)).toBe(1);
+  });
+});
+
+describe("alerts and logs", () => {
+  const conf = (environment: string) => loadConfig({ ...ENV, REVIEW_EMAIL: "contact@archangx.com", ENVIRONMENT: environment, SLACK_TICKETS_WEBHOOK: "https://slack/tickets", SLACK_ERRORS_WEBHOOK: "https://slack/errors" });
+  const buyer = { name: "Grace <!channel>", email: "grace@navy.example", organization: "Navy", phone: "+1 416 555 0100" };
+  async function buy(app: ReturnType<typeof createApp>, tierId: string) {
+    const r = await post(app, "/api/checkout", { tierId, quantity: 1, buyer, proof: "navy.example", attendees: [person(buyer.email)] });
+    const { orderId } = (await r.json()) as { orderId: string };
+    await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+  }
+  const toTeam = () => mailer.sent.filter(m => m.to[0] === "contact@archangx.com");
+
+  it("an application reaches the team by email and Slack", async () => {
+    const app = setup(FEB, conf("staging"));
+    await post(app, "/api/register", { tierId: "investor-toronto", proof: "Orbit Fund", attendee: person("vc@fund.example") });
+    expect(toTeam()).toHaveLength(1);
+    expect(toTeam()[0].subject).toBe("[staging] New application: Investor pass, Toronto, Ada Lovelace");
+    expect(toTeam()[0].text).toMatch(/Orbit Fund[\s\S]*admin\.html#applications/);
+    expect(slack).toHaveLength(1);
+    expect(slack[0]).toMatchObject({ url: "https://slack/tickets", text: expect.stringMatching(/^\[staging\] :memo: \*New application\*: Investor pass, Toronto/) });
+    expect(slack[0].text).not.toContain("vc@fund.example"); // contact details stay out of Slack
+  });
+
+  it("a purchase reaches Slack once; only a reduced price is emailed for review", async () => {
+    let app = setup(FEB, conf("production"));
+    await buy(app, "pass-toronto");
+    expect(slack.map(m => m.text)).toEqual([expect.stringContaining(":ticket: *New purchase*: 1 × Professional pass, Toronto, CA$5,082.94 with tax")]);
+    expect(slack[0].text).toContain("Grace &lt;!channel&gt;"); // nobody can ping the channel through a form
+    expect(toTeam()).toHaveLength(0);
+    app = setup(FEB, conf("production"));
+    await buy(app, "government-toronto");
+    expect(toTeam().map(m => m.subject)).toEqual(["Reduced price to check: Government and public agency pass, Toronto, Ada Lovelace"]);
+  });
+
+  it("an unexpected error is logged for Error Reporting and told to Slack once an hour, without the ticket link", async () => {
+    const app = setup(FEB, conf("production"));
+    store.getTicketByManageToken = async () => { throw new Error("Firestore is down"); };
+    for (let i = 0; i < 3; i++) expect((await app.request("/api/ticket/secret-token-123456789")).status).toBe(500);
+    expect(logs).toHaveLength(3);
+    expect(logs[0]).toMatchObject({ severity: "ERROR", message: "GET /api/ticket/:token failed: Firestore is down", stack_trace: expect.stringContaining("Error: Firestore is down"),
+      "@type": expect.stringContaining("ReportedErrorEvent"), route: "/api/ticket/:token" });
+    expect(JSON.stringify(logs) + JSON.stringify(slack)).not.toContain("secret-token");
+    expect(slack.map(m => m.url)).toEqual(["https://slack/errors"]);
+  });
+
+  it("a failed checkout is logged with its cause; a visitor's mistake is not", async () => {
+    const app = setup(FEB, conf("production"));
+    payments.createCheckout = async () => { throw new Error("Stripe is down"); };
+    const order = { tierId: "pass-toronto", quantity: 1, buyer, attendees: [person(buyer.email)] };
+    expect((await post(app, "/api/checkout", order)).status).toBe(502);
+    expect(logs).toMatchObject([{ severity: "ERROR", message: expect.stringContaining("Stripe is down") }]);
+    expect((await post(app, "/api/checkout", { ...order, quantity: 0 })).status).toBe(400);
+    expect(logs).toHaveLength(1);
+  });
+
+  it("errors in visitors' browsers are logged, without what follows # or ?", async () => {
+    const app = setup(FEB, conf("production"));
+    const r = await post(app, "/api/client-error", { message: "x is undefined", page: "/ticket.html#secret", stack: "TypeError: x\n at f (https://www.archangx.com/ticket.html#secret:1:2)" });
+    expect(r.status).toBe(204);
+    expect(logs).toMatchObject([{ severity: "ERROR", source: "website", message: "Website error on /ticket.html: x is undefined" }]);
+    expect(JSON.stringify(logs)).not.toContain("secret");
+    for (let i = 0; i < 15; i++) await post(app, "/api/client-error", { message: "again" + i });
+    expect(logs).toHaveLength(10); // a minute's limit per visitor
+  });
+
+  it("a sale goes through when Slack is down", async () => {
+    const lines: string[] = [];
+    const alerts = new Alerts(conf("production"), l => lines.push(l), (async () => { throw new Error("no network"); }) as typeof fetch);
+    await alerts.tickets("hello");
+    expect(lines.join()).toContain("Slack message not sent: no network");
   });
 });

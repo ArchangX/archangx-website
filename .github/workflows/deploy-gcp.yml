@@ -106,13 +106,19 @@ jobs:
           TASKS_AUDIENCE: "${{ vars.TASKS_AUDIENCE }}"
           TASKS_SERVICE_ACCOUNT: "${{ vars.SCHEDULER_SA }}"
           TEST_NOW: "${{ vars.TEST_NOW }}"
+          ENVIRONMENT: "${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}"
+          GOOGLE_CLOUD_PROJECT: "${{ vars.GCP_PROJECT_ID }}"
+          REVIEW_EMAIL: "${{ vars.REVIEW_EMAIL || 'contact@archangx.com' }}"
           YAML
       - name: Build the API image and deploy it to Cloud Run (skipped on the nightly rebuild)
         if: github.event_name != 'schedule' && vars.PAGES_ONLY != 'on'
         env:
           PROJECT: ${{ vars.GCP_PROJECT_ID }}
           RUNTIME_SA: ${{ vars.RUNTIME_SA }}
+          SLACK: ${{ vars.SLACK }}
         run: |
+          secrets=STRIPE_SECRET_KEY=stripe-secret-key:latest,STRIPE_WEBHOOK_SECRET=stripe-webhook-secret:latest
+          if [ "$SLACK" = on ]; then secrets+=,SLACK_TICKETS_WEBHOOK=slack-tickets-webhook:latest,SLACK_ERRORS_WEBHOOK=slack-errors-webhook:latest; fi
           image="$REGION-docker.pkg.dev/$PROJECT/tickets/tickets-api:$GITHUB_SHA"
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build --tag "$image" api
@@ -121,7 +127,7 @@ jobs:
           # Google Workspace organization refuses (no "allUsers" members)
           gcloud run deploy "$SERVICE" --image "$image" --region "$REGION" --project "$PROJECT" \
             --service-account "$RUNTIME_SA" --env-vars-file "$RUNNER_TEMP/api-env.yaml" \
-            --set-secrets "STRIPE_SECRET_KEY=stripe-secret-key:latest,STRIPE_WEBHOOK_SECRET=stripe-webhook-secret:latest" \
+            --set-secrets "$secrets" \
             --no-invoker-iam-check --min-instances 0 --max-instances 3 --memory 512Mi --cpu 1 --timeout 60 --quiet
       - name: Build the site
         working-directory: web

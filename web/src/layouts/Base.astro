@@ -2,6 +2,7 @@
 // The shell of every page: <head>, header and footer. The nav lives in src/data/nav.ts, so a page added there
 // appears in every header and footer at once. A page with `nav` set gets aria-current="page" on its link.
 import { headerNav, footerNav } from "../data/nav";
+import { API_BASE, apiEnabled } from "../lib/api";
 
 interface Props {
   title: string;
@@ -47,6 +48,24 @@ const canonical = `https://www.archangx.com/${path}`;
 {(noindex || staging) && <meta name="robots" content="noindex">}
 <link rel="stylesheet" href="assets/style.css">
 <slot name="head-end" />
+{apiEnabled && <script is:inline define:vars={{ api: API_BASE }}>
+// Tells our own API about errors on this page (no third party), so that they show in our logs. Never sends what comes
+// after # or ? in the address: a ticket's secret link is there.
+(function () {
+  var sent = 0;
+  function report(message, stack) {
+    stack = String(stack || "");
+    // "Script error." has no details; extensions are not our code
+    if (sent >= 5 || !message || message === "Script error." || /ResizeObserver/.test(message) || /-extension:\/\//.test(stack)) return;
+    sent++;
+    var clean = function (s) { return String(s).replace(/(https?:\/\/[^\s?#]*)[?#][^\s:)]*/g, "$1"); };
+    fetch(api + "/client-error", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: clean(message).slice(0, 300), stack: clean(stack).slice(0, 3000), page: location.pathname }) }).catch(function () {});
+  }
+  addEventListener("error", function (e) { if (e.message) report(e.message, (e.error && e.error.stack) || e.filename + ":" + e.lineno); });
+  addEventListener("unhandledrejection", function (e) { var r = e.reason; report((r && r.message) || String(r), r && r.stack); });
+})();
+</script>}
 </head>
 <body>
 {staging && <p class="staging-bar" role="note">Test site: nothing here is real, and no card is charged. The live site is <a href="https://www.archangx.com">www.archangx.com</a>.</p>}

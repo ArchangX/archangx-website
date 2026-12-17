@@ -2,6 +2,7 @@
 // HTTP lives in app.ts; storage in store*.ts; Stripe in payments.ts.
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
+import { slackText, type Alerts } from "./alerts.js";
 import type { Config } from "./config.js";
 import type { Mailer } from "./email/mailer.js";
 import * as T from "./email/templates.js";
@@ -9,14 +10,14 @@ import { CHECKOUT_MINUTES, type Line, type Payments } from "./payments.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
 import { ics, qrPng, qrSvg } from "./ticket-media.js";
-import { bundlePrice, cities, currentPrice, days as dayNames, emailProblem, event, eventStarted, freePasses, getTier, isEmail, offers, saleMode, staffTier, tierIds, tiers, tiersOf, tierView, withBundle, type Tier } from "./tiers.js";
+import { bundlePrice, cities, currentPrice, days as dayNames, emailProblem, event, eventStarted, freePasses, getTier, isEmail, offers, passName, saleMode, staffTier, tierIds, tiers, tiersOf, tierView, withBundle, type Tier } from "./tiers.js";
 import { ACTIVE, BADGE_KINDS, itemsOf, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
-  constructor(public status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502, message: string) { super(message); }
+  constructor(public status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502, message: string, cause?: unknown) { super(message, { cause }); }
 }
 
-export interface Deps { config: Config; store: Store; payments: Payments; mailer: Mailer; sheet: SheetLog; clock?: () => Date }
+export interface Deps { config: Config; alerts: Alerts; store: Store; payments: Payments; mailer: Mailer; sheet: SheetLog; clock?: () => Date }
 
 const EVENING = ["No", "Yes", "Yes, with family"];
 const PHONE = /^[0-9 +.()/-]{7,25}$/;
@@ -92,7 +93,10 @@ export class TicketService {
 
   async listTiers() {
     const keys = tiers.flatMap(t => currentPrice(t, this.now)?.lookupKey ?? []);
-    const prices = await this.d.payments.prices(keys).catch(() => new Map());
+    const prices = await this.d.payments.prices(keys).catch(async e => {
+      await this.d.alerts.error("Prices could not be read from Stripe", e);
+      return new Map();
+    });
     return withBundle(await Promise.all(tiers.map(async t => {
       const inv = await this.d.store.inventory(t.id);
       const price = prices.get(currentPrice(t, this.now)?.lookupKey ?? "");
@@ -159,8 +163,7 @@ export class TicketService {
       return { url: session.url, orderId: order.id };
     } catch (e) {
       await this.d.store.closeOrder(order.id, "failed");
-      console.error("checkout failed:", (e as Error).message);
-      throw new HttpError(502, "The payment page could not be opened. Please try again in a minute.");
+      throw new HttpError(502, "The payment page could not be opened. Please try again in a minute.", e);
     }
   }
 
@@ -184,6 +187,11 @@ export class TicketService {
     const t = created[0];
     await this.d.sheet.log("registered", t);
     if (t.status === "approved") await this.sendTicket(t); else await this.send(t, "received", T.registrationReceived(this.d.config.siteUrl, t));
+    const a = t.attendee, review = t.status === "pending_review";
+    this.d.alerts.info(review ? "application received" : "registration received", { ticket: t.number, tier: t.tierId });
+    await this.d.alerts.tickets(`${review ? ":memo: *New application*" : ":ticket: *New registration*"}: ${slackText(tier.name)}\n` +
+      `${slackText(`${a.name}, ${a.role}, ${a.organization}`)}${review ? ` · ${this.adminLink("Review it", "#applications")}` : ""}`);
+    if (review) await this.askForReview([t]);
     return { number: t.number, status: t.status };
   }
 
@@ -258,6 +266,12 @@ export class TicketService {
       else if (t.attendee.email !== order.buyer.email) await this.send(t, "complete-details", T.completeDetails(this.d.config.siteUrl, t, order.buyer.name));
       else await this.send(t, "received", T.registrationReceived(this.d.config.siteUrl, t));
     }
+    const review = tickets.filter(t => t.status === "pending_review");
+    this.d.alerts.info("order paid", { orderId: order.id, tier: order.tierId, tickets: tickets.length, amount: order.amountTotal });
+    await this.d.alerts.tickets(`:ticket: *New purchase*: ${order.quantity} × ${slackText(passName(order.tierId))}, ${T.money(order.amountTotal ?? 0, order.currency)} with tax` +
+      `${order.offer ? ` (${slackText(order.offer.name)})` : order.promotionCode ? ` (code ${slackText(order.promotionCode)})` : ""}\n` +
+      `${slackText(`${order.buyer.name}, ${order.buyer.organization}`)}${review.length ? ` · ${this.adminLink("Check the reduced price", "#applications")}` : ""}`);
+    if (review.length) await this.askForReview(review);
     return `issued ${tickets.length}`;
   }
 
@@ -445,7 +459,7 @@ export class TicketService {
       if (!order?.paymentIntentId) throw new Error("no payment to refund");
       await this.d.payments.refund(order.paymentIntentId, t.amountPaid, `Ticket ${t.number}: deposit returned at check-in`);
     } catch (e) {
-      console.error(`deposit of ticket ${t.number} not refunded:`, (e as Error).message);
+      await this.d.alerts.error("A student deposit was not refunded", e, { ticket: t.number });
       return "failed";
     }
     // nothing is left to refund if the ticket is cancelled later
@@ -606,7 +620,7 @@ export class TicketService {
       await this.d.store.addEmailLog(t.id, { type, at: now(), ok: true });
     } catch (e) {
       // the ticket stays valid; staff can resend from the admin page
-      console.error(`email ${type} to ticket ${t.number} failed:`, (e as Error).message);
+      await this.d.alerts.error("An email to an attendee failed", e, { ticket: t.number, email: type });
       await this.d.store.addEmailLog(t.id, { type, at: now(), ok: false, error: (e as Error).message.slice(0, 300) });
     }
   }
@@ -625,7 +639,21 @@ export class TicketService {
     try {
       await this.d.mailer.send({ to: [order.buyer.email], subject: r.subject, text: r.text, html: r.html });
     } catch (e) {
-      console.error(`order email ${order.id} failed:`, (e as Error).message);
+      await this.d.alerts.error("An order confirmation email failed", e, { orderId: order.id });
+    }
+  }
+
+  private adminLink = (label: string, hash = "") => `<${this.d.config.siteUrl}/admin.html${hash}|${label}>`;
+
+  /** Emails the team that tickets wait for a review: one email per application or order. */
+  private async askForReview(tickets: Ticket[]) {
+    if (!this.d.config.reviewEmail) return;
+    const r = T.reviewRequest(this.d.config.siteUrl, tickets);
+    const test = this.d.config.environment === "production" ? "" : `[${this.d.config.environment}] `;
+    try {
+      await this.d.mailer.send({ to: [this.d.config.reviewEmail], subject: test + r.subject, text: r.text, html: r.html });
+    } catch (e) {
+      await this.d.alerts.error("The team was not emailed about an application", e, { ticket: tickets[0].number });
     }
   }
 }
