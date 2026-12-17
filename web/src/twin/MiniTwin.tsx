@@ -6,8 +6,12 @@ import { periodS, speedKmS } from './sim/orbit';
 import { REG } from './sim/register';
 import type { MiniTwinScene, Snapshot } from './scene/MiniTwinScene';
 
-/** Simulated seconds per real second. 120x: one orbit in about 48 seconds. */
-const SPEEDS = [60, 120, 600] as const;
+/**
+ * Simulated seconds per real second. An orbit takes 95.5 minutes and a day 24 hours, so: 300x, an orbit in 19 s;
+ * 1,200x, an orbit in 5 s and a day in 72 s; 3,000x, a day in 29 s.
+ */
+const SPEEDS = [300, 1200, 3000] as const;
+const START_SPEED = 1200;
 const READOUT_MS = 250;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -24,10 +28,10 @@ export default function MiniTwin() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState<number>(120);
+  const [speed, setSpeed] = useState<number>(START_SPEED);
   const [now, setNow] = useState<Snapshot | null>(null);
   // the animation loop reads these without restarting
-  const control = useRef({ playing: true, speed: 120 });
+  const control = useRef({ playing: true, speed: START_SPEED });
   control.current = { playing, speed };
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export default function MiniTwin() {
         <button type="button" className="twin-btn" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
         <span className="twin-speeds" role="group" aria-label="Speed">
           {SPEEDS.map(s => (
-            <button type="button" key={s} className="twin-btn" aria-pressed={speed === s} onClick={() => setSpeed(s)}>{s}×</button>
+            <button type="button" key={s} className="twin-btn" aria-pressed={speed === s} onClick={() => setSpeed(s)}>{s.toLocaleString('en-CA')}×</button>
           ))}
         </span>
         <span className="twin-hint">Drag to turn the globe</span>
