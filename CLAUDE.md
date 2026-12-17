@@ -14,7 +14,7 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 ## Layout
 - `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
   `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
-  `web/src/components/*.tsx` are the React islands (TicketPicker, TicketView, AdminApp) and `RegisterDialog.astro` the
+  `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
   Phase 0 form. `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.

@@ -1,12 +1,13 @@
 // The ticket tiers as the website shows them at build time, from the same file the API sells from
 // (api/src/tiers.json). The page is rebuilt every night, so "free until 31 December" turns into prices on its own.
-import { cities, days, displayPrice, priceText, saleMode, tiers } from "../../../api/src/tiers";
+import { cities, days, displayPrice, event, priceText, saleMode, tiers } from "../../../api/src/tiers";
 import type { TierView } from "../lib/api";
 
 export function tierViews(at = new Date()): TierView[] {
   return tiers.map(t => ({
     id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
-    kind: t.kind, mode: saleMode(t, at), displayPrice: displayPrice(t), price: null, freeUntil: t.freeUntil ?? null,
+    kind: t.kind, mode: saleMode(t, at), displayPrice: displayPrice(t), price: t.kind === "paid" ? { amount: t.price, currency: event.currency } : null,
+    freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null,
     emailDomains: t.emailDomains ?? [], review: t.review, maxPerOrder: t.maxPerOrder ?? 1,
     days: t.days.map(id => ({ id, label: days[id] })), remaining: null,
   }));

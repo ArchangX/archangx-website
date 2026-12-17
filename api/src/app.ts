@@ -146,7 +146,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
 <tr><td>Tax</td><td align=right>${cad(q.amountTax)}</td></tr><tr><th align=left>Total</th><th align=right>${cad(q.amountTotal)}</th></tr></table>
 <form method=get style="margin:16px 0"><input name=promo placeholder="Promo code (try PARTNER10)" value="${promo.replace(/"/g, "")}"> <button>Apply</button></form>
 <form method=post action="/api/dev/checkout/${id}?promo=${encodeURIComponent(promo)}"><button style="font-size:18px;padding:10px 24px">Pay ${cad(q.amountTotal)}</button></form>
-<p><a href="${config.siteUrl}/summit-2027.html#register">Cancel</a></p></body>`);
+<p><a href="${config.siteUrl}/summit-2027.html?checkout=cancelled#register">Cancel</a></p></body>`);
     });
     app.post("/api/dev/checkout/:id", async c => {
       const id = c.req.param("id");
