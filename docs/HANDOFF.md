@@ -8,7 +8,7 @@ For whoever continues this work, person or Claude session. Read this first, then
 - **Tickets:** early bird (CA$695) and standard (CA$895) per city, all set in `api/src/tiers.json`. **Placeholders**: the
   business will send the final prices and products. How to change them: TICKETING.md §1.
 - **Stripe:** the sandbox has the four products, test Payment Links and the codes `TEST20` and `TEST100`. Nothing in live
-  mode. Tax rates are not set up.
+  mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Branches:** feature → staging → main, by pull request.
 - **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
   `archangx-staging`, live with ticketing at https://staging.archangx.com (emails are only logged; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
