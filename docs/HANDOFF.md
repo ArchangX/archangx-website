@@ -8,10 +8,10 @@ For whoever continues this work, person or Claude session. Read this first, then
 - **Tickets:** early bird (CA$695) and standard (CA$895) per city, all set in `api/src/tiers.json`. **Placeholders**: the
   business will send the final prices and products. How to change them: TICKETING.md §1.
 - **Stripe:** the sandbox has the four products, test Payment Links and the codes `TEST20` and `TEST100`. Nothing in live
-  mode. Tax rates are not set up.
+  mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Branches:** feature → staging → main, by pull request.
 - **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
-  `archangx-staging`, live with ticketing at https://staging.archangx.com (emails are only logged; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
+  `archangx-staging`, live with ticketing at https://staging.archangx.com (emails go out through Gmail (`MAIL_USER=sharabiani@archangx.com`), only to @archangx.com addresses; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
 - **Database:** Firestore confirmed as the recommendation: free at this size, while Cloud SQL has no free tier.
 - **When the prices are final:** also update the Luma texts in `docs/events/` (and on Luma); they still say CA$2,499.
 - **Before 31 December:** `main` must be updated, or the live page keeps offering free registration after 1 January.

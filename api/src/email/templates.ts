@@ -6,7 +6,7 @@ export interface Rendered { subject: string; text: string; html: string }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const money = (cents: number, currency = "cad") =>
-  new Intl.NumberFormat("en-CA", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100); // "CA$695.00"
 
 export const manageUrl = (siteUrl: string, t: Ticket) => `${siteUrl}/ticket.html#${t.manageToken}`;
 
@@ -60,10 +60,10 @@ export function orderConfirmation(siteUrl: string, order: Order, tickets: Ticket
   return {
     subject: `Order confirmed: ${event.name} (${order.quantity} ${order.quantity === 1 ? "pass" : "passes"})`,
     text: `Thank you, ${order.buyer.name}.\n\n${textTable(rows)}\n\nTickets:\n${list.join("\n")}\n\n${next}\n` +
-      (order.receiptUrl ? `\nYour receipt: ${order.receiptUrl}\n` : "\nStripe emails your receipt separately.\n"),
+      (order.receiptUrl ? `\nYour receipt: ${order.receiptUrl}\n` : order.amountTotal ? "\nStripe emails your receipt separately.\n" : ""),
     html: layout("Your order is confirmed", `<p>Thank you, ${esc(order.buyer.name)}.</p>${table(rows)}
 <p><b>Tickets</b></p><ul>${list.map(l => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(next)}</p>
-${order.receiptUrl ? button(order.receiptUrl, "View your receipt") : "<p>Stripe emails your receipt separately.</p>"}`),
+${order.receiptUrl ? button(order.receiptUrl, "View your receipt") : order.amountTotal ? "<p>Stripe emails your receipt separately.</p>" : ""}`),
   };
 }
 

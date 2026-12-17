@@ -21,13 +21,16 @@ export interface Payments {
 
 export function stripePayments(config: Config): Payments {
   const stripe = new Stripe(config.stripeSecretKey);
-  let cache: { at: number; map: Map<string, { id: string; amount: number; currency: string }> } | null = null;
+  let cache: { at: number; keys: Set<string>; map: Map<string, { id: string; amount: number; currency: string }> } | null = null;
 
   return {
     stripe,
 
     async prices(keys) {
-      if (cache && Date.now() - cache.at < 5 * 60_000) return cache.map;
+      const fresh = cache && Date.now() - cache.at < 5 * 60_000 ? cache : null;
+      if (fresh && keys.every(k => fresh.keys.has(k))) return fresh.map;
+      // Ask for the known keys too: a checkout asks for one pass, and must not hide the others from the next buyer
+      keys = [...new Set([...keys, ...(cache?.keys ?? [])])];
       const map = new Map<string, { id: string; amount: number; currency: string }>();
       if (keys.length) {
         const res = await stripe.prices.list({ lookup_keys: keys, active: true, limit: 100 });
@@ -35,7 +38,7 @@ export function stripePayments(config: Config): Payments {
           map.set(p.lookup_key, { id: p.id, amount: p.unit_amount, currency: p.currency });
         }
       }
-      cache = { at: Date.now(), map };
+      cache = { at: Date.now(), keys: new Set(keys), map };
       return map;
     },
 
