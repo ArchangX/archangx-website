@@ -197,3 +197,15 @@ review. Google only checks from outside that the API answers.
 **Why.** It is free, needs no other company's script on the pages (D4), and staging and production stay apart because each
 has its own project. Google's alert policies will be charged from September 2027 at the earliest, except on uptime checks.
 **Trade-off.** Slack receives names and organizations (not emails or phone numbers), so the privacy policy names it.
+
+## D18. A small digital twin on the website, copied from the twin's own code (2026-12-17)
+
+**Context.** The digital twin (repository ArchangX/digital-twin) is a separate Three.js application, not published.
+**Decision.** `digital-twin.html` shows a small live view: the globe, one orbit, the three illustrative ground stations and
+the link. Its code is in `web/src/twin/`, apart from the site's. The orbit model, its tests and the drawing helpers are
+copied unchanged from the twin; only the small scene and the page widget are new. Three.js loads only when a visitor
+scrolls to the view.
+**Why.** The orbit model is already checked against the engine's published values, and copying it keeps the two in
+agreement; a link to the full application needs it to be published first.
+**Trade-off.** Two copies to keep in step: fix the twin first, then copy (README.md in that folder).
+**Revisit when.** The full twin is published on its own address: then link to it from the page.

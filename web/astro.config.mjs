@@ -13,5 +13,7 @@ export default defineConfig({
   vite: {
     // the ticket tiers live in ../api/src/tiers.json, shared with the API
     server: { fs: { allow: [".."] } },
+    // Three.js alone is about 600 KB (150 KB compressed); it loads only on digital-twin.html, when the view is reached
+    build: { chunkSizeWarningLimit: 700 },
   },
 });

@@ -15,7 +15,8 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 - `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
   `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
   `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
-  Phase 0 form. `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
+  Phase 0 form. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
+  (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
 - `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying.
@@ -49,6 +50,7 @@ and decision D8 (Guardian Aurora is conceptual and non-operational; readiness la
 ```bash
 cd web && npm ci && npm run dev         # preview at http://localhost:4321 (Phase 0: no API)
 cd web && npm run build                 # build web/dist; BUILD_DATE=2027-01-02 previews a later day
+cd web && npm test                      # the digital twin's orbit checks (web/src/twin)
 python tools/check_site.py              # checks web/dist: must report 0 problems before pushing
 python tools/fdi_map.py --check         # FDI map data valid and page up to date
 cd api && npm ci && npm test            # tickets API tests; npm run dev runs it locally (in-memory, emails printed)
