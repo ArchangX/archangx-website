@@ -13,7 +13,7 @@ import Crumbs from "../components/Crumbs.astro";
   <div class="wrap two">
     <div class="head">
       <span class="eyebrow">Write to us</span><h2>Email</h2>
-      <p><a href="mailto:shahin.vakilinia@archangx.com"><b>shahin.vakilinia@archangx.com</b></a></p>
+      <p><a href="mailto:contact@archangx.com"><b>contact@archangx.com</b></a></p>
       <p class="muted">ArchAngX Corp. · Canada</p>
       <ul class="ticks" style="margin-top:12px">
         <li>Research collaboration</li><li>Partnerships and pilots</li><li>Demonstrations and exhibitions</li><li>Press</li>
@@ -38,7 +38,7 @@ document.getElementById("contact-form").addEventListener("submit", e => {
   e.preventDefault();
   const f = e.target, v = n => f.elements[n].value.trim();
   const subject = `[${v("topic")}] ${v("name")}${v("org") ? " (" + v("org") + ")" : ""}`;
-  location.href = "mailto:shahin.vakilinia@archangx.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(v("message"));
+  location.href = "mailto:contact@archangx.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(v("message"));
 });
 </script>
 </Base>

@@ -186,3 +186,14 @@ other or with promo codes. Both are settings in `tiers.json`.
 only about 7 days. The API prices the offers itself, so there are no coupons to keep in step with the price steps.
 **Trade-off.** Stripe keeps its fee on each rejected purchase, and staff must review within a few days.
 **Revisit when.** Reviews take too long, or many purchases are rejected: then apply first and pay after approval.
+
+## D17. Errors in Google Cloud Logging, messages to Slack from our own API (2026-12-17)
+
+**Context.** Errors were only plain text in the Cloud Run log, errors in visitors' browsers were invisible, and nobody was
+told about a new application or sale.
+**Decision.** The API writes structured logs, which Error Reporting groups, and takes error reports from our own pages. It
+posts sales, applications and errors to Slack itself, through incoming webhooks, and emails contact@archangx.com what needs a
+review. Google only checks from outside that the API answers.
+**Why.** It is free, needs no other company's script on the pages (D4), and staging and production stay apart because each
+has its own project. Google's alert policies will be charged from September 2027 at the earliest, except on uptime checks.
+**Trade-off.** Slack receives names and organizations (not emails or phone numbers), so the privacy policy names it.

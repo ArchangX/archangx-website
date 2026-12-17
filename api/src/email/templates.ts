@@ -139,3 +139,20 @@ export function cancellation(siteUrl: string, t: Ticket, reason: string, refunde
       `<p>Hello ${esc(t.attendee.name)},</p><p>${esc(body)}</p>${reason ? `<p>Reason: ${esc(reason)}</p>` : ""}${refundLine ? `<p>${esc(refundLine)}</p>` : ""}${table(ticketRows(t))}`),
   };
 }
+
+/** To the team: an application, or an order at a reduced price, waits for a review. */
+export function reviewRequest(siteUrl: string, tickets: Ticket[]): Rendered {
+  const [t] = tickets, url = `${siteUrl}/admin.html#applications`, paid = !!t.orderId;
+  const rows: [string, string][] = [
+    ["Pass", `${tickets.length > 1 ? `${tickets.length} × ` : ""}${getTier(t.tierId)?.name ?? t.tierId}`],
+    ...tickets.map(x => ["Name", `${x.attendee.name}, ${x.attendee.role}, ${x.attendee.organization} (${x.attendee.email})`] as [string, string]),
+    ["Answer", t.proof || "None given"],
+    ...(paid ? [["Paid", money(tickets.reduce((s, x) => s + x.amountPaid, 0), t.currency)] as [string, string]] : []),
+  ];
+  const line = paid ? "This order is at a reduced price. Please check that each person qualifies; rejecting someone refunds them in full." : "Please review this application.";
+  return {
+    subject: `${paid ? "Reduced price to check" : "New application"}: ${getTier(t.tierId)?.name ?? t.tierId}, ${t.attendee.name}`,
+    text: `${line}\n\n${textTable(rows)}\n\nApprove or reject: ${url}\n`,
+    html: layout(paid ? "Reduced price to check" : "New application", `<p>${esc(line)}</p>${table(rows)}${button(url, "Approve or reject")}`),
+  };
+}

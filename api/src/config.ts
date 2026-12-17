@@ -33,6 +33,13 @@ export interface Config {
   /** Cloud Scheduler calls /api/tasks/* with an OIDC token for this audience and service account. */
   tasksAudience: string;
   tasksServiceAccount: string;
+  /** "staging" or "production": marks Slack messages and alert emails that are only tests. */
+  environment: string;
+  /** Who is emailed when an application or a reduced price needs a review. Empty: nobody. */
+  reviewEmail: string;
+  /** Slack incoming webhooks (secrets), one per channel: sales and applications, and errors. Empty: not sent. */
+  slackTickets: string;
+  slackErrors: string;
   /** Staging: pretend it is this date (YYYY-MM-DD), to test what is sold later. Ignored unless the Stripe key is a test key. */
   testNow: string;
   /**
@@ -67,6 +74,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminDomain: (env.ADMIN_DOMAIN ?? "archangx.com").toLowerCase(),
     tasksAudience: env.TASKS_AUDIENCE ?? "",
     tasksServiceAccount: env.TASKS_SERVICE_ACCOUNT ?? "",
+    environment: env.ENVIRONMENT || "local",
+    reviewEmail: env.REVIEW_EMAIL ?? "contact@archangx.com",
+    slackTickets: env.SLACK_TICKETS_WEBHOOK ?? "",
+    slackErrors: env.SLACK_ERRORS_WEBHOOK ?? "",
     testNow: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY ?? "") ? env.TEST_NOW ?? "" : "",
     dev: (() => {
       const on = env.STORE === "memory" && !env.STRIPE_SECRET_KEY;

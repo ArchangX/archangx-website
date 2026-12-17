@@ -27,7 +27,8 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 - `tools/fingerprint_assets.sh`: CI-only cache busting; adds `?v=<content hash>` to every `assets/...` URL in the
   built copy, so browsers fetch changed CSS and images without a cache clear. It rewrites files in place: run it only
   on `web/dist` in CI.
-- `tools/setup_gcp.sh`: one-time Google Cloud setup of staging or production, run in Cloud Shell.
+- `tools/setup_gcp.sh`: one-time Google Cloud setup of staging or production, run in Cloud Shell; `tools/setup_alerts.sh`:
+  Slack webhooks and the "API is down" email. Errors, logs and messages: `docs/TICKETING.md` §8, `api/src/alerts.ts`.
 - `.github/workflows/deploy.yml`: GitHub Pages (until `HOSTING=firebase`): builds, checks, fingerprints, publishes
   `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every PR and push, checks the branch rule,
   and deploys `staging` (with `STAGING=on`) or `main` (with `HOSTING=firebase`) to Cloud Run and Firebase Hosting (`firebase.json`, `firestore.rules`).

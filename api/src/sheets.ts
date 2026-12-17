@@ -2,6 +2,7 @@
 // along without the admin page. The sheet is shared (Editor) with the Cloud Run service account; its first tab is
 // named "Log". Optional: with no SHEET_ID nothing is written. Failures are logged, never block a sale.
 import { GoogleAuth } from "google-auth-library";
+import type { Alerts } from "./alerts.js";
 import type { Config } from "./config.js";
 import { getTier } from "./tiers.js";
 import type { Order, Ticket } from "./types.js";
@@ -17,7 +18,7 @@ export function row(action: string, t: Ticket, order?: Order | null): (string | 
     t.amountPaid / 100, t.orderId ?? "", order?.promotionCode ?? "", t.source, t.badgeKind ?? "attendee"];
 }
 
-export function makeSheetLog(config: Config): SheetLog {
+export function makeSheetLog(config: Config, alerts: Alerts): SheetLog {
   if (!config.sheetId) return { async log() {} };
   const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
   return {
@@ -30,7 +31,7 @@ export function makeSheetLog(config: Config): SheetLog {
           data: { values: [row(action, t, order)] },
         });
       } catch (e) {
-        console.error("sheet log failed:", (e as Error).message);
+        await alerts.error("The staff Sheet was not updated", e, { ticket: t.number });
       }
     },
   };

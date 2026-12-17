@@ -3,6 +3,7 @@
 import { serve } from "@hono/node-server";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { Alerts } from "./alerts.js";
 import { createApp } from "./app.js";
 import { googleVerifier } from "./auth.js";
 import { loadConfig } from "./config.js";
@@ -30,8 +31,9 @@ if (config.store === "memory") {
 }
 const pretend = config.dev.now || config.testNow;
 if (config.testNow) console.warn(`TEST_NOW: pretending it is ${config.testNow} (Stripe test key)`);
+const alerts = new Alerts(config);
 const service = new TicketService({
-  config, store, payments: config.dev.on ? devPayments(config) : stripePayments(config), mailer: makeMailer(config), sheet: makeSheetLog(config),
+  config, alerts, store, payments: config.dev.on ? devPayments(config) : stripePayments(config), mailer: makeMailer(config), sheet: makeSheetLog(config, alerts),
   clock: pretend ? () => new Date(pretend + "T12:00:00-05:00") : undefined,
 });
 const google = googleVerifier(config);
@@ -39,5 +41,5 @@ const google = googleVerifier(config);
 const verifier: Verifier = config.dev.adminToken
   ? { staff: async h => (h === `Bearer ${config.dev.adminToken}` ? "demo@archangx.com" : google.staff(h)), scheduler: h => google.scheduler(h) }
   : google;
-const app = createApp(service, verifier, config);
+const app = createApp(service, verifier, config, alerts);
 serve({ fetch: app.fetch, port: config.port }, info => console.log(`tickets API on :${info.port} (store: ${config.store}, email: ${config.emailMode})`));

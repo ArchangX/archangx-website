@@ -8,6 +8,7 @@
 // and Google credentials (gcloud auth application-default login, with permission to use the runtime service account).
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { Alerts } from "../alerts.js";
 import { loadConfig } from "../config.js";
 import { makeMailer } from "../email/mailer.js";
 import { stripePayments } from "../payments.js";
@@ -24,7 +25,8 @@ initializeApp();
 const store = config.store === "memory" ? new MemoryStore() : new FirestoreStore((() => {
   const db = getFirestore(config.firestoreDatabase); db.settings({ ignoreUndefinedProperties: true }); return db;
 })());
-const service = new TicketService({ config, store, payments, mailer: makeMailer(config), sheet: makeSheetLog(config) });
+const alerts = new Alerts(config);
+const service = new TicketService({ config, alerts, store, payments, mailer: makeMailer(config), sheet: makeSheetLog(config, alerts) });
 
 const links = new Map<string, string>(); // payment link URL -> id
 for await (const pl of payments.stripe.paymentLinks.list({ limit: 100 })) links.set(pl.url, pl.id);

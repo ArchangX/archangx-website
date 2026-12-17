@@ -9,7 +9,7 @@
 | Ticket tiers, capacities, prices shown, free-until date | `api/src/tiers.json` | the charged price is the Stripe Price; see TICKETING.md |
 | Colours, spacing, layout | `web/public/assets/style.css` | shared by all pages |
 | Logos and icons | `web/public/assets/` | keep the same file names, or update the references |
-| Contact email | `contact.html`: the mailto link and the form script | search the pages for `@archangx.com` |
+| Contact email | search `web/src` for `contact@archangx.com` | the registration form's hidden destination (`RegisterDialog.astro`) must first be activated with FormSubmit |
 | Add a page | copy an existing `.astro` page, set its `<Base>` props, add it to `nav.ts` | the checker catches broken links |
 
 Preview before publishing:
@@ -45,6 +45,7 @@ The previous version is live again in 1-2 minutes.
 | "Your connection isn't private" | certificate not issued yet, or expired | see DEPLOYMENT.md section 3 |
 | Site shows "Website Expired" | DNS points back at Squarespace | check the DNS records in DEPLOYMENT.md section 2 |
 | 404 "Site not found" from GitHub | custom domain removed in repo settings | Settings → Pages → custom domain `www.archangx.com` |
+| Something fails on the ticket pages | an error in the API or the page | Error Reporting and the logs: [TICKETING.md](TICKETING.md), section 8 |
 | Email stopped working | MX/TXT records changed | restore the Google Workspace records (DEPLOYMENT.md section 2) |
 
 ## Tickets

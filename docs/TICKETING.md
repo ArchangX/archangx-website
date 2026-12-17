@@ -86,7 +86,7 @@ create their ticket in `admin.html`, or give them a 100% promo code.
 **Reduced prices are checked by staff (D16).** Buyers of a Government, Startup, Academic or Student pass say how they
 qualify, then pay. The seat is held and the ticket waits in `admin.html` → Applications, with the answer. *Approve*
 sends the ticket; *Reject* refunds that pass in full, tax included, and emails the attendee and the buyer. Stripe keeps
-its fee on a refund. Check the list every working day: nobody is emailed when an order arrives for review.
+its fee on a refund. Each one is emailed to contact@archangx.com (§8).
 
 **Applications for free passes** (Investor, Student online) use the same steps as a purchase, without payment. Each one is
 saved in Firestore as a ticket with the status `pending_review`, with everything the applicant typed, and shows in
@@ -227,6 +227,8 @@ script prints the first eight.
 | `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-15`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
 | `STRIPE_TAX_RATES` | §4 (tax rates of the same Stripe account as the key) |
 | `TASKS_AUDIENCE` | `tickets-reminders` |
+| `REVIEW_EMAIL` | optional: who is emailed about applications and reduced prices; contact@archangx.com if not set |
+| `SLACK` | `on`: posts to Slack. Set it only after `tools/setup_alerts.sh` has saved the two webhooks, or the deploy fails (§8) |
 | `SHEET_ID`, `ADMIN_EMAILS` | optional; `ADMIN_EMAILS` adds staff outside @archangx.com |
 
 **What the workflows do.**
@@ -273,7 +275,7 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Change a badge type (e.g. a paying attendee who also speaks) | `admin.html` → Tickets → the *Badge* menu on the ticket's row |
 | Print badges in advance | After the badge deadline: `admin.html` → Badges → city → *Not printed yet* → paper (*Letter sheet, 6 badges of 4 × 3 in*, for ready-made perforated badge sheets, or *one per page* for a label printer) → *Print*. In the print dialog: scale 100%, headers and footers off. Then *Mark as printed*. A badge whose details change afterwards comes back on the *Not printed yet* list |
 | Print badges at the door | `admin.html` → Check-in → *Print each badge on check-in* (a 4 × 3 in label printer set as the default printer), or *Print badge* after a scan. Bookmark `admin.html#checkin` on the door laptop |
-| Review applications and reduced prices | `admin.html` → Applications: the number on the tab is what is waiting. *Approve* emails the ticket; *Reject* asks for a reason, refunds what was paid and emails the attendee |
+| Review applications and reduced prices | Each one is emailed to contact@archangx.com (`REVIEW_EMAIL`). `admin.html` → Applications: the number on the tab is what is waiting. *Approve* emails the ticket; *Reject* asks for a reason, refunds what was paid and emails the attendee |
 | Log out | `admin.html` → *Log out*, at the top right. Do it on a shared or door laptop |
 | Cancel a paid ticket, with refund of its share | `admin.html` → Cancel → confirm refund. Refunding a whole order in the Stripe Dashboard cancels all its tickets automatically |
 | Resend a ticket | `admin.html` → Resend ("email failed" marks tickets whose email bounced) |
@@ -283,7 +285,7 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Export attendees | `admin.html` → Export CSV (also the staff Sheet) |
 | Door check-in | `admin.html` → Check-in → choose the city → *Scan QR codes* (Chrome on Android or desktop), or type the check-in code printed under the QR |
 | Phase 0 import | `cd api && npm run backfill` (dry run), then `npm run backfill -- --write`; needs the same env as the service (`.env` with `STORE=firestore`, live restricted key, `EMAIL_MODE=gmail`) and `gcloud auth application-default login` |
-| Logs | Cloud Run → tickets-api → Logs; Stripe → Developers → Webhooks → event deliveries (retry from there) |
+| Errors and logs | §8. Stripe → Developers → Webhooks → event deliveries (retry from there) |
 
 **Local development.** Demo mode, with no accounts: see [HANDOFF.md](HANDOFF.md), "Run it locally". It uses
 an in-memory store, prints emails, shows a fake checkout page, can pretend another date with `NOW`, and gives staff
@@ -296,6 +298,50 @@ access with `DEV_ADMIN_TOKEN`. With real Stripe: put a sandbox key in `api/.env`
 |---|---|
 | Stripe | 2.9% + CA$0.30 per domestic card payment; +0.8% international cards; +2% if currency conversion. No monthly fee. Fees are not returned on refunds |
 | Cloud Run, Firestore, Secret Manager, Cloud Scheduler, Firebase Hosting | Within the free quotas at Summit volumes: about US$0–5 a month. Budget alert at 10 a month (in the billing account's currency) per project |
+| Cloud Logging, Error Reporting | Free: 50 GiB of logs a month per project, kept 30 days; the site writes a few MB |
+| Slack | Free plan is enough (keeps 90 days of messages, 10 apps) |
 | Gmail, Sheets, Firebase Auth | Included (Workspace) / free |
 
 Compared with Luma: Luma Plus is US$59 a month with no platform fee (the free plan takes 5%) and includes check-in and reminders; it is the fallback if this system is not ready in time.
+
+## 8. Errors, logs and messages to the team
+
+| What happens | Email to contact@archangx.com | Slack | Log |
+|---|---|---|---|
+| New application (investor, online student) | yes | tickets channel | yes |
+| Purchase at a reduced price | yes, to check it | tickets channel | yes |
+| Purchase at the normal price | no | tickets channel | yes |
+| Error in the API, or in a visitor's browser | no | errors channel, once an hour per error | yes, every time |
+| The API stops answering | yes, from Google | no | no |
+
+Staging and production are separate Google Cloud projects, so their logs never mix. Messages from staging start with
+`[staging]`. Slack gets names, job titles, organizations, passes and amounts, never emails or phone numbers. A problem with
+Slack or email never stops a sale. Code: `api/src/alerts.ts`; browser errors come from a script in `Base.astro`.
+
+**Look at errors.** Error Reporting groups the same error together, with its count, first and last time and stack trace:
+[staging](https://console.cloud.google.com/errors?project=archangx-staging) ·
+[production](https://console.cloud.google.com/errors?project=archangx-website).
+
+**Search the logs** (kept 30 days) in Logs Explorer:
+[staging](https://console.cloud.google.com/logs/query?project=archangx-staging) ·
+[production](https://console.cloud.google.com/logs/query?project=archangx-website). Paste one of these as the query, and
+choose the period at the top:
+
+```
+resource.type="cloud_run_revision" severity>=ERROR          all errors
+jsonPayload.source="website"                                errors in visitors' browsers
+jsonPayload.ticket="MS27-TOR-000123"                          everything logged about one ticket
+jsonPayload.message="order paid"                            purchases
+jsonPayload.message="application received"                  applications
+httpRequest.status>=500                                     requests that failed
+```
+
+Or in a terminal: `gcloud logging read 'severity>=ERROR' --project=archangx-staging --freshness=1d --limit=20`.
+
+**Turn on Slack** (once per environment):
+1. In Slack, create the channels, e.g. `#summit-tickets` and `#website-errors`; for staging, `#staging-alerts` can take both.
+2. At https://api.slack.com/apps: *Create New App* → *From scratch* → *Incoming Webhooks* → on → *Add New Webhook to
+   Workspace*, once per channel. A webhook address is a secret: anyone who has it can post to the channel.
+3. In Cloud Shell: `bash tools/setup_alerts.sh staging` (or `production`). It asks for the two addresses, keeps them in
+   Secret Manager, and sets up the email for when the API stops answering.
+4. In GitHub, add `SLACK=on` to that environment and run *Actions → deploy-gcp → Run workflow* on its branch.
