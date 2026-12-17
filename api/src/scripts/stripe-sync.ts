@@ -1,4 +1,4 @@
-// Makes Stripe match tiers.json: one product and one price per paid tier, found by the tier's lookupKey.
+// Makes Stripe match tiers.json: one product per paid tier, with each of its prices, found by their lookupKey.
 // Run it after changing names or prices in tiers.json, against the sandbox first and the live account later.
 //
 //   npm run stripe:sync                 dry run: lists what would change
@@ -22,10 +22,10 @@ if (live !== process.argv.includes("--live")) {
 
 const stripe = new Stripe(key);
 const paid = tiers.filter(t => t.kind === "paid");
+const allKeys = paid.flatMap(t => t.prices!.map(p => p.lookupKey));
 const found = new Map<string, Stripe.Price>();
-for (let i = 0; i < paid.length; i += 10) { // Stripe takes at most 10 lookup keys a request
-  const keys = paid.slice(i, i + 10).map(t => t.lookupKey!);
-  for (const p of (await stripe.prices.list({ lookup_keys: keys, active: true, expand: ["data.product"], limit: 100 })).data) found.set(p.lookup_key!, p);
+for (let i = 0; i < allKeys.length; i += 10) { // Stripe takes at most 10 lookup keys a request
+  for (const p of (await stripe.prices.list({ lookup_keys: allKeys.slice(i, i + 10), active: true, expand: ["data.product"], limit: 100 })).data) found.set(p.lookup_key!, p);
 }
 
 let changes = 0;
@@ -38,25 +38,21 @@ const plan = async (text: string, run: () => Promise<unknown>) => {
 console.log(`${live ? "LIVE ACCOUNT" : "Test mode"}, ${write ? "writing" : "dry run"}\n`);
 for (const t of paid) {
   const name = `${event.name}: ${t.name}`;
-  const old = found.get(t.lookupKey!);
-  const price = { currency: event.currency, unit_amount: t.price, tax_behavior: "exclusive" as const, lookup_key: t.lookupKey!, transfer_lookup_key: true };
-  if (!old) {
-    await plan(`create "${name}" at ${priceText(t.price)}`, async () => {
-      const product = await stripe.products.create({ name, description: t.summary, metadata: { tierId: t.id } });
-      const p = await stripe.prices.create({ ...price, product: product.id });
-      await stripe.products.update(product.id, { default_price: p.id });
-    });
-    continue;
+  let product = t.prices!.map(p => found.get(p.lookupKey)?.product as Stripe.Product | undefined).find(Boolean);
+  if (!product) {
+    await plan(`create "${name}"`, async () => { product = await stripe.products.create({ name, description: t.summary, metadata: { tierId: t.id } }); });
+  } else if (product.name !== name || product.description !== t.summary) {
+    const { id, name: was } = product;
+    await plan(`rename "${was}" to "${name}"`, () => stripe.products.update(id, { name, description: t.summary, metadata: { tierId: t.id } }));
   }
-  const product = old.product as Stripe.Product;
-  if (product.name !== name || product.description !== t.summary) {
-    await plan(`rename "${product.name}" to "${name}"`, () => stripe.products.update(product.id, { name, description: t.summary, metadata: { tierId: t.id } }));
-  }
-  if (old.unit_amount !== t.price || old.currency !== event.currency || old.tax_behavior !== "exclusive") {
-    await plan(`change "${name}" from ${priceText(old.unit_amount ?? 0)} to ${priceText(t.price)}`, async () => {
-      const p = await stripe.prices.create({ ...price, product: product.id });
-      await stripe.products.update(product.id, { default_price: p.id });
-      await stripe.prices.update(old.id, { active: false });
+  for (const [i, p] of t.prices!.entries()) {
+    const old = found.get(p.lookupKey), label = p.name ?? "Price";
+    if (old && old.unit_amount === p.price && old.currency === event.currency && old.tax_behavior === "exclusive") continue;
+    await plan(`${old ? `change "${name}", ${label}: ${priceText(old.unit_amount ?? 0)} to` : `add "${name}", ${label}:`} ${priceText(p.price)}`, async () => {
+      const made = await stripe.prices.create({ currency: event.currency, unit_amount: p.price, tax_behavior: "exclusive", nickname: p.name,
+        lookup_key: p.lookupKey, transfer_lookup_key: true, product: product!.id });
+      if (i === 0) await stripe.products.update(product!.id, { default_price: made.id });
+      if (old) await stripe.prices.update(old.id, { active: false });
     });
   }
 }

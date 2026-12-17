@@ -32,8 +32,8 @@ export function stripePayments(config: Config): Payments {
       // Ask for the known keys too: a checkout asks for one pass, and must not hide the others from the next buyer
       keys = [...new Set([...keys, ...(cache?.keys ?? [])])];
       const map = new Map<string, { id: string; amount: number; currency: string }>();
-      if (keys.length) {
-        const res = await stripe.prices.list({ lookup_keys: keys, active: true, limit: 100 });
+      for (let i = 0; i < keys.length; i += 10) { // Stripe takes at most 10 lookup keys a request
+        const res = await stripe.prices.list({ lookup_keys: keys.slice(i, i + 10), active: true, limit: 100 });
         for (const p of res.data) if (p.lookup_key && p.unit_amount != null) {
           map.set(p.lookup_key, { id: p.id, amount: p.unit_amount, currency: p.currency });
         }

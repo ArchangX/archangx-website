@@ -37,7 +37,8 @@ export function summitEvent(id: CityId, tiers: TierView[], url: string, image: s
       address: { "@type": "PostalAddress", ...(c.streetAddress ? { streetAddress: c.streetAddress } : {}),
         addressLocality: c.name, addressRegion: c.region, addressCountry: "CA" } },
     organizer: { "@type": "Organization", "@id": organization["@id"], name: organization.name, url: SITE },
-    offers: tiers.filter(t => t.city === id && (t.mode === "free" || t.mode === "paid")).map(t => ({
+    // free passes by application are not offers to everyone
+    offers: tiers.filter(t => t.city === id && t.kind === "paid" && (t.mode === "free" || t.mode === "paid")).map(t => ({
       "@type": "Offer", name: t.name, url: url + "#register", priceCurrency: event.currency.toUpperCase(),
       price: t.mode === "free" || !t.price ? 0 : t.price.amount / 100, availability: "https://schema.org/InStock",
     })),

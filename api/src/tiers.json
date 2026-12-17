@@ -1,5 +1,5 @@
 {
-  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). price: cents, before tax. lookupKey: the Stripe Price that is charged. salesStart, salesEnd, freeUntil: whole days, Toronto time, last day included. cities: when a venue is confirmed, update `venue` and add `venueName` and `streetAddress` (search engines show them). staffTickets: tickets that staff create for this city count against this tier's seats. Never change the id or lookupKey of a tier that has been sold. PRICES, SEATS AND DATES ARE PLACEHOLDERS (2026-12-16) until the business confirms them.",
+  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). prices: in order; `price` in cents, before tax; `until`: last day of that price, Toronto time; `lookupKey`: the Stripe Price that is charged. salesStart, salesEnd, freeUntil: whole days, Toronto time, last day included. review: staff approve each ticket. deposit: refunded at check-in. online: no seat, badge or door check-in. formerIds: ids of older tiers whose tickets now count as this pass. cities: when a venue is confirmed, update `venue` and add `venueName` and `streetAddress` (search engines show them). staffTickets: tickets that staff create for this city count against this tier's seats. Never change the id or lookupKey of a tier that has been sold. Passes, prices and price dates: pricing recommendation of 2026-12-16. SEATS ARE PLACEHOLDERS, except the VIP ones, until the business confirms them.",
   "event": {
     "id": "ms27",
     "code": "MS27",
@@ -32,88 +32,283 @@
   "days": {
     "conference": "Day 1 conference",
     "hackathon": "Day 2 hackathon on site",
-    "workshops": "Day 2 workshops"
+    "workshops": "Day 2 workshops",
+    "conference-online": "Day 1 conference online",
+    "hackathon-online": "Day 2 hackathon online"
   },
   "tiers": [
     {
-      "id": "early-toronto",
+      "id": "vip-toronto",
       "city": "toronto",
       "kind": "paid",
-      "name": "Early bird pass, Toronto",
-      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "summit2027-summit-early-bird-toronto",
-      "price": 69500,
+      "name": "VIP Executive pass, Toronto",
+      "summary": "Everything in the Professional pass, plus the CEO dinner, a private demo, 1:1 meetings and the VIP lounge.",
+      "prices": [
+        { "name": "Early bird", "price": 179500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-toronto" },
+        { "name": "Standard", "price": 219500, "until": "2027-05-31", "lookupKey": "summit2027-vip-standard-toronto" },
+        { "name": "Final", "price": 249500, "lookupKey": "summit2027-vip-final-toronto" }
+      ],
       "salesStart": "2027-01-01",
-      "salesEnd": "2027-03-31",
-      "capacity": 100,
+      "capacity": 40,
       "maxPerOrder": 10,
       "review": false,
-      "days": [
-        "conference",
-        "workshops",
-        "hackathon"
-      ],
-      "paymentLink": ""
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "investor-toronto",
+      "city": "toronto",
+      "kind": "free",
+      "name": "Investor pass, Toronto",
+      "summary": "Free, by application, for venture capital, family offices, limited partners and corporate venture, with everything in the VIP Executive pass.",
+      "salesStart": "2027-01-01",
+      "capacity": 40,
+      "review": true,
+      "days": ["conference", "workshops", "hackathon"]
     },
     {
       "id": "pass-toronto",
       "city": "toronto",
       "kind": "paid",
-      "name": "Standard pass, Toronto",
-      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "summit2027-summit-standard-toronto",
-      "price": 89500,
+      "name": "Professional pass, Toronto",
+      "summary": "Opening keynote, ten panels and the exhibition on Day 1, workshops and hackathon on Day 2, lunch and the evening celebration.",
+      "formerIds": ["early-toronto"],
+      "prices": [
+        { "name": "Early bird", "price": 79500, "until": "2027-03-31", "lookupKey": "summit2027-professional-early-bird-toronto" },
+        { "name": "Standard", "price": 109500, "until": "2027-05-31", "lookupKey": "summit2027-professional-standard-toronto" },
+        { "name": "Final", "price": 129500, "lookupKey": "summit2027-professional-final-toronto" }
+      ],
       "freeUntil": "2026-12-31",
       "capacity": 150,
       "maxPerOrder": 10,
       "review": false,
       "staffTickets": true,
-      "days": [
-        "conference",
-        "workshops",
-        "hackathon"
-      ],
-      "paymentLink": ""
+      "days": ["conference", "workshops", "hackathon"]
     },
     {
-      "id": "early-montreal",
-      "city": "montreal",
+      "id": "government-toronto",
+      "city": "toronto",
       "kind": "paid",
-      "name": "Early bird pass, Montreal",
-      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "summit2027-summit-early-bird-montreal",
-      "price": 69500,
+      "name": "Government and public agency pass, Toronto",
+      "summary": "For staff of governments and public agencies; free for invited officials and for wildfire and emergency agencies (contact us). Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "price": 39500, "lookupKey": "summit2027-government-toronto" }
+      ],
       "salesStart": "2027-01-01",
-      "salesEnd": "2027-04-30",
-      "capacity": 100,
+      "capacity": 40,
       "maxPerOrder": 10,
       "review": false,
-      "days": [
-        "conference",
-        "workshops",
-        "hackathon"
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "startup-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Startup pass, Toronto",
+      "summary": "For companies under 5 years old with fewer than 50 staff. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "name": "Early bird", "price": 39500, "until": "2027-03-31", "lookupKey": "summit2027-startup-early-bird-toronto" },
+        { "name": "Standard", "price": 49500, "lookupKey": "summit2027-startup-standard-toronto" }
       ],
-      "paymentLink": ""
+      "salesStart": "2027-01-01",
+      "capacity": 40,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "academic-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Academic and researcher pass, Toronto",
+      "summary": "For university staff and researchers, with a poster submission. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "price": 29500, "lookupKey": "summit2027-academic-toronto" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 40,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "workshops-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Workshops pass, Toronto",
+      "summary": "Day 2 only: the workshops on the Metatron stack.",
+      "prices": [
+        { "price": 39500, "lookupKey": "summit2027-workshops-toronto" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 40,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["workshops"]
+    },
+    {
+      "id": "student-toronto",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Student pass, Toronto",
+      "summary": "For students, in person; the price is a deposit, refunded when you check in. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "price": 4900, "lookupKey": "summit2027-student-toronto" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 50,
+      "maxPerOrder": 10,
+      "review": false,
+      "deposit": true,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "student-online-toronto",
+      "city": "toronto",
+      "kind": "free",
+      "name": "Student online pass, Toronto",
+      "summary": "Free for students with a university email: the Day 1 conference and the Day 2 hackathon, online.",
+      "salesStart": "2027-01-01",
+      "capacity": 500,
+      "review": true,
+      "online": true,
+      "days": ["conference-online", "hackathon-online"]
+    },
+    {
+      "id": "vip-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "VIP Executive pass, Montreal",
+      "summary": "Everything in the Professional pass, plus the CEO dinner, a private demo, 1:1 meetings and the VIP lounge.",
+      "prices": [
+        { "name": "Early bird", "price": 119500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-montreal" },
+        { "name": "Standard", "price": 134500, "until": "2027-06-30", "lookupKey": "summit2027-vip-standard-montreal" },
+        { "name": "Final", "price": 149500, "lookupKey": "summit2027-vip-final-montreal" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 15,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "investor-montreal",
+      "city": "montreal",
+      "kind": "free",
+      "name": "Investor pass, Montreal",
+      "summary": "Free, by application, for venture capital, family offices, limited partners and corporate venture, with everything in the VIP Executive pass.",
+      "salesStart": "2027-01-01",
+      "capacity": 15,
+      "review": true,
+      "days": ["conference", "workshops", "hackathon"]
     },
     {
       "id": "pass-montreal",
       "city": "montreal",
       "kind": "paid",
-      "name": "Standard pass, Montreal",
-      "summary": "Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
-      "lookupKey": "summit2027-summit-standard-montreal",
-      "price": 89500,
+      "name": "Professional pass, Montreal",
+      "summary": "Opening keynote, ten panels and the exhibition on Day 1, workshops and hackathon on Day 2, lunch and the evening celebration.",
+      "formerIds": ["early-montreal"],
+      "prices": [
+        { "name": "Early bird", "price": 49500, "until": "2027-03-31", "lookupKey": "summit2027-professional-early-bird-montreal" },
+        { "name": "Standard", "price": 69500, "until": "2027-06-30", "lookupKey": "summit2027-professional-standard-montreal" },
+        { "name": "Final", "price": 79500, "lookupKey": "summit2027-professional-final-montreal" }
+      ],
       "freeUntil": "2026-12-31",
-      "capacity": 150,
+      "capacity": 100,
       "maxPerOrder": 10,
       "review": false,
       "staffTickets": true,
-      "days": [
-        "conference",
-        "workshops",
-        "hackathon"
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "government-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Government and public agency pass, Montreal",
+      "summary": "For staff of governments and public agencies; free for invited officials (contact us). Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "price": 29500, "lookupKey": "summit2027-government-montreal" }
       ],
-      "paymentLink": ""
+      "salesStart": "2027-01-01",
+      "capacity": 30,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "startup-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Startup pass, Montreal",
+      "summary": "For companies under 5 years old with fewer than 50 staff. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "name": "Early bird", "price": 29500, "until": "2027-03-31", "lookupKey": "summit2027-startup-early-bird-montreal" },
+        { "name": "Standard", "price": 34500, "lookupKey": "summit2027-startup-standard-montreal" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 30,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "academic-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Academic and researcher pass, Montreal",
+      "summary": "For university staff and researchers, with a poster submission. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "name": "Early bird", "price": 14500, "until": "2027-03-31", "lookupKey": "summit2027-academic-early-bird-montreal" },
+        { "name": "Standard", "price": 19500, "lookupKey": "summit2027-academic-standard-montreal" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 30,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "workshops-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Workshops pass, Montreal",
+      "summary": "Day 2 only: the workshops on the Metatron stack.",
+      "prices": [
+        { "price": 24500, "lookupKey": "summit2027-workshops-montreal" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 30,
+      "maxPerOrder": 10,
+      "review": false,
+      "days": ["workshops"]
+    },
+    {
+      "id": "student-montreal",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Student pass, Montreal",
+      "summary": "For students, in person; the price is a deposit, refunded when you check in. Day 1 conference and exhibition, Day 2 workshops and hackathon, and the evening celebration.",
+      "prices": [
+        { "price": 2900, "lookupKey": "summit2027-student-montreal" }
+      ],
+      "salesStart": "2027-01-01",
+      "capacity": 50,
+      "maxPerOrder": 10,
+      "review": false,
+      "deposit": true,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "student-online-montreal",
+      "city": "montreal",
+      "kind": "free",
+      "name": "Student online pass, Montreal",
+      "summary": "Free for students with a university email: the Day 1 conference and the Day 2 hackathon, online.",
+      "salesStart": "2027-01-01",
+      "capacity": 500,
+      "review": true,
+      "online": true,
+      "days": ["conference-online", "hackathon-online"]
     }
   ],
   "personalEmailDomains": [

@@ -10,7 +10,7 @@ import { buildDate, fromPrice, passesFree } from "../data/tickets";
 const free = passesFree(buildDate());
 const description = free
   ? "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Register free until 31 December 2026 with your work or university email."
-  : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Summit passes from " + fromPrice + ", including the workshops, the hackathon and the evening celebration.";
+  : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Professional passes from " + fromPrice() + ", including the workshops, the hackathon and the evening celebration.";
 ---
 <Base title={"Metatron Summit 2027: Space Data Centre Conference — ArchangX"} description={description} path="summit-2027.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" ogDescription={"Toronto 21–22 June and Montreal 14–15 July 2027: data centres in orbit, the Metatron digital twin live, ten panels, workshops and a hackathon with Metatron agents."} nav="summit-2027.html">
 <div class="wrap page-hero">
@@ -19,8 +19,8 @@ const description = free
   <h1>Metatron Summit: data centres <span class="flame-text">in orbit</span></h1>
   <p>Two days on the stack that puts data centres in orbit and the wildfire mission that proves it: a live digital twin demonstration, ten panels, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. Held twice, in Toronto and in Montreal, with the same programme. Venues to be announced.</p>
   {free
-    ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at {fromPrice}. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
-    : <div class="notice"><b>Tickets</b><p>Summit passes start at {fromPrice} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Promo codes for partners and groups are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
+    ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Professional passes will start at {fromPrice()} plus tax. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
+    : <div class="notice"><b>Tickets</b><p>Professional passes start at {fromPrice()} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Public agencies, startups, researchers and students pay less. Promo codes for partners and groups are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
   <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled && !free ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
 </div>
 
@@ -83,7 +83,7 @@ const description = free
       <div class="card"><span class="tag">Challenge</span><h3>Troubleshoot</h3><p>We inject faults into the digital twin (power, heat, links, data, security). Use the Metatron agents to find the root cause, explain it and propose a safe fix. Agents recommend; people decide.</p></div>
       <div class="card"><span class="tag">Challenge</span><h3>Build</h3><p>Develop an application that runs on the Metatron data centre, for example wildfire detection, Arctic early warning, energy dispatch, data that survives dropped links, or zero-trust security.</p></div>
       <div class="card"><span class="tag">Awards</span><h3>Awards</h3><p>Awards for the winning teams in each challenge, plus a people's choice award. Prize details to be announced.</p></div>
-      <div class="card"><span class="tag">On site or online</span><h3>Who can take part</h3><p>Open to everyone with a Summit pass, on site in Toronto or Montréal. Teams of one to five. You will receive access to the digital twin and the agent toolkit before the event, with a briefing and mentor office hours.</p></div>
+      <div class="card"><span class="tag">On site or online</span><h3>Who can take part</h3><p>Open to everyone with a pass for both days, on site in Toronto or Montréal, and online to students with a university email, free of charge. Teams of one to five. You will receive access to the digital twin and the agent toolkit before the event, with a briefing and mentor office hours.</p></div>
     </div>
   </div>
 </section>

@@ -29,9 +29,9 @@ const service = new TicketService({ config, store, payments, mailer: makeMailer(
 const links = new Map<string, string>(); // payment link URL -> id
 for await (const pl of payments.stripe.paymentLinks.list({ limit: 100 })) links.set(pl.url, pl.id);
 
-for (const tier of tiers.filter(t => t.paymentLink)) {
-  const linkId = links.get(tier.paymentLink!);
-  if (!linkId) { console.warn(`${tier.id}: no Stripe Payment Link with URL ${tier.paymentLink}`); continue; }
+for (const [tier, url] of tiers.flatMap(t => (t.prices ?? []).flatMap(p => (p.paymentLink ? [[t, p.paymentLink] as const] : [])))) {
+  const linkId = links.get(url);
+  if (!linkId) { console.warn(`${tier.id}: no Stripe Payment Link with URL ${url}`); continue; }
   for await (const s of payments.stripe.checkout.sessions.list({ payment_link: linkId, status: "complete", limit: 100, expand: ["data.payment_intent.latest_charge"] })) {
     if (s.payment_status === "unpaid") continue;
     const pi = s.payment_intent && typeof s.payment_intent !== "string" ? s.payment_intent : null;

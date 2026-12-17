@@ -22,3 +22,11 @@ it("a checkout for one pass does not hide the prices of the others", async () =>
   expect((await payments.prices(["a"])).has("b")).toBe(true); // refreshed, still with every pass
   expect(list).toHaveBeenCalledTimes(3);
 });
+
+it("asks Stripe for at most 10 lookup keys at a time", async () => {
+  const payments = stripePayments(loadConfig({ STRIPE_SECRET_KEY: "sk_test_fake" }));
+  const list = vi.spyOn(payments.stripe.prices, "list").mockImplementation(((q: { lookup_keys: string[] }) =>
+    Promise.resolve({ data: q.lookup_keys.map(k => ({ id: "price_" + k, lookup_key: k, unit_amount: 100, currency: "cad" })) })) as never);
+  expect((await payments.prices(Array.from({ length: 14 }, (_, i) => "k" + i))).size).toBe(14);
+  expect(list.mock.calls.map(c => (c[0] as { lookup_keys: string[] }).lookup_keys.length)).toEqual([10, 4]);
+});

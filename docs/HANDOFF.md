@@ -5,16 +5,16 @@ For whoever continues this work, person or Claude session. Read this first, then
 [DECISIONS.md](DECISIONS.md).
 
 ## Update, 2026-12-16 (replaces anything below that disagrees)
-- **Tickets:** early bird (CA$695) and standard (CA$895) per city, all set in `api/src/tiers.json`. **Placeholders**: the
-  business will send the final prices and products. How to change them: TICKETING.md §1.
-- **Stripe:** the sandbox has the four products, test Payment Links and the codes `TEST20` and `TEST100`. Nothing in live
+- **Tickets (2026-12-17):** nine passes per city with price steps, from the pricing recommendation (decision D15, table in
+  TICKETING.md §1). Seats are placeholders, except the VIP ones.
+- **Stripe:** the sandbox has a product for each of the 14 paid passes, with all 25 prices (2026-12-17), and the codes `TEST20` and `TEST100`. Nothing in live
   mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Branches:** feature → staging → main, by pull request.
 - **Search engines:** sitemap, `robots.txt` and structured data on the live site only; staging stays hidden (SEO.md).
 - **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
   `archangx-staging`, live with ticketing at https://staging.archangx.com (emails go out through Gmail (`MAIL_USER=sharabiani@archangx.com`), only to @archangx.com addresses; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
 - **Database:** Firestore confirmed as the recommendation: free at this size, while Cloud SQL has no free tier.
-- **When the prices are final:** also update the Luma texts in `docs/events/` (and on Luma); they still say CA$2,499.
+- **Luma:** the texts in `docs/events/` have the new prices; copy them to Luma.
 - **Before 31 December:** `main` must be updated, or the live page keeps offering free registration after 1 January.
 
 ## Where things stand
@@ -52,6 +52,7 @@ For whoever continues this work, person or Claude session. Read this first, then
 | 1 January | Phase 0: Stripe Payment Links, no backend |
 | Scope (2026-12-15) | Only **two events**: Summit Toronto and Summit Montreal 2027. No later events planned for this system |
 | Receipts (2026-12-15) | **A receipt is enough; no company invoices.** Done: no `invoice_creation` or tax-ID collection; the order confirmation links Stripe's receipt; the purchase-order path is removed |
+| Passes and prices (2026-12-17) | Done: the pricing recommendation's tables, decision D15. Replaces the next row |
 | No free passes (2026-12-15) | Done: only the two paid passes are in `tiers.json`; discounts through Stripe **promo codes**. The hackathon is included in the pass; there is no online tier. Free registration until 31 December stays (`freeUntil`), as the live site promises |
 | Approach (2026-12-15) | **The full system on this branch**, with badges (decision D14). Eventbrite, Luma Plus and Payment Links alone were compared and rejected |
 | Badges (2026-12-15) | Done: see "Where things stand" and TICKETING.md §1 and §6 |
@@ -62,8 +63,10 @@ Ask about these before building anything that depends on them. When one is answe
 taken with the user" and remove it here.
 
 **Needed before tickets go on sale**
-1. **Prices, seats, sale dates and products.** CA$695 early bird and CA$895 standard are placeholders in
-   `api/src/tiers.json`; the real ones were promised. Then run `npm run stripe:sync` and update the Luma texts.
+1. **Seats** for every pass except VIP (`capacity` in `api/src/tiers.json`). Also: what the reduced passes include (assumed:
+   both days and the evening), whether online students may join the hackathon on site (assumed: online only), and the
+   end of free passes for Telesat and MDA Space staff, which the live site still promises for 2027.
+   Wanted or not: buy 4, get the 5th free, and 20% off for both cities (recommended, not built).
 2. **Refund and cancellation policy.** None is written. Buyers look for it: once there is one, add it to "Before you
    book" on the city pages (`summit-2027-[city].astro`) and to the checkout. Stripe keeps its fee on refunds.
 3. **Taxes.** The accountant confirms the rates (Ontario HST 13%; Quebec GST 5% + QST 9.975%), the GST/HST and QST

@@ -9,7 +9,7 @@ import { CHECKOUT_MINUTES, type Payments } from "./payments.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
 import { ics, qrPng, qrSvg } from "./ticket-media.js";
-import { cities, days as dayNames, displayPrice, emailProblem, event, eventStarted, getTier, isEmail, saleMode, staffTier, tiers, type Tier } from "./tiers.js";
+import { cities, currentPrice, days as dayNames, displayPrice, emailProblem, event, eventStarted, getTier, isEmail, priceNote, saleMode, staffTier, tierIds, tiers, type Tier } from "./tiers.js";
 import { ACTIVE, BADGE_KINDS, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
@@ -83,16 +83,16 @@ export class TicketService {
   // ---- public: tiers, checkout, registration -------------------------------------------------------------
 
   async listTiers() {
-    const keys = tiers.filter(t => t.lookupKey).map(t => t.lookupKey!);
+    const keys = tiers.flatMap(t => currentPrice(t, this.now)?.lookupKey ?? []);
     const prices = await this.d.payments.prices(keys).catch(() => new Map());
     return Promise.all(tiers.map(async t => {
       const inv = await this.d.store.inventory(t.id);
-      const price = t.lookupKey ? prices.get(t.lookupKey) : undefined;
+      const price = prices.get(currentPrice(t, this.now)?.lookupKey ?? "");
       return {
         id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
-        kind: t.kind, mode: saleMode(t, this.now), displayPrice: displayPrice(t),
+        kind: t.kind, mode: saleMode(t, this.now), displayPrice: displayPrice(t, this.now), priceNote: priceNote(t, this.now),
         price: price ? { amount: price.amount, currency: price.currency } : null,
-        freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null, emailDomains: t.emailDomains ?? [], review: t.review,
+        freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null, emailDomains: t.emailDomains ?? [], review: t.review, online: !!t.online,
         maxPerOrder: t.maxPerOrder ?? 1, days: t.days.map(id => ({ id, label: dayNames[id] })),
         remaining: Math.max(0, t.capacity - inv.sold - inv.held),
       };
@@ -127,8 +127,8 @@ export class TicketService {
       if (await this.hasTicket(tier.city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[tier.city].name}.`);
     }
 
-    const prices = await this.d.payments.prices([tier.lookupKey!]);
-    const price = prices.get(tier.lookupKey!);
+    const { lookupKey } = currentPrice(tier, this.now)!;
+    const price = (await this.d.payments.prices([lookupKey])).get(lookupKey);
     if (!price) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
 
     const ts = now();
@@ -174,8 +174,8 @@ export class TicketService {
 
   /** One pass per person and city, whichever type it is. */
   private async hasTicket(city: string, email: string): Promise<boolean> {
-    for (const t of tiers.filter(x => x.city === city)) if (await this.d.store.findActiveTicket(t.id, email)) return true;
-    return false;
+    const ids = tiers.filter(t => t.city === city).flatMap(tierIds);
+    return (await Promise.all(ids.map(id => this.d.store.findActiveTicket(id, email)))).some(Boolean);
   }
 
   private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete">): NewTicket {
@@ -256,6 +256,7 @@ export class TicketService {
     // a full refund from the Stripe Dashboard cancels every ticket still active on the order
     let n = 0;
     for (const t of await this.d.store.ticketsForOrder(order.id)) {
+      if (t.checkedInAt && getTier(t.tierId)?.deposit) continue; // the deposit went back at the door; the ticket stays valid
       const done = await this.d.store.setTicketStatus(t.id, ACTIVE, "refunded", { statusReason: "Refunded in full" });
       if (done) {
         n++;
@@ -313,7 +314,8 @@ export class TicketService {
     return {
       number: t.number, status: t.status, tier: tier.name,
       // the code inside the QR, shown under it so staff can type it if a scan fails
-      checkinCode: t.status === "approved" ? t.checkinCode : null, city: city.name, dates: city.dates, venue: city.venue,
+      checkinCode: t.status === "approved" && !tier.online ? t.checkinCode : null, city: city.name, dates: city.dates,
+      venue: T.venueOf(t), online: !!tier.online,
       attendee: t.attendee, detailsComplete: t.detailsComplete, checkedIn: !!t.checkedInAt,
       days: tier.days.map(id => ({ id, label: dayNames[id] })),
       canEditEmail: (t.source === "backfill" || t.source === "staff") && !t.detailsComplete,
@@ -410,12 +412,28 @@ export class TicketService {
       ? { ticket: found, result: "wrong_city" as const }
       : await this.d.store.checkIn(code, now());
     return {
-      result,
+      result, deposit: ticket && result === "ok" ? await this.returnDeposit(ticket) : null,
       ticket: ticket ? { number: ticket.number, name: ticket.attendee.name, organization: ticket.attendee.organization,
         tier: getTier(ticket.tierId)?.name, city: ticket.city, status: ticket.status, checkedInAt: ticket.checkedInAt,
         days: ticket.attendee.days ?? [], notes: ticket.attendee.notes ?? "" } : null,
       badge: ticket && ticket.status === "approved" ? await this.badgeView(ticket) : null,
     };
+  }
+
+  /** Refunds a deposit at check-in. The attendee is let in either way; a failed refund is shown to staff. */
+  private async returnDeposit(t: Ticket): Promise<"refunded" | "failed" | null> {
+    if (!getTier(t.tierId)?.deposit || !t.amountPaid || !t.orderId) return null;
+    try {
+      const order = await this.d.store.getOrder(t.orderId);
+      if (!order?.paymentIntentId) throw new Error("no payment to refund");
+      await this.d.payments.refund(order.paymentIntentId, t.amountPaid, `Ticket ${t.number}: deposit returned at check-in`);
+    } catch (e) {
+      console.error(`deposit of ticket ${t.number} not refunded:`, (e as Error).message);
+      return "failed";
+    }
+    // nothing is left to refund if the ticket is cancelled later
+    await this.d.store.updateTicket(t.id, { amountPaid: 0, statusReason: "Deposit returned at check-in" });
+    return "refunded";
   }
 
   /**
@@ -467,7 +485,7 @@ export class TicketService {
 
   /** Badges to print: confirmed tickets of one city (or the given ids), sorted by name; `unprinted` = not printed since the last change. */
   async badges(q: { city?: string; ids?: string[]; unprinted?: boolean }) {
-    let list = (await this.d.store.listTickets()).filter(t => t.status === "approved");
+    let list = (await this.d.store.listTickets()).filter(t => t.status === "approved" && !getTier(t.tierId)?.online);
     if (q.ids?.length) list = list.filter(t => q.ids!.includes(t.id));
     else {
       if (q.city) list = list.filter(t => t.city === q.city);
@@ -488,7 +506,7 @@ export class TicketService {
     const [tickets, orders] = await Promise.all([this.d.store.listTickets(), this.d.store.listOrders()]);
     const byTier = await Promise.all(tiers.map(async t => {
       const inv = await this.d.store.inventory(t.id);
-      const mine = tickets.filter(x => x.tierId === t.id);
+      const mine = tickets.filter(x => tierIds(t).includes(x.tierId));
       const count = (s: string) => mine.filter(x => x.status === s).length;
       return { id: t.id, name: t.name, capacity: t.capacity, sold: inv.sold, held: inv.held,
         pending: count("pending_review"), approved: count("approved"), checkedIn: mine.filter(x => x.checkedInAt).length,
@@ -574,9 +592,8 @@ export class TicketService {
 
   private async sendTicket(t: Ticket, kind: "ticket" | "reminder-1" | "reminder-7" = "ticket") {
     const r = T.ticketEmail(this.d.config.siteUrl, t, kind === "ticket" ? "ticket" : "reminder");
-    const qr = await qrPng(t);
     await this.send(t, kind === "ticket" ? "ticket" : kind, r, {
-      inline: [{ cid: "qr", filename: `${t.number}.png`, contentType: "image/png", data: qr }],
+      inline: getTier(t.tierId)?.online ? [] : [{ cid: "qr", filename: `${t.number}.png`, contentType: "image/png", data: await qrPng(t) }],
       attachments: [{ filename: `${event.code}-${t.city}.ics`, contentType: "text/calendar; charset=UTF-8; method=PUBLISH",
         data: Buffer.from(ics(t, T.manageUrl(this.d.config.siteUrl, t)), "utf8") }],
     });

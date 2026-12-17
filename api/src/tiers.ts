@@ -5,18 +5,36 @@ import data from "./tiers.json" with { type: "json" };
 export type DayId = keyof typeof data.days;
 export type CityId = keyof typeof data.cities;
 
+/** One price of a paid tier, e.g. early bird. They follow each other: each one ends on its `until` day. */
+export interface Price {
+  /** "Early bird", "Standard", "Final"; not set when the tier has a single price. */
+  name?: string;
+  /** Cents, before tax. What the site shows until it has Stripe's price; `npm run stripe:sync` sets Stripe to match. */
+  price: number;
+  /** Last day of this price (event time zone); the last price has none. */
+  until?: string;
+  lookupKey: string;
+  /** Phase 0 Stripe Payment Link, shown when the API is not deployed. */
+  paymentLink?: string;
+}
+
 export interface Tier {
   id: string;
   city: CityId;
   kind: "paid" | "free";
   name: string;
   summary: string;
-  /** Cents, before tax. What the site shows until it has Stripe's price; `npm run stripe:sync` sets Stripe to match. */
-  price: number;
+  /** Paid tiers only, in order. */
+  prices?: Price[];
   capacity: number;
   review: boolean;
   days: DayId[];
-  lookupKey?: string;
+  /** Tiers no longer sold whose tickets count as this one. */
+  formerIds?: string[];
+  /** What was paid is refunded when the attendee checks in. */
+  deposit?: boolean;
+  /** Attended online: no badge, and no QR code for the door. */
+  online?: boolean;
   /** Paid tiers only: registration stays free until the end of this day (event time zone). */
   freeUntil?: string;
   maxPerOrder?: number;
@@ -28,8 +46,6 @@ export interface Tier {
   salesEnd?: string;
   /** Tickets staff create for this city count against this tier's seats. */
   staffTickets?: boolean;
-  /** Phase 0 Stripe Payment Link, shown when the API is not deployed. */
-  paymentLink?: string;
 }
 
 export const event = data.event;
@@ -41,13 +57,35 @@ export const tiers = data.tiers as Tier[];
 export function priceText(cents: number): string {
   return "CA$" + (cents / 100).toLocaleString("en-CA", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 }
-export const displayPrice = (tier: Tier) => (tier.kind === "free" ? "Free" : `${priceText(tier.price)} + tax`);
+
+/** The price charged at `now`, or undefined for a free tier. */
+export const currentPrice = (tier: Tier, now = new Date()): Price | undefined =>
+  tier.prices?.find(p => !p.until || now < endOfDay(p.until)) ?? tier.prices?.at(-1);
+
+export const displayPrice = (tier: Tier, now = new Date()) => {
+  const p = currentPrice(tier, now);
+  return p ? `${priceText(p.price)} + tax` : "Free";
+};
+
+/** "30 March" */
+export const dayText = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** What the pass costs later: "Early bird until 31 March, then CA$1,095 until 31 May, then CA$1,295"; empty when the price stays. */
+export function priceNote(tier: Tier, now = new Date()): string {
+  const p = currentPrice(tier, now);
+  if (!p?.until) return "";
+  const later = tier.prices!.slice(tier.prices!.indexOf(p) + 1).map(n => `, then ${priceText(n.price)}${n.until ? ` until ${dayText(n.until)}` : ""}`);
+  return `${p.name} until ${dayText(p.until)}${later.join("")}`;
+}
 
 /** The tier whose seats staff-created tickets use. */
 export const staffTier = (city: string) => tiers.find(t => t.city === city && t.staffTickets) ?? tiers.find(t => t.city === city);
 
+/** The tier's id, and the ids its older tickets may carry. */
+export const tierIds = (t: Tier) => [t.id, ...(t.formerIds ?? [])];
+
 export function getTier(id: string): Tier | undefined {
-  return tiers.find(t => t.id === id);
+  return tiers.find(t => tierIds(t).includes(id));
 }
 
 /** The instant a date (YYYY-MM-DD) ends in the event's time zone (Toronto: UTC-5 in winter, UTC-4 in summer). */
