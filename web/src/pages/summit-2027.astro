@@ -1,25 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
-import RegisterDialog from "../components/RegisterDialog.astro";
-import TicketPicker from "../components/TicketPicker";
+import Crumbs from "../components/Crumbs.astro";
+import SummitTickets from "../components/SummitTickets.astro";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, passesFree, paymentLinks, tierViews } from "../data/tickets";
+import { buildDate, fromPrice, passesFree } from "../data/tickets";
 
 // Built every night (deploy workflow), so the page switches from "free until 31 December" to paid passes by itself.
 // BUILD_DATE=2027-01-02 npm run build previews the page as it will look on that day.
-const now = buildDate();
-const free = passesFree(now);
-const views = tierViews(now).filter(t => t.mode === "free" || t.mode === "paid");
-const fromDate = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-const priceLabel = (t: (typeof views)[number]) =>
-  t.mode === "free" ? (t.kind === "paid" && t.freeUntil ? `Free until ${fromDate(t.freeUntil)}, then ${t.displayPrice}` : "Free") : t.displayPrice;
+const free = passesFree(buildDate());
 const description = free
   ? "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Register free until 31 December 2026 with your work or university email."
   : "Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July: data centres in orbit, a live digital twin demonstration, ten panels, workshops and a hackathon with Metatron agents. Summit passes from " + fromPrice + ", including the workshops, the hackathon and the evening celebration.";
 ---
-<Base title={"Metatron Summit 2027 — ArchangX"} description={description} path="summit-2027.html" ogDescription={"Toronto 21–22 June and Montreal 14–15 July 2027: data centres in orbit, the Metatron digital twin live, ten panels, workshops and a hackathon with Metatron agents."} nav="summit-2027.html">
+<Base title={"Metatron Summit 2027: Space Data Centre Conference — ArchangX"} description={description} path="summit-2027.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" ogDescription={"Toronto 21–22 June and Montreal 14–15 July 2027: data centres in orbit, the Metatron digital twin live, ten panels, workshops and a hackathon with Metatron agents."} nav="summit-2027.html">
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / <a href="exhibitions.html">Exhibitions</a> / Metatron Summit 2027</div>
+  <Crumbs here="Metatron Summit 2027" trail={[{ href: "exhibitions.html", label: "Exhibitions" }]} />
   <span class="eyebrow">Toronto 21–22 June · Montreal 14–15 July 2027</span>
   <h1>Metatron Summit: data centres <span class="flame-text">in orbit</span></h1>
   <p>Two days on the stack that puts data centres in orbit and the wildfire mission that proves it: a live digital twin demonstration, ten panels, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. Held twice, in Toronto and in Montreal, with the same programme. Venues to be announced.</p>
@@ -32,9 +27,11 @@ const description = free
 <section class="block">
   <div class="wrap two">
     <div class="head"><span class="eyebrow">Toronto · June 2027</span><h2>Mon 21 – Tue 22 June</h2>
-      <p>Conference and exhibition on Monday 21 June, National Indigenous Peoples Day; hackathon and workshops on Tuesday 22 June. Venue to be announced.</p></div>
+      <p>Conference and exhibition on Monday 21 June, National Indigenous Peoples Day; hackathon and workshops on Tuesday 22 June. Venue to be announced.</p>
+      <p><a href="summit-2027-toronto.html">Metatron Summit in Toronto: programme and passes</a></p></div>
     <div class="head"><span class="eyebrow">Montreal · July 2027</span><h2>Wed 14 – Thu 15 July</h2>
-      <p>Conference and exhibition on Wednesday 14 July; hackathon and workshops on Thursday 15 July. Venue to be announced.</p></div>
+      <p>Conference and exhibition on Wednesday 14 July; hackathon and workshops on Thursday 15 July. Venue to be announced.</p>
+      <p><a href="summit-2027-montreal.html">Metatron Summit in Montreal: programme and passes</a></p></div>
   </div>
 </section>
 
@@ -106,30 +103,5 @@ const description = free
   </div>
 </section>
 
-<section class="block night" id="register">
-  <div class="wrap">
-    <div class="head"><span class="tag">{free ? "Registration" : "Tickets"}</span><h2>{free ? "Register with your work email" : "Passes and registration"}</h2>
-      {free
-        ? <p>Registration is free for everyone until 31 December 2026. Register with a work or university email; personal addresses (Gmail, Outlook, Yahoo and similar) are not accepted. From 1 January 2027, Summit passes start at {fromPrice} plus tax, with promo codes for partners and groups, and sponsors get exhibition space. We review each registration and confirm by email.</p>
-        : <p>Summit passes start at {fromPrice} plus tax and include both days (conference and exhibition, workshops and hackathon) and the evening celebration. Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Enter promo codes on the payment page; Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>}
-    </div>
-    {apiEnabled
-      ? <TicketPicker client:load initial={views} />
-      : <div class="cards tier-cards">{views.map(t => (
-          <div class="card tier">
-            <span class="tag">{t.cityName} · {t.dates}</span>
-            <h3>{t.name}</h3>
-            <p class="price">{priceLabel(t)}</p>
-            <p>{t.summary}</p>
-            {t.mode === "paid"
-              ? (paymentLinks[t.id]
-                  ? <a class="btn" href={paymentLinks[t.id]}>Buy pass</a>
-                  : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent("Summit pass: " + t.name)}`}>Contact us to buy</a>)
-              : <button class="btn" type="button" data-open-register data-pass={t.name} data-city={t.cityName}>Register</button>}
-          </div>))}
-        </div>}
-  </div>
-</section>
-
-{!apiEnabled && <RegisterDialog free={free} />}
+<SummitTickets />
 </Base>

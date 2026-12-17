@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 import { apiEnabled } from "../lib/api";
 // The policy must describe what the site really does (CLAUDE.md). With the tickets API deployed (PUBLIC_API_BASE set
 // at build time) registrations and tickets are kept on Google Cloud instead of being emailed through FormSubmit, so
@@ -8,7 +9,7 @@ const updated = apiEnabled ? "1&nbsp;January&nbsp;2027" : "24&nbsp;November&nbsp
 ---
 <Base title={"Privacy policy — ArchangX"} description={"How ArchAngX Corp. collects, uses, shares and protects personal information from its website, event registrations, ticket sales and LinkedIn forms, and how to exercise your rights."} path="privacy.html" ogDescription={"How ArchAngX Corp. collects, uses, shares and protects personal information, and how to exercise your rights."}>
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / Privacy policy</div>
+  <Crumbs here="Privacy policy" />
   <span class="eyebrow">Privacy</span>
   <h1>Privacy <span class="flame-text">policy</span></h1>
   <p>How ArchAngX Corp. (“ArchangX”, “we”) collects, uses, shares and protects your personal information. Last updated <Fragment set:html={updated} />.</p>

@@ -133,6 +133,11 @@ jobs:
           PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
           PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
         run: npm ci && npm run build && python3 ../tools/check_site.py dist && bash ../tools/fingerprint_assets.sh dist
+      - name: Keep every file of the test site out of search engines
+        if: github.ref != 'refs/heads/main'
+        # the pages already say noindex; this header covers images and data files too
+        run: |
+          node -e 'const fs = require("fs"), c = JSON.parse(fs.readFileSync("firebase.json", "utf8")); c.hosting.headers.push({ source: "**", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }); fs.writeFileSync("firebase.json", JSON.stringify(c, null, 2));'
       - name: Deploy the site to Firebase Hosting (and the Firestore rules)
         env:
           PROJECT: ${{ vars.GCP_PROJECT_ID }}
@@ -150,4 +155,7 @@ jobs:
           PAGES_ONLY: ${{ vars.PAGES_ONLY }}
         run: |
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "https://$PROJECT.web.app/summit-2027.html"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            curl -fsSI "https://$PROJECT.web.app/assets/logo.png" | grep -i '^x-robots-tag: noindex' || { echo "::error::The test site is visible to search engines."; exit 1; }
+          fi
           [ "$PAGES_ONLY" = on ] || curl -fsS --retry 5 --retry-all-errors "https://$PROJECT.web.app/api/health"

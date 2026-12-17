@@ -22,6 +22,8 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 - `tools/fdi_map.py`: validates `web/public/data/fdi-map.json` and generates the map, table and figures in
   `web/src/pages/fdi-map.astro`; CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's
   share images from the built site.
+- `web/search-files.mjs`: writes `sitemap.xml` and `robots.txt` for the live site only; `web/src/data/seo.ts`:
+  structured data; `tools/og_images.py` (dev-only): share images. The test site stays hidden: `docs/SEO.md`.
 - `tools/fingerprint_assets.sh`: CI-only cache busting; adds `?v=<content hash>` to every `assets/...` URL in the
   built copy, so browsers fetch changed CSS and images without a cache clear. It rewrites files in place: run it only
   on `web/dist` in CI.
@@ -34,7 +36,7 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
   e.g. the Luma pack for Summit 2027).
 
 Pages: `index`, `guardian` (Metatron Guardian landing), `wildfire` (Guardian Uriel), `guardian-aurora`, `technology-stack`,
-`digital-twin`, `exhibitions`, `summit-2027`, `fdi-map` (FDI map; generated, see `docs/fdi-map.md`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
+`digital-twin`, `exhibitions`, `summit-2027`, `summit-2027-toronto` and `summit-2027-montreal` (one file, `summit-2027-[city].astro`), `fdi-map` (FDI map; generated, see `docs/fdi-map.md`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
 describe what the site really collects, so update it when a form, payment flow or service provider changes; its
 tickets paragraphs switch with `PUBLIC_API_BASE`), and, outside the nav and not indexed, `ticket` (an attendee's
 ticket, opened from their email) and `admin` (staff). Product rules for Guardian: `docs/METATRON_GUARDIAN.md`
@@ -55,7 +57,7 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
   page there, once. A page passes `nav="<page>.html"` to `<Base>` to get `aria-current="page"`. `privacy.html` is in
   the footer list only (last link), not the header.
 - A new page: copy an existing `web/src/pages/*.astro`, then set the `<Base>` props (`title`, `description`, `path`
-  for the canonical URL, `ogTitle`/`ogDescription`/`ogImage` if different, `nav`), add it to `nav.ts` if it belongs
+  for the canonical URL, `ogTitle`/`ogDescription`/`ogImage` if different, `nav`), use `<Crumbs>` for the breadcrumbs, add it to `nav.ts` if it belongs
   in the nav, and add it to the page table in `README.md`.
 - Page text in `.astro` files is HTML, except that `{` and `}` start expressions: write them as `{"{"}` in text.
   Keep existing inline scripts as `<script is:inline>` so they run as before.

@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 ---
-<Base title={"Guardian Aurora — ArchangX"} description={"Guardian Aurora, The Northern Light of Eternal Vigil: a conceptual, non-operational research module of Metatron Guardian on Arctic aerospace situational awareness, studied with synthetic data only."} path="guardian-aurora.html" ogTitle={"Guardian Aurora — Vigilance beyond the northern horizon"} ogDescription={"A conceptual research module of Metatron Guardian on Arctic aerospace situational awareness. Non-operational; synthetic data only."}>
+<Base title={"Guardian Aurora: Conceptual Arctic Early-Warning Research — ArchangX"} description={"Guardian Aurora, The Northern Light of Eternal Vigil: a conceptual, non-operational research module of Metatron Guardian on Arctic aerospace situational awareness, studied with synthetic data only."} path="guardian-aurora.html" ogTitle={"Guardian Aurora — Vigilance beyond the northern horizon"} ogDescription={"A conceptual research module of Metatron Guardian on Arctic aerospace situational awareness. Non-operational; synthetic data only."}>
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / <a href="guardian.html">Metatron Guardian</a> / Guardian Aurora</div>
+  <Crumbs here="Guardian Aurora" trail={[{ href: "guardian.html", label: "Metatron Guardian" }]} />
   <span class="eyebrow">Metatron Guardian · Research module</span>
   <h1>Guardian Aurora: vigilance <span class="flame-text">beyond the northern horizon</span></h1>
   <p>The Northern Light of Eternal Vigil. A proposed future research and development module on Arctic aerospace situational awareness: what it would take to observe critical thermal events over the northern polar regions from space, and to deliver early-warning information securely to those authorized to act on it.</p>

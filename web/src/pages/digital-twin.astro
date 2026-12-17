@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
 ---
-<Base title={"Digital Twin — ArchangX"} description={"A coupled digital twin of the space data centre: orbit, power, thermal, compute and network models with dispatch controllers, fault detection and what-if analysis."} path="digital-twin.html" nav="digital-twin.html">
+<Base title={"Digital Twin of a Space Data Centre — ArchangX"} description={"A coupled digital twin of the space data centre: orbit, power, thermal, compute and network models with dispatch controllers, fault detection and what-if analysis."} path="digital-twin.html" ogImage="https://www.archangx.com/assets/og-digital-twin.jpg" nav="digital-twin.html">
 <div class="wrap page-hero">
-  <div class="crumbs"><a href="index.html">Home</a> / Digital Twin</div>
+  <Crumbs here="Digital Twin" />
   <span class="eyebrow">Digital Twin</span>
   <h1>Test the data centre <span class="flame-text">before it flies</span></h1>
   <p>A coupled digital twin of the space data centre technology stack: change one subsystem and see its effect on all the others, long before hardware is qualified.</p>

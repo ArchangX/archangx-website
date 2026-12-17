@@ -10,6 +10,7 @@ For whoever continues this work, person or Claude session. Read this first, then
 - **Stripe:** the sandbox has the four products, test Payment Links and the codes `TEST20` and `TEST100`. Nothing in live
   mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Branches:** feature → staging → main, by pull request.
+- **Search engines:** sitemap, `robots.txt` and structured data on the live site only; staging stays hidden (SEO.md).
 - **Google Cloud:** production is project `archangx-website` (it exists; no billing account yet), staging is
   `archangx-staging`, live with ticketing at https://staging.archangx.com (emails go out through Gmail (`MAIL_USER=sharabiani@archangx.com`), only to @archangx.com addresses; staff sign-in has to be turned on in Firebase). `tools/setup_gcp.sh` does the setup; steps in TICKETING.md §3.
 - **Database:** Firestore confirmed as the recommendation: free at this size, while Cloud SQL has no free tier.

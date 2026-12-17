@@ -19,9 +19,10 @@ function priceLabel(t: TierView) {
   return t.displayPrice;
 }
 
-export default function TicketPicker({ initial }: { initial: TierView[] }) {
+/** `city` shows one city's passes only (its own page), without the city tabs. */
+export default function TicketPicker({ initial, city: only }: { initial: TierView[]; city?: string }) {
   const [tiers, setTiers] = useState(initial);
-  const [city, setCity] = useState<string>("all");
+  const [city, setCity] = useState<string>(only ?? "all");
   const [open, setOpen] = useState<TierView | null>(null);
   const [buying, setBuying] = useState<{ tierId: string | null; cancelled: boolean } | null>(null);
   const [thanks, setThanks] = useState<{ d: Draft | null } | null>(null);
@@ -46,11 +47,11 @@ export default function TicketPicker({ initial }: { initial: TierView[] }) {
   const shown = tiers.filter(t => (t.mode === "free" || t.mode === "paid") && (city === "all" || t.city === city));
   return (
     <div className="tickets">
-      <div className="city-tabs" role="tablist" aria-label="City">
+      {!only && <div className="city-tabs" role="tablist" aria-label="City">
         {CITY_TABS.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={city === id} className={city === id ? "on" : ""} onClick={() => setCity(id)}>{label}</button>
         ))}
-      </div>
+      </div>}
       <div className="cards tier-cards">
         {shown.map(t => {
           const soldOut = t.remaining === 0, off = t.mode === "paid" ? saving(t, tiers) : 0;
