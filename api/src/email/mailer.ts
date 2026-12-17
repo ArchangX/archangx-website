@@ -64,10 +64,10 @@ export class GmailMailer implements Mailer {
   }
 }
 
-/** Staging: emails only the allowed addresses, so a test can never reach a real attendee; the rest are logged. */
+/** Staging: marks subjects "[TEST]" and emails only the allowed addresses ("*" allows everyone); the rest are logged. */
 export class AllowlistMailer implements Mailer {
   constructor(private real: Mailer, private other: Mailer, private allowed: string[]) {}
-  private ok = (email: string) => this.allowed.some(a => (a.startsWith("@") ? email.toLowerCase().endsWith(a) : email.toLowerCase() === a));
+  private ok = (email: string) => this.allowed.some(a => a === "*" || (a.startsWith("@") ? email.toLowerCase().endsWith(a) : email.toLowerCase() === a));
   async send(m: Omit<Message, "from" | "replyTo">) {
     const to = m.to.filter(this.ok), cc = m.cc?.filter(this.ok);
     if (to.length) await this.real.send({ ...m, to, cc: cc?.length ? cc : undefined, subject: `[TEST] ${m.subject}` });

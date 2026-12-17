@@ -184,7 +184,7 @@ script prints the first eight.
 | `SITE_URL` | the script's value at first; the environment's own address once its DNS works |
 | `EMAIL_MODE` | `log` at first, then `gmail` (§3, Email) |
 | `MAIL_USER` | the mailbox that has `tickets@archangx.com` as an alias |
-| `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`; everyone else is only logged. Empty in production |
+| `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`, or `*` for everyone; the rest are only logged. Subjects get "[TEST]". Empty in production |
 | `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-15`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
 | `STRIPE_TAX_RATES` | §4 (tax rates of the same Stripe account as the key) |
 | `TASKS_AUDIENCE` | `tickets-reminders` |
