@@ -64,8 +64,8 @@ export function stripePayments(config: Config): Payments {
         metadata: { orderId: order.id, tierId: tier.id },
         client_reference_id: order.id,
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
-        success_url: `${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(order.id)}#thanks`,
-        cancel_url: `${config.siteUrl}/summit-2027.html#tickets`,
+        success_url: `${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(order.id)}#register`,
+        cancel_url: `${config.siteUrl}/summit-2027.html?checkout=cancelled#register`,
       });
       if (!session.url) throw new Error("Stripe returned no checkout URL");
       return { id: session.id, url: session.url };

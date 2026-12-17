@@ -92,7 +92,7 @@ export class TicketService {
         id: t.id, name: t.name, summary: t.summary, city: t.city, cityName: cities[t.city].name, dates: cities[t.city].dates,
         kind: t.kind, mode: saleMode(t, this.now), displayPrice: displayPrice(t),
         price: price ? { amount: price.amount, currency: price.currency } : null,
-        freeUntil: t.freeUntil ?? null, emailDomains: t.emailDomains ?? [], review: t.review,
+        freeUntil: t.freeUntil ?? null, salesEnd: t.salesEnd ?? null, emailDomains: t.emailDomains ?? [], review: t.review,
         maxPerOrder: t.maxPerOrder ?? 1, days: t.days.map(id => ({ id, label: dayNames[id] })),
         remaining: Math.max(0, t.capacity - inv.sold - inv.held),
       };

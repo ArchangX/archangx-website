@@ -28,8 +28,9 @@ export interface Day { id: string; label: string }
 export interface TierView {
   id: string; name: string; summary: string; city: string; cityName: string; dates: string; kind: "paid" | "free";
   mode: "free" | "paid" | "soon" | "closed"; displayPrice: string; price: { amount: number; currency: string } | null;
-  freeUntil: string | null; emailDomains: string[]; review: boolean; maxPerOrder: number; days: Day[]; remaining: number | null;
+  freeUntil: string | null; salesEnd: string | null; emailDomains: string[]; review: boolean; maxPerOrder: number; days: Day[]; remaining: number | null;
 }
 
 export const money = (cents: number, currency = "cad") =>
-  new Intl.NumberFormat("en-CA", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), trailingZeroDisplay: "stripIfInteger" }) // "CA$695"
+   .format(cents / 100);

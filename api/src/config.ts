@@ -19,6 +19,8 @@ export interface Config {
   /** If set, only these addresses (or "@domain") are emailed; the rest are only logged. For staging. */
   emailAllowlist: string[];
   mailFrom: string;
+  /** The mailbox that sends, when mailFrom is only an alias of it. Google signs in as a mailbox, never as an alias. */
+  mailUser: string;
   mailFromName: string;
   replyTo: string;
   /** The Cloud Run service account; signs the Gmail domain-wide delegation token. */
@@ -55,7 +57,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     stripeAutomaticTax: env.STRIPE_AUTOMATIC_TAX === "true",
     emailMode: env.EMAIL_MODE === "gmail" ? "gmail" : "log",
     emailAllowlist: list(env.EMAIL_ALLOWLIST).map(e => e.toLowerCase()),
-    mailFrom: env.MAIL_FROM ?? "tickets@archangx.com",
+    mailFrom: env.MAIL_FROM || "tickets@archangx.com",
+    mailUser: env.MAIL_USER || env.MAIL_FROM || "tickets@archangx.com",
     mailFromName: env.MAIL_FROM_NAME ?? "ArchangX Tickets",
     replyTo: env.MAIL_REPLY_TO ?? "contact@archangx.com",
     serviceAccountEmail: env.SERVICE_ACCOUNT_EMAIL ?? "",

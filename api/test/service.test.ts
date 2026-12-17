@@ -309,6 +309,11 @@ describe("staging", () => {
     expect(loadConfig({ TEST_NOW: "2027-01-15" }).testNow).toBe("");
   });
 
+  it("signs in as the mailbox when the sending address is an alias", () => {
+    expect(loadConfig({ MAIL_USER: "staff@archangx.com" })).toMatchObject({ mailFrom: "tickets@archangx.com", mailUser: "staff@archangx.com" });
+    expect(loadConfig({ MAIL_USER: "" }).mailUser).toBe("tickets@archangx.com");
+  });
+
   it("emails only the allowed addresses", async () => {
     const real = new LogMailer(true), other = new LogMailer(true);
     const m = new AllowlistMailer(real, other, ["@archangx.com", "me@partner.ca"]);
