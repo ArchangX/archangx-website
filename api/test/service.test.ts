@@ -323,14 +323,20 @@ describe("paid checkout", () => {
   });
 
   it("investors apply: staff approve them before the ticket is sent", async () => {
-    const r = await post(app, "/api/register", { tierId: "investor-toronto", attendee: person("vc@fund.example") });
+    const form = { tierId: "investor-toronto", attendee: person("vc@fund.example", { linkedin: "https://www.linkedin.com/in/vc", notes: "Space" }) };
+    expect((await post(app, "/api/register", form)).status).toBe(400); // no answer about the fund
+    const r = await post(app, "/api/register", { ...form, proof: "Orbit Fund, orbit.example, deep tech" });
     expect(await r.json()).toMatchObject({ status: "pending_review" });
-    expect(mailer.sent.at(-1)!.subject).toContain("Registration received");
+    expect(mailer.sent.at(-1)!.subject).toContain("Application received");
+    // staff see everything the applicant sent
+    const seen = (await (await app.request("/api/admin/tickets", { headers: { Authorization: "Bearer staff" } })).json()) as { tickets: unknown[] };
+    expect(seen.tickets).toMatchObject([{ status: "pending_review", proof: "Orbit Fund, orbit.example, deep tech", attendee: form.attendee }]);
   });
 
   it("online students get no QR code and no badge", async () => {
-    await post(app, "/api/register", { tierId: "student-online-toronto", attendee: person("s@uni.ca", { days: ["conference-online"] }) });
+    await post(app, "/api/register", { tierId: "student-online-toronto", proof: "Uni, CS, 2028", attendee: person("s@uni.ca", { days: ["conference-online"] }) });
     const [t] = await store.listTickets();
+    expect(mailer.sent.at(-1)!.text).not.toContain("QR code");
     expect((await post(app, `/api/admin/tickets/${t.id}/approve`, {}, "Bearer staff")).status).toBe(200);
     const mail = mailer.sent.at(-1)!;
     expect(mail.text).toContain("Online (link sent before the event)");

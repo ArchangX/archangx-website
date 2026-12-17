@@ -53,7 +53,7 @@ export interface Ticket {
   badgeKind?: BadgeKind;
   /** When the badge was last printed; cleared when the attendee changes what is on it, so it shows up for reprinting. */
   badgePrintedAt?: string | null;
-  /** What the buyer told us to show that they qualify for a reduced price. */
+  /** What the applicant or buyer told us to show that they qualify (the tier's `proof`). */
   proof?: string | null;
   /** Staff member who created the ticket (source "staff"). */
   createdBy?: string | null;

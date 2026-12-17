@@ -21,7 +21,7 @@ const description = free
   {free
     ? <div class="notice"><b>Register now</b><p>Registration is free until 31 December 2026. From 1 January 2027, Professional passes will start at {fromPrice()} plus tax. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you.</p></div>
     : <div class="notice"><b>Tickets</b><p>Professional passes start at {fromPrice()} plus tax and include both days: the conference and exhibition, the workshops, the hackathon and the evening celebration. Public agencies, startups, researchers and students pay less. {apiEnabled && `${offersText} `}Promo codes for partners are entered at checkout. Places are limited, so we encourage you to book early.</p></div>}
-  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled && !free ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
+  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
 </div>
 
 <section class="block">

@@ -75,6 +75,14 @@ export function readDetails(r: Record<string, unknown>, tier: Tier, required: bo
   return out;
 }
 
+/** The answer that shows someone qualifies for the pass; null when the pass asks for none. */
+function readProof(body: Record<string, unknown>, tier: Tier): string | null {
+  if (!tier.proof) return null;
+  const proof = str(body.proof, 600);
+  if (!proof) throw new HttpError(400, "Please tell us how you qualify for this pass.");
+  return proof;
+}
+
 export class TicketService {
   constructor(private d: Deps) {}
   get payments() { return this.d.payments; }
@@ -120,8 +128,7 @@ export class TicketService {
     for (const { city } of parts) for (const a of attendees) {
       if (await this.hasTicket(city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[city].name}.`);
     }
-    const proof = tier.proof ? str(b.proof, 600) : null;
-    if (proof === "") throw new HttpError(400, "Please tell us how you qualify for this price.");
+    const proof = readProof(b, tier);
 
     const keys = parts.map(t => currentPrice(t, this.now)!.lookupKey);
     const found = await this.d.payments.prices(keys);
@@ -166,11 +173,12 @@ export class TicketService {
     if (mode === "soon") throw new HttpError(400, "This pass is not on sale yet.");
     if (mode === "paid") throw new HttpError(400, "This pass is paid: please use Buy pass.");
     const attendee = readAttendee(b.attendee, tier, true);
+    const proof = readProof(b, tier);
     if (await this.hasTicket(tier.city, attendee.email)) {
       throw new HttpError(409, "You are already registered for this pass. Check your email for the confirmation.");
     }
     const created = await this.d.store.createTickets([this.newTicket(tier, attendee, {
-      source: "register", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency, detailsComplete: true,
+      source: "register", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency, detailsComplete: true, proof,
     })], tier.capacity);
     if (created === "sold_out") throw new HttpError(409, "Sorry, this pass is full. Please contact us to join the waitlist.");
     const t = created[0];
