@@ -37,7 +37,7 @@ flowchart LR
 
 This is the path until the cutover to Google Cloud; afterwards `.github/workflows/deploy-gcp.yml` builds the same
 way and deploys to Firebase Hosting, plus the tickets API to Cloud Run (see [TICKETING.md](TICKETING.md) for that
-architecture). A nightly run rebuilds the site so date-dependent text (the Summit's "free until 31 December") stays
+architecture). A nightly run rebuilds the site so date-dependent text (the Summit's price steps and sale dates) stays
 current. The check runs before every publish, so a broken link or a missing image stops the deploy instead of reaching
 visitors. Concurrency is `cancel-in-progress`: if two pushes land close together, only the newest is published.
 

@@ -12,7 +12,7 @@ No invitee is named as a speaker; add names only after each one confirms.
 | End | Thu 15 July 2027, 18:00 (America/Toronto). Hackathon 08:30-18:00 |
 | Location | Montreal, Quebec. Venue to be announced (choose "Location TBD") |
 | Visibility | Private until the venue and keynote are confirmed, then Public |
-| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Professional passes start at CA$495 plus tax and VIP Executive passes at CA$1,195, with lower prices for public agencies, startups, researchers and students; free by application for investors and online students (all prices: api/src/tiers.json, decision D15). Sponsors get exhibition space. **Passes are sold only on www.archangx.com (Stripe), not on Luma**: from 1 January, turn off registration on Luma and link to https://www.archangx.com/summit-2027.html#register (decisions D12 and D14, docs/TICKETING.md) |
+| Tickets | On sale from 5 January 2027: Discovery (students and professionals), Explorer (industry and delegations) and Pioneer (executives), from CA$295 plus tax in Toronto and CA$195 in Montréal; every pass includes the Day 2 hackathon. Prices: api/src/tiers.json, decision D19. Sponsors get exhibition space. **Passes are sold only on www.archangx.com (Stripe), not on Luma**: turn off registration on Luma and link to https://www.archangx.com/summit-2027.html#register (decisions D12 and D14, docs/TICKETING.md) |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
 | Hosts | ArchangX (calendar), Shahin Vakilinia |
@@ -52,7 +52,7 @@ Teams work on the Metatron space data centre digital twin together with Metatron
 
 **Workshops.** Six workshops alongside the hackathon, each on one part of the Metatron stack, worked through on the digital twin: orbit, structures, power and heat; compute, storage and network hardware; links, protocols and platform; data platform; AI, agents and applications; and the seven planes that cut across every layer (security, sovereignty, regulation, risk, the digital twin, operations and governance). Times, rooms and hosts to be announced.
 
-**Registration.** Registration is free until 31 December 2026. From 1 January 2027, Professional passes will start at CA$495 plus tax. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you. Register with your work or university email. In 2027, free for invited officials, for investors (by application) and for students online, including the hackathon; sponsors get exhibition space. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
+**Tickets.** Passes go on sale on 5 January 2027 at www.archangx.com: Discovery for students and professionals, Explorer for industry and delegations, Pioneer for executives. They start at CA$295 plus tax in Toronto and CA$195 in Montréal, and every pass includes the Day 2 hackathon. Places are limited. Use your work or university email. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
 
 Questions: contact@archangx.com · www.archangx.com
 
