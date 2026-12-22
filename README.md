@@ -6,7 +6,11 @@ Cloud, then to Firebase Hosting. No third-party scripts or fonts on the public p
 
 | Page | File |
 |---|---|
-| Home: how it fits together (Metatron Guardian on top of the Technology Stack ⇄ Digital Twin) | `web/src/pages/index.astro` |
+| Home | `web/src/pages/index.astro` |
+| How it works: from first spark to signed alert | `web/src/pages/how-it-works.astro` |
+| Solutions: the platform, its apps and the digital twin | `web/src/pages/solutions.astro` |
+| Sponsor and exhibit (packages: `web/src/data/sponsors.ts`) | `web/src/pages/sponsor.astro` |
+| Tickets: choose a city, special requests | `web/src/pages/tickets.astro` |
 | Metatron Guardian: The Eternal Watch (product family landing page) | `web/src/pages/guardian.astro` |
 | Guardian Uriel: wildfire intelligence | `web/src/pages/wildfire.astro` |
 | Guardian Aurora: conceptual Arctic early-warning research module | `web/src/pages/guardian-aurora.astro` |
@@ -14,9 +18,9 @@ Cloud, then to Firebase Hosting. No third-party scripts or fonts on the public p
 | Digital Twin | `web/src/pages/digital-twin.astro` |
 | Exhibitions | `web/src/pages/exhibitions.astro` |
 | Metatron Summit 2027: programme, tickets and registration | `web/src/pages/summit-2027.astro` |
-| Metatron Summit in Toronto, and in Montreal (one page per city) | `web/src/pages/summit-2027-[city].astro` |
+| Metatron Summit in Toronto, and in Montréal: passes (one page per city) | `web/src/pages/summit-2027-[city].astro` |
 | FDI map: who backs Canadian space, defence tech and AI from abroad (generated from `web/public/data/fdi-map.json`) | `web/src/pages/fdi-map.astro` |
-| About (Shahin Vakilinia) | `web/src/pages/about.astro` |
+| About: mission, founder and team | `web/src/pages/about.astro` |
 | Contact | `web/src/pages/contact.astro` |
 | Privacy policy (footer link only) | `web/src/pages/privacy.astro` |
 | Your ticket (from the ticket email; not in the nav, not indexed) | `web/src/pages/ticket.astro` |

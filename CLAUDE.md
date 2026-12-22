@@ -15,7 +15,7 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
 - `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
   `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
   `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
-  Phase 0 form. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
+  Phase 0 form; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
@@ -39,7 +39,7 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
   Google Cloud setup, deploy, ticket operations), DECISIONS (design records), and `docs/events/` (event material,
   e.g. the Luma pack for Summit 2027).
 
-Pages: `index`, `guardian` (Metatron Guardian landing), `wildfire` (Guardian Uriel), `guardian-aurora`, `technology-stack`,
+Pages: `index`, `how-it-works`, `solutions`, `sponsor` (packages: `web/src/data/sponsors.ts`), `tickets` (choose a city), `guardian` (Metatron Guardian landing), `wildfire` (Guardian Uriel), `guardian-aurora`, `technology-stack`,
 `digital-twin`, `exhibitions`, `summit-2027`, `summit-2027-toronto` and `summit-2027-montreal` (one file, `summit-2027-[city].astro`), `fdi-map` (FDI map; generated, see `docs/fdi-map.md`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
 describe what the site really collects, so update it when a form, payment flow or service provider changes; its
 tickets paragraphs switch with `PUBLIC_API_BASE`), and, outside the nav and not indexed, `ticket` (an attendee's
@@ -59,8 +59,8 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
 
 ## Rules when editing
 - **Header and footer come from `web/src/layouts/Base.astro`; the nav from `web/src/data/nav.ts`.** Add or rename a
-  page there, once. A page passes `nav="<page>.html"` to `<Base>` to get `aria-current="page"`. `privacy.html` is in
-  the footer list only (last link), not the header.
+  page there, once; every page must be in a footer column. A page passes `nav="<page>.html"` to `<Base>` to get `aria-current="page"`. `privacy.html` is in
+  the footer only.
 - A new page: copy an existing `web/src/pages/*.astro`, then set the `<Base>` props (`title`, `description`, `path`
   for the canonical URL, `ogTitle`/`ogDescription`/`ogImage` if different, `nav`), use `<Crumbs>` for the breadcrumbs, add it to `nav.ts` if it belongs
   in the nav, and add it to the page table in `README.md`.
@@ -68,9 +68,11 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
   Keep existing inline scripts as `<script is:inline>` so they run as before.
 - Ticket types, prices, seats and sale dates: `api/src/tiers.json` only (the API and the pages read it), then
   `npm run stripe:sync` in `api/` so that Stripe charges the same. Never type a price in a page: use `fromPrice` from
-  `web/src/data/tickets.ts`.
+  `web/src/data/tickets.ts`. What a pass includes: `web/src/data/passes.ts`. Promo codes live in Stripe only, never in this
+  public repository (`docs/TICKETING.md` §1).
 - Styles go in `web/public/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
-  `eyebrow`, `two`, ...) rather than adding inline styles.
+  `eyebrow`, `two`, `idea`, `offer`, ...) rather than adding inline styles. The design is dark ("Version G", decision D20);
+  `cream` makes a section light. Fonts are self-hosted in `web/public/assets/`.
 - No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Phase 0 Summit
   registration form (`RegisterDialog.astro`) POSTs to FormSubmit (`formsubmit.co`) and rejects personal email domains;
   payment happens on Stripe's own pages (a redirect, no Stripe script on ours); `admin.html` (staff only) uses

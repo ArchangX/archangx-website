@@ -21,12 +21,12 @@
     },
     "montreal": {
       "code": "MTL",
-      "name": "Montreal",
+      "name": "Montréal",
       "region": "QC",
       "dates": "14–15 July 2027",
       "start": "2027-07-14T08:00:00-04:00",
       "end": "2027-07-15T18:00:00-04:00",
-      "venue": "Montreal, Quebec (venue to be announced)"
+      "venue": "Montréal, Quebec (venue to be announced)"
     }
   },
   "days": {
@@ -48,7 +48,7 @@
       "city": "toronto",
       "kind": "paid",
       "name": "Discovery pass, Toronto",
-      "summary": "For students and professionals: the Day 1 conference and exhibition, and the Day 2 hackathon.",
+      "summary": "For students and professionals: the keynotes, exhibition hall and live wildfire demo on Day 1, and the hackathon on Day 2.",
       "formerIds": ["academic-toronto", "student-toronto", "student-online-toronto", "workshops-toronto"],
       "prices": [
         { "name": "Early bird", "price": 29500, "until": "2027-03-31", "lookupKey": "summit2027-discovery-early-bird-toronto" },
@@ -90,7 +90,7 @@
       "city": "toronto",
       "kind": "paid",
       "name": "Pioneer pass, Toronto",
-      "summary": "For executives: everything in the Explorer pass, plus the CEO dinner, a private demo, 1:1 meetings and the VIP lounge.",
+      "summary": "For executives: everything in the Explorer pass, plus the VIP reception and lounge, a private dinner with the CEO, and 1:1 meetings.",
       "formerIds": ["investor-toronto"],
       "prices": [
         { "name": "Early bird", "price": 179500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-toronto" },
@@ -109,8 +109,8 @@
       "pass": "discovery",
       "city": "montreal",
       "kind": "paid",
-      "name": "Discovery pass, Montreal",
-      "summary": "For students and professionals: the Day 1 conference and exhibition, and the Day 2 hackathon.",
+      "name": "Discovery pass, Montréal",
+      "summary": "For students and professionals: the keynotes, exhibition hall and live wildfire demo on Day 1, and the hackathon on Day 2.",
       "formerIds": ["academic-montreal", "student-montreal", "student-online-montreal", "workshops-montreal"],
       "prices": [
         { "name": "Early bird", "price": 19500, "until": "2027-03-31", "lookupKey": "summit2027-discovery-early-bird-montreal" },
@@ -129,7 +129,7 @@
       "pass": "explorer",
       "city": "montreal",
       "kind": "paid",
-      "name": "Explorer pass, Montreal",
+      "name": "Explorer pass, Montréal",
       "summary": "For industry and delegations: opening keynote, ten panels and the exhibition on Day 1, workshops and hackathon on Day 2, lunch and the evening celebration.",
       "formerIds": ["early-montreal", "government-montreal", "startup-montreal"],
       "prices": [
@@ -151,8 +151,8 @@
       "pass": "pioneer",
       "city": "montreal",
       "kind": "paid",
-      "name": "Pioneer pass, Montreal",
-      "summary": "For executives: everything in the Explorer pass, plus the CEO dinner, a private demo, 1:1 meetings and the VIP lounge.",
+      "name": "Pioneer pass, Montréal",
+      "summary": "For executives: everything in the Explorer pass, plus the VIP reception and lounge, a private dinner with the CEO, and 1:1 meetings.",
       "formerIds": ["investor-montreal"],
       "prices": [
         { "name": "Early bird", "price": 119500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-montreal" },

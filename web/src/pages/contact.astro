@@ -1,44 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
+import MailForm from "../components/MailForm.astro";
+const topics = [
+  ["Sponsorship", "Packages, booths, hackathon prizes · goes to Parjam"],
+  ["Partnership or pilot", "Agencies, operators, research, apps on Metatron Guardian · goes to Shahin"],
+  ["Developers and hackathon", "Building an app for Metatron Guardian"],
+  ["Press", "Interviews and media passes · goes to Gabrielle"],
+  ["Passes", "Tickets, receipts, name changes · goes to Ali"],
+];
 ---
-<Base title={"Contact — ArchangX"} description={"Contact ArchangX about partnerships, research collaboration, demonstrations and exhibitions."} path="contact.html" nav="contact.html">
+<Base title={"Contact — ArchangX"} description={"Contact ArchangX about sponsorship, partnerships and pilots, the hackathon, press and Summit passes."} path="contact.html" nav="contact.html">
 <div class="wrap page-hero">
   <Crumbs here="Contact" />
-  <span class="eyebrow">Contact</span>
-  <h1>Contact <span class="flame-text">ArchangX</span></h1>
-  <p>Partnerships, research collaboration, demonstrations, exhibitions and press: write to us and we will reply.</p>
+  <h1>Talk to <span class="flame-text">a real person.</span></h1>
+  <p>Pick a topic and your message goes to the right teammate. We reply within 2 business days.</p>
 </div>
-<section class="block">
-  <div class="wrap two">
-    <div class="head">
-      <span class="eyebrow">Write to us</span><h2>Email</h2>
-      <p><a href="mailto:contact@archangx.com"><b>contact@archangx.com</b></a></p>
-      <p class="muted">ArchAngX Corp. · Canada</p>
-      <ul class="ticks" style="margin-top:12px">
-        <li>Research collaboration</li><li>Partnerships and pilots</li><li>Demonstrations and exhibitions</li><li>Press</li>
-      </ul>
-    </div>
-    <form class="contact" id="contact-form">
-      <label for="cf-name">Your name<input id="cf-name" name="name" required autocomplete="name"></label>
-      <label for="cf-org">Organisation<input id="cf-org" name="org" autocomplete="organization"></label>
-      <label for="cf-topic">Topic
-        <select id="cf-topic" name="topic">
-          <option>Research collaboration</option><option>Partnership or pilot</option>
-          <option>Demonstration or exhibition</option><option>Press</option><option>Other</option>
-        </select></label>
-      <label for="cf-msg">Message<textarea id="cf-msg" name="message" required></textarea></label>
-      <button class="btn" type="submit">Open in my email app</button>
-      <p class="muted" style="font-size:14px">This form opens a pre-filled email in your own email app; nothing is sent or stored by this website.</p>
-    </form>
+<section class="block night">
+  <div class="wrap idea">
+    <fieldset class="topics"><legend class="eyebrow">1 · Your topic</legend>
+      {topics.map(([name, text], i) => <label><input type="radio" name="topic" form="contact-form" value={name} checked={i === 0}><span><b>{name}</b><small>{text}</small></span></label>)}</fieldset>
+    <MailForm id="contact-form" subject="Message" button="Open in my email app">
+      <span class="eyebrow">2 · Your message</span>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Organisation<input name="org" autocomplete="organization"></label>
+      <label class="full">Message<textarea name="message" required></textarea></label>
+    </MailForm>
   </div>
 </section>
-<script is:inline>
-document.getElementById("contact-form").addEventListener("submit", e => {
-  e.preventDefault();
-  const f = e.target, v = n => f.elements[n].value.trim();
-  const subject = `[${v("topic")}] ${v("name")}${v("org") ? " (" + v("org") + ")" : ""}`;
-  location.href = "mailto:contact@archangx.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(v("message"));
-});
-</script>
 </Base>

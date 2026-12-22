@@ -1,54 +1,70 @@
 ---
 import Base from "../layouts/Base.astro";
-import { ticketsText } from "../data/tickets";
+import Globe from "../components/Globe.astro";
+import { fromPrice, notYetOnSale, salesOpenText } from "../data/tickets";
+import { seats } from "../data/passes";
 import { jsonLd, organization, website } from "../data/seo";
+import { cities } from "../../../api/src/tiers";
 ---
-<Base title={"ArchangX — Space Data Centres, Wildfire AI and Digital Twins"} description={"ArchangX builds orbital data platforms: a space data centre technology stack and its digital twin, with machine-learning wildfire detection on top."} path="" nav="./">
+<Base title={"ArchangX — Metatron Guardian, the Platform for Apps in Orbit"} description={"Metatron Guardian is a Canadian platform for apps that run in space. Its first app, Guardian Uriel, is designed to spot wildfires from orbit and warn the ground in minutes."} path="" nav="./">
 <script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, website)} />
-<div class="wrap hero">
-  <img class="logo" src="assets/logo-dark.webp" alt="ArchangX logo: green wings around a flame-shaped heart" width="560" height="284">
-  <h1>Data centres in orbit, <span class="flame-text">intelligence for a planet under fire</span></h1>
-  <p>ArchangX designs orbital data platforms that see wildfires from space, process the data where it is captured, and are proven in a digital twin before anything flies.</p>
-  <a class="announce" href="summit-2027.html"><span class="tag">Toronto 21–22 June · Montreal 14–15 July 2027</span><b>Metatron Summit 2027: data centres in orbit</b><span>Live digital twin, ten panels, workshops and a hackathon with Metatron agents. {ticketsText()}</span></a>
-  <p><a class="btn" href="summit-2027.html#register">Get Summit tickets</a></p>
-</div>
-
-<section class="block">
+<section class="home-hero">
   <div class="wrap">
-    <div class="head"><div class="num"><img src="assets/emblem-96.png" alt=""><span class="eyebrow">How it fits together</span></div>
-      <h2>One foundation, one mission on top</h2>
-      <p>The technology stack and the digital twin are built as a pair: the twin is a working model of the stack, so every design decision is tested before it reaches hardware. Metatron Guardian, with Guardian Uriel for wildfire intelligence, is the product that runs on both.</p></div>
-    <div class="fit" aria-label="How the work fits together">
-  <a class="top" href="guardian.html"><b>Metatron Guardian</b><span>The product on top: Guardian Uriel detects, geolocates and alerts</span></a>
-  <div class="arrow" aria-hidden="true">▲ runs on ▲</div>
-  <div class="pair">
-    <a class="base stackbox" href="technology-stack.html"><b>Technology Stack</b><span>The space data centre: compute, data and links</span></a>
-    <div class="link" aria-label="connected">⇄</div>
-    <a class="base twinbox" href="digital-twin.html"><b>Digital Twin</b><span>A live model of that stack, for testing every change</span></a>
-  </div>
-</div>
+    <div class="say">
+      <span class="eyebrow">Metatron Guardian · Built in Canada</span>
+      <h1>A guardian<br>in <span class="flame-text">orbit.</span></h1>
+      <p>Metatron Guardian is a platform for apps that run in space. Its first app, <strong>Guardian Uriel</strong>, is designed to spot wildfires from orbit and warn the ground in minutes.</p>
+      <div class="actions"><a class="btn" href="solutions.html">Explore the platform</a><a class="btn ghost" href="how-it-works.html">How it works</a></div>
+    </div>
+    <Globe />
   </div>
 </section>
 
 <section class="block">
+  <div class="wrap two level">
+    <div class="head"><span class="eyebrow">The platform</span><h2 class="big">One platform.<br>Many missions.</h2>
+      <p>Think of Metatron Guardian as an <strong>app store for orbit</strong>. The platform supplies what every mission needs: satellite data, computing power in space, AI models and alerts that can be trusted. Each app uses it to solve one problem.</p>
+      <p>Wildfire detection is our first app, not our only one. The same platform can watch floods, Arctic ice, methane leaks or crops. Developers will be able to build those apps with us, starting at the Summit hackathon.</p>
+      <div class="actions"><a class="btn ghost" href="solutions.html">Learn more</a></div></div>
+    <div class="strata">
+      <div><span class="eyebrow">Apps</span><div><b>Uriel · Aurora · your app</b><p>Each app solves one mission and runs side by side.</p></div></div>
+      <div class="on"><span class="eyebrow">Platform</span><div><b>Metatron Guardian</b><p>The app store: data in, AI, signed alerts, safe separation between apps.</p></div></div>
+      <div><span class="eyebrow">Infrastructure</span><div><b>Metatron space data centre</b><p>Computers in orbit that process data where it is captured.</p></div></div>
+      <div><span class="eyebrow">Test bench</span><div><b>Digital twin</b><p>Every app is tested on the ground before it flies.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block scene ember deep">
   <div class="wrap">
-    <div class="head"><div class="num"><img src="assets/emblem-96.png" alt=""><span class="eyebrow">Explore</span></div><h2>What we do</h2></div>
-    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-      <a class="card" href="guardian.html"><h3>Metatron Guardian</h3><p>The Eternal Watch: Guardian Uriel, wildfire intelligence that sees the first spark, and Guardian Aurora, a conceptual Arctic early-warning research module.</p><span class="more">Read more →</span></a>
-      <a class="card" href="technology-stack.html"><h3>Technology Stack</h3><p>A sovereignty-first space data centre: sensors, heterogeneous compute, orbital edge AI and the data platform.</p><span class="more">Read more →</span></a>
-      <a class="card" href="digital-twin.html"><h3>Digital Twin</h3><p>Coupled orbit, power, thermal, compute and network models of the stack, with faults and what-ifs.</p><span class="more">Read more →</span></a>
-      <a class="card" href="exhibitions.html"><h3>Exhibitions</h3><p>Live demos of detection, the stack and the twin. Meet the team.</p><span class="more">Read more →</span></a>
-      <a class="card" href="about.html"><h3>About</h3><p>The person behind the Space Data Center programme at ArchangX.</p><span class="more">Read more →</span></a>
-      <a class="card" href="contact.html"><h3>Contact us</h3><p>Partnerships, research collaboration, demos and press.</p><span class="more">Get in touch →</span></a>
+    <div class="head"><span class="eyebrow">App 01 · Guardian Uriel</span><h2 class="big">Wildfire detection <span class="flame-text">from orbit</span></h2>
+      <p>Uriel looks for the heat of a new fire, confirms it with AI on board the satellite, and sends responders a short signed alert: where, how sure, how severe. Today it runs as a prototype in our digital twin.</p>
+      <div class="actions"><a class="btn ghost" href="wildfire.html">Learn more</a></div></div>
+  </div>
+</section>
+
+<section class="block scene gold">
+  <div class="wrap">
+    <div class="head row"><div><span class="eyebrow">Metatron Summit 2027 · in person</span><h2 class="big">See it live. <span class="flame-text">Build on it.</span></h2>
+      <p>Two days, two cities. Ten panels, the live Uriel wildfire demo, and a Day 2 hackathon where engineers and developers build the next apps for Metatron Guardian.{notYetOnSale() && ` ${salesOpenText}`}</p></div>
+      <a class="btn ghost" href="summit-2027.html">Discover the Summit</a></div>
+    <div class="cities">
+      <a class="city" href="summit-2027-toronto.html"><span class="eyebrow">YYZ · Flagship · {seats("toronto")} seats</span><span class="place">{cities.toronto.name}</span><span class="date">{cities.toronto.dates}</span><span>3 passes, from {fromPrice("toronto")} · see passes →</span></a>
+      <a class="city" href="summit-2027-montreal.html"><span class="eyebrow">YUL · {seats("montreal")} seats</span><span class="place">{cities.montreal.name}</span><span class="date">{cities.montreal.dates}</span><span>3 passes, from {fromPrice("montreal")} · see passes →</span></a>
     </div>
   </div>
 </section>
 
 <section class="block night">
-  <div class="wrap two">
-    <div class="head"><span class="eyebrow">Work with us</span><h2>See it running</h2>
-      <p>Book a demonstration of wildfire detection, the data centre stack and the digital twin working together.</p></div>
-    <div style="align-self:center"><a class="btn" href="contact.html">Contact ArchangX</a></div>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Explore the site</span><h2>Everything ArchAngX, one page at a time</h2></div>
+    <div class="explore">
+      <a href="how-it-works.html"><span class="pic" style="--at:14% 22%;--zoom:330%"></span><span class="eyebrow">How it works</span><h3>From first spark to signed alert</h3><span>How an orbital data centre turns raw images into a trusted alert.</span><span class="btn ghost">Read more</span></a>
+      <a href="solutions.html"><span class="pic"></span><span class="eyebrow">Solutions</span><h3>Metatron Guardian and its apps</h3><span>The platform, Guardian Uriel, Guardian Aurora and the digital twin.</span><span class="btn ghost">Read more</span></a>
+      <a href="summit-2027.html"><span class="pic" style="--at:22% 34%;--zoom:520%;--glow:var(--gold-glow)"></span><span class="eyebrow">Summit 2027</span><h3>Toronto in June, Montréal in July</h3><span>Ten panels, a live digital twin and the developer hackathon.</span><span class="btn ghost">Read more</span></a>
+      <a href="sponsor.html"><span class="pic" style="--at:50% 30%;--zoom:240%;--glow:var(--ember)"></span><span class="eyebrow">Sponsor</span><h3>Put your brand in the room</h3><span>Three sponsor packages for Toronto and Montréal, with everything listed.</span><span class="btn ghost">Read more</span></a>
+      <a href="about.html"><span class="pic logo"><img src="assets/logo-dark.webp" alt="" width="300" height="152" loading="lazy"></span><span class="eyebrow">About</span><h3>The people behind the guardian</h3><span>Our mission, the name and the logo, and the team.</span><span class="btn ghost">Read more</span></a>
+    </div>
   </div>
 </section>
 </Base>

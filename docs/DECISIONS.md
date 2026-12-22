@@ -209,3 +209,24 @@ scrolls to the view.
 agreement; a link to the full application needs it to be published first.
 **Trade-off.** Two copies to keep in step: fix the twin first, then copy (README.md in that folder).
 **Revisit when.** The full twin is published on its own address: then link to it from the page.
+
+## D19. Three passes, automatic group discount, promo codes checked by our API (2026-12-21)
+
+**Context.** The ticketing specs of 21 December 2026 replace the nine passes (D15), the reduced prices, and the "5th free" and
+both-cities offers (D16).
+**Decision.** Discovery, Explorer and Pioneer in each city, on sale from 5 January 2027. The API takes the group discount off.
+Promo codes are typed on our site; Stripe holds them, and conditions that Stripe can't check (pass, city, dates, university
+email, attendees of the other city) are in the promotion code's metadata, checked by the API.
+**Why.** Stripe's own code field would accept a code whatever the pass, email or date. Keeping the conditions with the code
+means that new codes need no deploy, and that no code is in this public repository.
+**Trade-off.** Phase 0 Payment Links can't apply the group discount or these conditions: do not hand out such codes there.
+The checks for reviewed, deposit, free and online passes stay in the API, unused.
+
+## D20. New design, "Version G" (2026-12-21)
+
+**Decision.** The whole site is dark, with wide Archivo headings, IBM Plex Mono labels, hairlines and square corners, after the
+design files "Version G_3". New pages: `how-it-works`, `solutions`, `sponsor` and `tickets`. Every earlier page and address
+stays, in the same style and linked from the footer. The fonts are served from our own site, so D4 holds.
+**Differences from the design files.** Its placeholders are left out (photos, speakers, venues, the founder's note, PDF
+downloads). Forms open the visitor's email app, because there is no service behind them; the newsletter field is left out for the same reason. The city
+pass pages keep their addresses (`summit-2027-toronto.html`). Seat numbers come from `tiers.json`. Claims stay within D8.

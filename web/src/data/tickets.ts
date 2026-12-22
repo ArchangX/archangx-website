@@ -1,6 +1,6 @@
 // The ticket tiers as the website shows them at build time, from the same file the API sells from
 // (api/src/tiers.json). The page is rebuilt every night, so the price steps and sale dates change on their own.
-import { currentPrice, dayText, event, getTier, groupDiscounts, priceText, saleMode, tiers, tierView, type CityId, type PassId } from "../../../api/src/tiers";
+import { cities, currentPrice, dayText, event, getTier, groupDiscounts, priceText, saleMode, tiers, tierView, type CityId, type PassId } from "../../../api/src/tiers";
 import { apiEnabled, type TierView } from "../lib/api";
 
 export function tierViews(at = new Date()): TierView[] {
@@ -38,3 +38,18 @@ export const ticketsText = (city?: CityId, at = buildDate()) => `${notYetOnSale(
 
 /** The group discount, where the site can apply it. */
 export const groupNote = apiEnabled ? `${groupText} ` : "";
+
+/** "Early bird until 31 March · standard until 31 May · then the final price"; empty once the final price applies. */
+export function priceStepsText(city?: CityId, at = buildDate()): string {
+  const of = (id: CityId) => {
+    const t = tiers.find(t => t.city === id && t.pass === "explorer")!;
+    const from = t.prices!.indexOf(currentPrice(t, at)!);
+    return t.prices!.slice(from).filter(p => p.until);
+  };
+  const all = (city ? [city] : (Object.keys(cities) as CityId[])).map(of);
+  const steps = all[0].map((p, i) => {
+    const days = [...new Set(all.map(a => a[i]?.until && dayText(a[i].until!)))].filter(Boolean);
+    return `${p.name} until ${days.join(" / ")}`;
+  });
+  return steps.length ? [...steps, "then the final price"].join(" · ") : "Final price";
+}

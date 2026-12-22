@@ -1,39 +1,35 @@
 ---
-// The tickets section of the Summit pages: every pass, or one city's.
+// The passes section of the Summit pages: both cities (summit-2027.html), or one city's.
+import PassCard from "./PassCard";
 import RegisterDialog from "./RegisterDialog.astro";
 import TicketPicker from "./TicketPicker";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, groupText, notYetOnSale, paymentLink, salesOpenText, tierViews } from "../data/tickets";
-import { dayText, type CityId } from "../../../api/src/tiers";
+import { buildDate, notYetOnSale, paymentLink, priceStepsText, salesOpenText, tierViews } from "../data/tickets";
+import { cities, dayText, groupDiscounts, type CityId } from "../../../api/src/tiers";
 
 interface Props { city?: CityId }
 const { city } = Astro.props;
 const now = buildDate();
 const views = tierViews(now);
-const shown = views.filter(t => t.mode !== "closed" && (!city || t.city === city));
+const shown = (id: CityId) => views.filter(t => t.mode !== "closed" && t.city === id);
+const tax = { toronto: "13% HST", montreal: "GST and QST" };
 ---
 <section class="block night" id="register">
   <div class="wrap">
-    <div class="head"><span class="tag">Tickets</span><h2>Choose your pass</h2>
-      <p>{notYetOnSale(now) && <><b>{salesOpenText}</b> </>}Passes start at {fromPrice(city)} plus tax, and every pass includes the Day 2 hackathon. {apiEnabled && <><b>{groupText}</b> </>}Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>
-    </div>
+    <div class="head"><span class="eyebrow">Passes</span><h2>Choose your pass</h2>
+      {notYetOnSale(now) && <p><b>{salesOpenText}</b></p>}</div>
+    <div class="above"><span class="eyebrow">{priceStepsText(city)}</span><span class="eyebrow green">Every pass includes the Day 2 hackathon</span></div>
     {apiEnabled
       ? <TicketPicker client:load initial={views} city={city} />
-      : <div class="cards tier-cards">{shown.map(t => (
-          <div class="card tier">
-            <span class="tag">{t.popular && "Most popular · "}{t.cityName} · {t.dates}</span>
-            <h3>{t.name}</h3>
-            <p class="price">{t.mode === "free" ? "Free" : t.displayPrice}</p>
-            {t.priceNote && <p class="save">{t.priceNote}</p>}
-            <p>{t.summary}</p>
-            {t.mode === "soon" ? <button class="btn" type="button" disabled>On sale {t.salesStart ? dayText(t.salesStart) : "soon"}</button>
-              : t.mode === "paid"
-              ? (paymentLink(t.id, now)
-                  ? <a class="btn" href={paymentLink(t.id, now)}>Buy pass</a>
-                  : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent("Summit pass: " + t.name)}`}>Contact us to buy</a>)
-              : <button class="btn" type="button" data-open-register data-pass={t.name} data-city={t.cityName}>{t.review ? "Apply" : "Register"}</button>}
-          </div>))}
-        </div>}
+      : (city ? [city] : Object.keys(cities) as CityId[]).map(id => <>
+          {!city && <h3 class="offers-city">{cities[id].name} · {cities[id].dates}</h3>}
+          <div class="offers">{shown(id).map(t => <PassCard tier={t}>
+            {t.mode === "soon" ? <button class="btn ghost" type="button" disabled>On sale {t.salesStart ? dayText(t.salesStart) : "soon"}</button>
+              : paymentLink(t.id, now) ? <a class="btn" href={paymentLink(t.id, now)}>Buy pass</a>
+              : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent("Summit pass: " + t.name)}`}>Contact us to buy</a>}
+          </PassCard>)}</div></>)}
+    {apiEnabled && <div class="groups">{groupDiscounts.map(g => <div><b>{g.percentOff}%</b><span>off for {g.min} passes or more</span></div>)}</div>}
+    <p class="under">Prices in CAD, plus {city ? tax[city] : "tax"}. {apiEnabled && "Group discounts apply automatically, no form needed. "}Name each attendee when you book: each one gets their own ticket by email.</p>
   </div>
 </section>
 

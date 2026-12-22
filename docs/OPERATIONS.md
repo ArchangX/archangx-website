@@ -6,7 +6,7 @@
 |---|---|---|
 | Text on a page | `web/src/pages/<page>.astro` | HTML inside the shared layout; write `{` and `}` in text as `{"{"}` |
 | Navigation or footer | `web/src/data/nav.ts` (links) and `web/src/layouts/Base.astro` (markup) | once, for every page |
-| Ticket tiers, capacities, prices shown, free-until date | `api/src/tiers.json` | the charged price is the Stripe Price; see TICKETING.md |
+| Ticket tiers, capacities, prices shown, sale dates | `api/src/tiers.json` | the charged price is the Stripe Price; see TICKETING.md |
 | Colours, spacing, layout | `web/public/assets/style.css` | shared by all pages |
 | Logos and icons | `web/public/assets/` | keep the same file names, or update the references |
 | Contact email | search `web/src` for `contact@archangx.com` | the registration form's hidden destination (`RegisterDialog.astro`) must first be activated with FormSubmit |

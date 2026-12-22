@@ -5,8 +5,10 @@ For whoever continues this work, person or Claude session. Read this first, then
 [DECISIONS.md](DECISIONS.md).
 
 ## Update, 2026-12-16 (replaces anything below that disagrees)
-- **Tickets (2026-12-17):** nine passes per city with price steps, from the pricing recommendation (decision D15, table in
-  TICKETING.md §1). Seats are placeholders, except the VIP ones.
+- **Tickets (2026-12-21):** three passes per city, a group discount and promo codes with conditions (decision D19, TICKETING.md §1).
+  On sale from 5 January 2027. This replaces every mention below of nine passes, free registration, offers and reduced prices.
+- **Design (2026-12-21):** the "Version G" design (decision D20). Still needed for it: photos, speakers, venues, the founder's
+  note, a refund and transfer policy, and a service behind the forms if they should not open an email app.
 - **Stripe:** the sandbox has a product for each of the 14 paid passes, with all 25 prices (2026-12-17), and the codes `TEST20` and `TEST100`. Nothing in live
   mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Alerts and logs (2026-12-17, D17):** TICKETING.md §8. Slack is on for staging. Production needs its billing account, the setup scripts and `SLACK=on`.
@@ -172,7 +174,7 @@ Every command is in TICKETING.md §3 to §5.
 Needs Node 22.23.4 or newer (Astro refuses older versions) and Python 3.
 ```bash
 cd api && npm ci && cp .env.example .env     # STORE=memory, no Stripe key -> demo mode
-# optional: set NOW=2027-01-02 in api/.env to see paid passes (otherwise passes are free until 31 December)
+# set NOW=2027-01-06 in api/.env: passes go on sale on 5 January
 npm run dev                                   # API on http://localhost:8080; emails are printed in this terminal
 
 cd web && npm ci
@@ -180,9 +182,8 @@ PUBLIC_API_BASE=http://localhost:8080/api PUBLIC_DEV_ADMIN_TOKEN=local-demo npm 
 # PowerShell: $env:PUBLIC_API_BASE="http://localhost:8080/api"; $env:PUBLIC_DEV_ADMIN_TOKEN="local-demo"; npm run dev
 ```
 Open these pages:
-- http://localhost:4321/summit-2027.html: the two passes. **Buy passes** opens a demo checkout page (promo code
-  `PARTNER10` takes 10% off); the ticket emails (with their links) print in the API terminal. Without `NOW`,
-  **Register** issues a free pass, as until 31 December.
+- http://localhost:4321/summit-2027.html: the passes. **Choose …** opens the purchase, then a demo checkout page (promo code
+  `PARTNER10` takes 10% off); the ticket emails (with their links) print in the API terminal.
 - http://localhost:4321/admin.html: the staff page with no sign-in. *Add speaker or staff ticket*; the **Badges**
   tab shows the badges and prints them (Letter sheet or one per label); the Check-in tab can print a badge per scan.
 - `ticket.html#<token>`: open the link printed in an email: the ticket, the QR code and a badge preview.

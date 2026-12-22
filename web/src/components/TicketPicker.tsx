@@ -1,16 +1,12 @@
-// The ticket section of summit-2027.html when the tickets API is deployed: tier cards, which open the steps to buy a
-// pass or apply for a free one (BuyFlow.tsx). Rendered to HTML at build time, so the
+// The ticket section of the Summit pages when the tickets API is deployed: pass cards, which open the steps to buy
+// one (BuyFlow.tsx). Rendered to HTML at build time, so the
 // tiers show without JavaScript; the steps need it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import BuyFlow, { citiesOf, clearDraft, loadDraft, Thanks, type Draft } from "./BuyFlow";
 import { dayText } from "../../../api/src/tiers";
-import { api, money, type TierView } from "../lib/api";
-
-function priceLabel(t: TierView) {
-  if (t.mode === "free") return "Free";
-  if (t.price) return `${money(t.price.amount, t.price.currency)} + tax`;
-  return t.displayPrice;
-}
+import { api, type TierView } from "../lib/api";
+import PassCard from "./PassCard";
+import { passCard } from "../data/passes";
 
 /** `city` shows one city's passes only (its own page), without the city tabs. */
 export default function TicketPicker({ initial, city: only }: { initial: TierView[]; city?: string }) {
@@ -49,26 +45,20 @@ export default function TicketPicker({ initial, city: only }: { initial: TierVie
           <button key={id} type="button" role="tab" aria-selected={city === id} className={city === id ? "on" : ""} onClick={() => setCity(id)}>{label}</button>
         ))}
       </div>}
-      <div className="cards tier-cards">
+      <div className="offers">
         {shown.map(t => {
           const soldOut = t.remaining === 0;
           return (
-            <div className="card tier" key={t.id}>
-              <span className="tag">{t.popular ? "Most popular · " : ""}{t.cityName} · {t.dates}</span>
-              <h3>{t.name}</h3>
-              <p className="price">{priceLabel(t)}</p>
-              {(t.mode === "paid" || t.mode === "soon") && t.priceNote && <p className="save">{t.priceNote}</p>}
-              <p>{t.summary}</p>
-              {t.mode === "paid" && t.review && <p className="muted small">We check that you qualify after you pay, and refund you in full if you don’t.</p>}
-              {t.remaining !== null && t.remaining > 0 && t.remaining <= 20 && <p className="muted small">Only {t.remaining} left</p>}
-              <button className="btn" type="button" disabled={soldOut || t.mode === "soon"} onClick={() => setBuying({ tierId: t.id, cancelled: false })}>
-                {t.mode === "soon" ? `On sale ${t.salesStart ? dayText(t.salesStart) : "soon"}` : soldOut ? (t.mode === "paid" ? "Sold out" : "Full") : t.mode === "paid" ? "Buy passes" : t.review ? "Apply" : "Register"}
+            <PassCard key={t.id} tier={t}>
+              {t.remaining !== null && t.remaining > 0 && t.remaining <= 20 && <p className="later">Only {t.remaining} left</p>}
+              <button className={`btn${t.popular ? "" : " ghost"}`} type="button" disabled={soldOut || t.mode === "soon"} onClick={() => setBuying({ tierId: t.id, cancelled: false })}>
+                {t.mode === "soon" ? `On sale ${t.salesStart ? dayText(t.salesStart) : "soon"}` : soldOut ? "Sold out" : `Choose ${passCard(t).name}`}
               </button>
-            </div>
+            </PassCard>
           );
         })}
-        {!shown.length && <p>Online sales for this Summit have closed. Write to <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>}
       </div>
+      {!shown.length && <p>Online sales for this Summit have closed. Write to <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>}
       {buying && <BuyFlow tiers={only ? onSale.filter(t => t.city === only) : onSale} city={city} {...buying} onClose={stopBuying} onSent={sent} />}
       {thanks && <Thanks {...thanks} tier={tiers.find(t => t.id === thanks.d?.tierId)} onClose={endThanks} />}
     </div>

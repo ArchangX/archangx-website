@@ -12,7 +12,8 @@ flowchart LR
   H -->|/api/**| R[Cloud Run<br/>tickets-api]
   R --> F[(Firestore<br/>orders, tickets, seats)]
   R -->|Checkout Session| S[Stripe Checkout]
-  V -->|pays, enters promo code| S
+  V -->|pays| S
+  R -->|reads promo codes| S
   S -->|webhook| R
   S -->|receipt| B[Buyer]
   R -->|Gmail API as tickets@| A[Attendees: ticket, QR, .ics]
@@ -27,12 +28,11 @@ flowchart LR
 | **Firestore** | Orders, tickets, attendee details, seat counts, check-ins | — |
 | **Tickets API** | The sales rules (`api/src/tiers.json`) | Order confirmation, the ticket (QR code + calendar file), badge-details reminders, cancellation, reminders 7 days and 1 day before |
 
-**Scope (D14, D15).** Two events only (Toronto and Montreal), nine passes per city, discounts through Stripe promo codes, a
+**Scope (D14, D19).** Two events only (Toronto and Montréal), three passes per city, a group discount, Stripe promo codes, a
 Stripe receipt for buyers (no company invoices), and printed badges.
 
 **A ticket's life.** Stripe confirms payment (webhook) → one ticket per attendee is created, numbered
-`MS27-TOR-000123`, confirmed at once and emailed. Until the end of 31 December 2026 passes are free (`freeUntil`):
-registering issues the ticket the same way. Speakers, staff, sponsors, press and volunteers get tickets that staff
+`MS27-TOR-000123`, confirmed at once and emailed. Speakers, staff, sponsors, press and volunteers get tickets that staff
 create in `admin.html`. Each ticket has two
 random codes: a **manage token** (only in the emailed link, `ticket.html#…`, where the attendee sees the ticket and
 edits their details) and a **check-in code** (in the QR code and printed under it; it means something only to the
@@ -55,52 +55,54 @@ page that mentions a price, and Stripe (through `npm run stripe:sync`) follow it
 |---|---|
 | `prices` | One or more prices, in order. `price`: cents, before tax. `until`: last day of that price, Toronto time; the last one has none. `lookupKey`: the Stripe Price that is charged. All prices of a pass share its seats |
 | `salesStart`, `salesEnd` | First and last day on sale, Toronto time. Without `salesEnd`: until the event starts |
-| `freeUntil` | Free registration until the end of this day, then paid |
+| `pass` | The pass type, the same in both cities: `discovery`, `explorer` or `pioneer`. Promo codes name it |
+| `popular` | Marked "Most popular" on the site |
 | `capacity`, `maxPerOrder` | Seats for this tier; passes per order |
 | `staffTickets` | Tickets staff create for this city use this tier's seats (one tier per city) |
-| `review` | Staff approve each ticket before it is issued (`admin.html` → Applications): on for the two free passes by application and the four reduced prices |
-| `proof` | What applicants for a free pass, and buyers of a reduced price, must tell us; staff see the answer in `admin.html` → Applications |
-| `groupOffer` | The group offer applies (VIP Executive, Professional and Workshops) |
+| `review` | Staff approve each ticket before it is issued (`admin.html` → Applications). Not used by the current passes |
+| `proof` | With `review`: what the applicant or buyer must tell us; staff see the answer in `admin.html` → Applications |
 | `deposit` | The amount paid, tax included, is refunded when the attendee checks in. The ticket stays valid; staff see if a refund fails |
 | `online` | Attended online: no QR code, no badge |
 | `formerIds` | Ids of older tiers; their tickets count as this pass |
 
-**Passes and prices** (CA$ before tax, from the pricing recommendation of 16 December 2026; early bird until 31 March,
-standard until 31 May in Toronto and 30 June in Montreal, then final):
+**Passes and prices** (CA$ before tax, ticketing specs of 21 December 2026, decision D19). On sale from Tuesday 5 January 2027.
+Early bird until 31 March; standard until 31 May in Toronto and 30 June in Montréal; then final. Online sales close on 18 June
+(Toronto) and 12 July (Montréal).
 
-| Pass | Toronto | Montreal |
+| Pass | For | Toronto | Seats | Montréal | Seats |
+|---|---|---|---|---|---|
+| Discovery | Students and professionals | 295 → 345 → 395 | 150 | 195 → 225 → 245 | 45 |
+| Explorer (most popular) | Industry and delegations | 795 → 1,095 → 1,295 | 250 | 495 → 695 → 795 | 75 |
+| Pioneer | VIP, executives | 1,795 → 2,195 → 2,495 | 100 | 1,195 → 1,345 → 1,495 | 30 |
+
+Every pass includes the Day 2 hackathon. What each one includes, as the cards show it: `web/src/data/passes.ts`. Sponsor,
+speaker and press passes count toward the seats: tickets that staff create use Explorer's (`staffTickets`), and a private
+code uses the seats of the pass it is for. The ids `pass-…` (Explorer) and `vip-…` (Pioneer) are older names; tickets of the
+retired passes count toward the pass in `formerIds`.
+
+**Group discount** (`groupDiscounts` in `tiers.json`): 15% off 3 or more passes, 20% off 5 or more, 25% off 10 or more, in one
+order of the same pass and city, taken off by the API. Nothing to set up in Stripe.
+
+**Promo codes** are typed on our review step, not on Stripe's page. The API looks the code up in Stripe, checks its
+conditions, shows the new total, and passes it to the payment page. A code and the group discount do not add up: a code is
+accepted only when it saves more. Make the code in Stripe (Coupons → New, then *Add promotion code*); Stripe itself checks
+expiry, maximum redemptions and the products it applies to. Conditions that Stripe can't check go in the **promotion code's
+metadata**:
+
+| Key | Value | Meaning |
 |---|---|---|
-| VIP Executive (40 and 15 seats) | 1,795 → 2,195 → 2,495 | 1,195 → 1,345 → 1,495 |
-| Investor, by application | Free | Free |
-| Professional (the main pass) | 795 → 1,095 → 1,295 | 495 → 695 → 795 |
-| Government and public agency | 395 | 295 |
-| Startup | 395 → 495 | 295 → 345 |
-| Academic and researcher | 295 | 145 → 195 |
-| Workshops (Day 2) | 395 | 245 |
-| Student, in person (deposit) | 49 | 29 |
-| Student online, by application | Free | Free |
+| `passes` | `discovery`, or `explorer,pioneer` | Only these passes |
+| `city` | `toronto` or `montreal` | Only this city's passes |
+| `from`, `until` | `2027-01-05` | First and last day, Toronto time |
+| `emails` | `canadian-university` | The buyer's email must be at a Canadian university (list in `api/src/promos.ts`) |
+| `ticket_for` | `toronto` | The buyer's email must already have a ticket for this city |
+| `max_per_city` | `30` | Uses in each city |
+| `one_pass` | `yes` | One pass per order |
 
-**Seats are placeholders, except the VIP ones.** Invited officials and (Toronto) wildfire and emergency agencies come free:
-create their ticket in `admin.html`, or give them a 100% promo code.
-
-**Reduced prices are checked by staff (D16).** Buyers of a Government, Startup, Academic or Student pass say how they
-qualify, then pay. The seat is held and the ticket waits in `admin.html` → Applications, with the answer. *Approve*
-sends the ticket; *Reject* refunds that pass in full, tax included, and emails the attendee and the buyer. Stripe keeps
-its fee on a refund. Each one is emailed to contact@archangx.com (§8).
-
-**Applications for free passes** (Investor, Student online) use the same steps as a purchase, without payment. Each one is
-saved in Firestore as a ticket with the status `pending_review`, with everything the applicant typed, and shows in
-`admin.html` → Applications, next to the reduced prices to check. It also gets a row in the staff Sheet, if one is set up.
-
-**Offers** (`offers` in `tiers.json`, D16). Neither needs anything in Stripe, and neither combines with a promo code
-(the payment page then has no promo field).
-
-- `group`: buy 4, get the 5th free, in one order of the same pass; 10 passes include 2 free ones. Not on the reduced
-  prices or the student deposit. Each ticket carries an equal share of what was paid, so cancelling one of five with a
-  refund gives back a fifth of the total.
-- `bothCities`: the two Professional passes together at `percentOff` off the price of the day in each city, each with
-  its own city's tax. The attendee gets one ticket per city, and it takes a seat in both. On sale while both passes are.
-  Cancelling one city refunds what was paid for that city.
+A key or value the API does not know blocks the code, so a typing mistake never gives a discount away. For a **private
+single-use code** (VIP-, SPEAKER-, PRESS-, SPONSOR- and a unique ID): one promotion code each, *maximum redemptions* 1, with
+the `passes` and `city` it is for. **Never write codes in this repository: it is public.** The one code that the site
+announces is the student one.
 
 **Change tickets or prices.** Edit `tiers.json` on a feature branch; run `npm test` in `api/`; put the sandbox key in
 `api/.env` and run `npm run stripe:sync` (dry run), then `npm run stripe:sync -- --write`; merge to `staging` and check
@@ -118,9 +120,9 @@ accountant before 1 January.**
 
 ## 2. Phase 0, for 1 January 2027: Stripe Payment Links (no backend)
 
-The site still runs on GitHub Pages. The Summit page shows the passes. Until 31 December they open the existing FormSubmit
-form; from 1 January they link to a Stripe Payment Link. The page is rebuilt every night, so on 1 January it switches from
-"free until 31 December" to prices on its own (preview: `BUILD_DATE=2027-01-02 npm run build` in `web/`).
+The site still runs on GitHub Pages. The Summit page shows the passes, "On sale 5 January" until then; after that they link to a
+Stripe Payment Link. The page is rebuilt every night, so it switches on its own (preview: `BUILD_DATE=2027-01-06 npm run build`
+in `web/`). Payment Links know neither the group discount nor the conditions on promo codes, so the pages do not mention groups.
 
 1. **Stripe account**: create it at dashboard.stripe.com (Canada, CAD), complete business verification and add the
    bank account for payouts. Start today: verification can take days.
@@ -224,7 +226,7 @@ script prints the first eight.
 | `EMAIL_MODE` | `log` at first, then `gmail` (§3, Email) |
 | `MAIL_USER` | the mailbox that has `tickets@archangx.com` as an alias |
 | `EMAIL_ALLOWLIST` | staging: who may be emailed, e.g. `@archangx.com`; everyone else is only logged. Empty in production |
-| `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-15`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
+| `TEST_NOW` | staging: the date to pretend, e.g. `2027-01-06`, so that paid passes can be tested. Ignored with a live Stripe key; empty in production |
 | `STRIPE_TAX_RATES` | §4 (tax rates of the same Stripe account as the key) |
 | `TASKS_AUDIENCE` | `tickets-reminders` |
 | `REVIEW_EMAIL` | optional: who is emailed about applications and reduced prices; contact@archangx.com if not set |
@@ -279,7 +281,7 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Log out | `admin.html` → *Log out*, at the top right. Do it on a shared or door laptop |
 | Cancel a paid ticket, with refund of its share | `admin.html` → Cancel → confirm refund. Refunding a whole order in the Stripe Dashboard cancels all its tickets automatically |
 | Resend a ticket | `admin.html` → Resend ("email failed" marks tickets whose email bounced) |
-| Promo codes | Stripe Dashboard → Coupons. Use per code is in `admin.html` → Overview |
+| Promo codes | Stripe Dashboard → Coupons; conditions in the metadata (§1). Use per code is in `admin.html` → Overview |
 | Change prices, seats, dates or ticket types | `tiers.json`, then `npm run stripe:sync` (§1) |
 | Read the data as tables | `admin.html` → Export CSV, or the staff Sheet; raw data in the Google Cloud console → Firestore |
 | Export attendees | `admin.html` → Export CSV (also the staff Sheet) |

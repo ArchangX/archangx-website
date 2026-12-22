@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Faq from "../components/Faq.astro";
+const steps = [
+  ["Sense: satellites watch the Earth", "Earth observation satellites carry cameras that see visible light and infrared heat. Over forests, the Arctic and farmland, they capture fresh images day and night. A new wildfire shows up first as a small hot spot that was not there on the last pass.",
+    "Multispectral Earth observation · thermal infrared · heat-anomaly scoring"],
+  ["Think in orbit: the data centre in space", "Instead of sending every raw image down to Earth and waiting in line for a ground station, the images go to the Metatron space data centre: computers in orbit designed to work in radiation, heat and cold. Apps running on Metatron Guardian analyse the images right there. This is edge computing in space, and it is what saves precious minutes.",
+    "On-orbit processing · space-grade compute · onboard AI inference"],
+  ["Decide: the app confirms what it sees", "Each app brings its own AI model. Guardian Uriel, our wildfire app, checks whether a hot spot is really a fire and not a factory, a sun glint or a controlled burn. It scores how sure it is and how severe the fire looks, and it tracks the fire across the next passes.",
+    "Onboard AI verification · confidence and severity scoring"],
+  ["Alert: only the answer comes down", "The result is a tiny, digitally signed message: where the fire is, how sure we are and how severe it is. It is designed to travel over optical and radio links to emergency services, provinces and insurers. Because it is signed, responders know it is genuine. In our digital twin, an alert reaches the ground in about 90 seconds.",
+    "149-byte signed event · optical and RF downlinks · ~90 s in the digital twin"],
+  ["Prove and improve: the digital twin", "Before anything flies, the whole system is replayed on the ground in a digital twin: a living computer model of the satellites, power, heat, computers and network. Situations such as eclipses, overheating, lost links and solar storms are tested there, and every alert is logged so that it can be reviewed.",
+    "Orbit, power, thermal, compute and network models · fault injection · hash-chained event log"],
+];
+const terms = [
+  ["Orbital data centre (space data centre)", "Computers in orbit that store and process data in space instead of on Earth."],
+  ["Edge AI / on-orbit processing", "Artificial intelligence that runs where the data is collected, here on the satellite."],
+  ["Earth observation", "Satellites that take images and measurements of the Earth’s surface."],
+  ["Digital twin", "A living computer model of the real system, used to test it safely on the ground."],
+  ["Downlink", "Sending data from space down to a ground station."],
+  ["Signed alert", "A message with a digital signature, so responders know it is genuine."],
+];
+---
+<Base title={"How It Works: Wildfire Detection in Orbit — ArchangX"} description={"How the Metatron space data centre and the Metatron Guardian platform are designed to turn raw satellite images into a trusted wildfire alert in minutes, step by step and without jargon."} path="how-it-works.html" nav="how-it-works.html">
+<div class="wrap page-hero tall">
+  <Crumbs here="How it works" />
+  <h1>Think in orbit.<br><span class="flame-text">Act on the ground.</span></h1>
+  <p>How the Metatron space data centre and the Metatron Guardian platform turn raw satellite images into a trusted wildfire alert in minutes, explained step by step, without jargon.</p>
+  <div class="actions"><a class="btn ghost" href="digital-twin.html">See the digital twin</a><a class="btn" href="tickets.html">Get your pass</a></div>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">In one minute</span><h2>Why compute in space?</h2></div>
+    <div><p>Today, most Earth observation satellites take pictures and send them down to Earth to be analysed. That works, but it is slow: a satellite can only send data when it passes over a ground station, and a single image can be very large. For a wildfire, those hours matter. A fire that could have been put out by one crew can grow into a fire that closes a highway or a town.</p>
+      <p>ArchAngX moves the thinking into orbit. Our Metatron space data centre is designed to process images where they are captured, and our Metatron Guardian platform runs the apps that decide what matters. Only the answer comes down to the ground, in a message small enough to cross any link. That is the idea behind orbital data centres and on-orbit processing: less waiting, less data to move, faster decisions.</p>
+      <p>Wildfire detection from space is the first use. The same chain works for floods, Arctic ice, methane leaks and more, which is why we built it as a platform.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">The route of one alert</span><h2>From first spark to signed alert, in five steps</h2></div>
+    <div class="walk">{steps.map(([title, text, hood], i) => <div><span class="flame-text">0{i + 1}</span><div><h3>{title}</h3><p>{text}</p><p class="eyebrow">Under the hood · {hood}</p></div></div>)}</div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">The platform layer</span><h2>How apps run on Metatron Guardian</h2></div>
+    <div><p>Metatron Guardian works like an app store for orbit. The platform provides the shared services that every mission needs, so each app can focus on its own problem.</p>
+      <h3>What the platform provides</h3>
+      <ul><li>Satellite data in: images and sensor data from satellites.</li><li>Computing power in orbit, shared fairly between apps.</li><li>AI tools for running and updating models in space.</li><li>Signed alerts and secure delivery to the ground.</li><li>Strict separation: civilian and defence work never share data.</li><li>The digital twin, so every app is tested before it flies.</li></ul>
+      <h3>What an app brings</h3>
+      <p>Its own mission, its own AI model and its own users. <a href="wildfire.html">Guardian Uriel</a> brings wildfire detection for fire agencies, provinces and insurers. <a href="guardian-aurora.html">Guardian Aurora</a> is research into early warning for the Arctic. The next apps can come from partners and from developers at the <a href="summit-2027.html#hackathon">Summit hackathon</a>.</p>
+      <p>For engineers: the <a href="technology-stack.html">technology stack</a>, layer by layer.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Why it matters</span><h2>Minutes matter when a fire starts</h2></div>
+    <div class="trio">
+      <div><b>Faster</b><p>Analysing data where it is captured removes the wait to download raw images.</p></div>
+      <div><b>Sovereign</b><p>A Canada-first ground network is planned to keep critical data under Canadian control.</p></div>
+      <div><b>Cleaner</b><p>Solar-powered computing in orbit eases pressure on power grids on Earth.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block cream">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Words you will hear</span><h2>Mini glossary</h2></div>
+    <dl class="terms">{terms.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </div>
+</section>
+
+<Faq items={[
+  { q: "How fast can a wildfire be detected from space?", a: "In our digital twin, an alert reaches the ground about 90 seconds after the satellite sees the fire. Real-world times will depend on satellite coverage and will be confirmed in flight tests." },
+  { q: "Who are the alerts for?", a: "Emergency management agencies, forest fire services, provinces and insurers. Each alert is signed so they can trust where it came from." },
+  { q: "Can other apps run on the same platform?", a: "Yes. That is the point of Metatron Guardian. Uriel is the first app; Aurora is in research; developers can start building at the Summit hackathon." },
+]} />
+</Base>

@@ -48,6 +48,8 @@ const canonical = `https://www.archangx.com/${path}`;
 <slot name="head" />
 <link rel="canonical" href={canonical}>
 {(noindex || staging) && <meta name="robots" content="noindex">}
+<meta name="theme-color" content="#0b110e">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <slot name="head-end" />
 {apiEnabled && <script is:inline define:vars={{ api: API_BASE, version }}>
@@ -72,9 +74,11 @@ const canonical = `https://www.archangx.com/${path}`;
 <body>
 {staging && <p class="staging-bar" role="note">Test site: nothing here is real, and no card is charged. The live site is <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
 <header class="site">
-  <div class="wrap bar">
-    <a class="brand" href="./" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="64" height="25">ARCHANGX</a>
-    <nav class="main" aria-label="Pages">{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{l.label}</a>)}</nav>
+  <div class="bar">
+    <a class="brand" href="./" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="58" height="23">ARCHANGX</a>
+    <nav class="main" id="menu" popover aria-label="Main">{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{l.label}</a>)}</nav>
+    <a class="btn pass" href="tickets.html">Get your pass</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><i></i></button>
   </div>
 </header>
 <main>
@@ -82,13 +86,25 @@ const canonical = `https://www.archangx.com/${path}`;
 </main>
 <footer class="site">
   <div class="wrap">
-    <img src="assets/logo-dark.webp" alt="ArchangX" width="280" height="142" loading="lazy">
-    <nav aria-label="Footer">{footerNav.map(l => <a href={l.href}>{l.label}</a>)}</nav>
-    <p>© <span class="year">2026</span> ArchAngX Corp. · Space data centres, wildfire AI and digital twins.</p>
+    <div class="cols">
+      <div class="us"><img src="assets/emblem-96.png" alt="" width="96" height="38">
+        <p>Metatron Guardian: the platform for apps that run in orbit. Designed and tested in Canada.</p></div>
+      <nav aria-label="Footer">{footerNav.map(c => <div><span class="eyebrow">{c.title}</span>{c.links.map(l => <a href={l.href}>{l.label}</a>)}</div>)}</nav>
+    </div>
+    <div class="legal-line"><span>© <span class="year">2026</span> ArchAngX Corp. · Canada</span><a href="privacy.html">Privacy</a></div>
   </div>
   <small class="version" title="Website version">v{version}</small>
 </footer>
-<script is:inline>document.querySelectorAll(".year").forEach(e => e.textContent = new Date().getFullYear());</script>
+<script is:inline>
+document.querySelectorAll(".year").forEach(e => e.textContent = new Date().getFullYear());
+(() => { // the header turns solid once the page is scrolled, and shows "Get your pass" after the first screen
+  const h = document.querySelector("header.site");
+  const f = () => { h.classList.toggle("stuck", scrollY > 24); h.classList.toggle("past", scrollY > innerHeight * .6); };
+  addEventListener("scroll", f, { passive: true }); f();
+  // the phone menu opens right under the header, wherever the test site's banner has pushed it
+  document.getElementById("menu").addEventListener("beforetoggle", () => document.documentElement.style.setProperty("--menu-top", h.getBoundingClientRect().bottom + "px"));
+})();
+</script>
 <slot name="end" />
 </body>
 </html>

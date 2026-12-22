@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Faq from "../components/Faq.astro";
+const apps = [
+  { eyebrow: "App 01 · Wildfire detection", status: ["proto", "Prototype"], name: "Guardian Uriel", pic: "--at:13% 21%;--zoom:420%;--glow:var(--ember)",
+    text: "Early wildfire detection from orbit, with an alert that responders can trust. Uriel looks for the heat of a new fire, confirms it with AI on board, and sends a short signed alert in about 90 seconds (digital twin).",
+    facts: [["The problem", "Fires are often found late, when they are already hard to stop."], ["How it helps", "Finds new heat sources and sends location, confidence and severity to emergency teams."],
+      ["Who it is for", "Emergency management agencies, forest fire services, provinces and insurers."], ["Status today", "Prototype in the digital twin, on synthetic data. Flight validation planned."]],
+    links: [["wildfire.html", "More on Uriel", true], ["how-it-works.html", "How it works", false]] },
+  { eyebrow: "App 02 · Arctic early warning", status: ["research", "Research"], name: "Guardian Aurora", pic: "--at:24% 4%;--zoom:380%",
+    text: "A research concept for earlier awareness across Canada’s vast North, where ground coverage is thin and every hour of warning counts. It is conceptual and not operational.",
+    facts: [["The problem", "The Arctic is vast and hard to watch with today’s coverage."], ["How it helps", "Studies how an orbital platform could give earlier warning, using synthetic data only."],
+      ["Who it is for", "Research groups, agencies and universities."], ["Status today", "Research concept. Synthetic data only."]],
+    links: [["guardian-aurora.html", "More on Aurora", false], ["contact.html", "Join the research", false]] },
+  { eyebrow: "Test bench · For every app", status: ["designed", "Working prototype"], name: "Digital Twin", pic: "--at:58% 30%;--zoom:260%;--glow:var(--gold-glow)",
+    text: "Test the whole space data centre, and every app on it, on the ground before it flies. It is also where hackathon teams build and test their apps.",
+    facts: [["The problem", "Space hardware is expensive, and mistakes are found too late."], ["How it helps", "Simulates orbit, power, heat, computing and links together, so teams can test what-if scenarios safely."],
+      ["Who it is for", "Satellite operators, primes, integrators, research labs and developers."], ["Status today", "Working prototype. Live demos available."]],
+    links: [["digital-twin.html", "See the twin", false], ["summit-2027.html#hackathon", "Try it at the hackathon", false]] },
+] as { eyebrow: string; status: string[]; name: string; pic: string; text: string; facts: string[][]; links: [string, string, boolean][] }[];
+const ideas = [["Flood watch", "Spot rising water near towns and roads after heavy rain."], ["Ice and shipping", "Track sea ice for safer Arctic shipping routes."], ["Methane leaks", "Find leaks from pipelines and wells."],
+  ["Crop stress", "Warn farmers early about drought or disease."], ["Illegal logging", "Flag new clearings in protected forests."], ["Your idea", "Bring it to the hackathon and build it with our engineers."]];
+---
+<Base title={"Solutions: Metatron Guardian and Its Apps — ArchangX"} description={"Metatron Guardian is the platform for apps that run in orbit: Guardian Uriel for wildfire detection, Guardian Aurora research for the Arctic, the digital twin that tests them, and the apps you could build."} path="solutions.html" nav="solutions.html">
+<div class="wrap page-hero">
+  <Crumbs here="Solutions" />
+  <h1>One platform.<br><span class="flame-text">Many guardians.</span></h1>
+  <p>Metatron Guardian is the platform for apps that run in orbit. Guardian Uriel, our wildfire-detection app, is the first. Below: how the platform works, the apps on it today, and the ones you could build.</p>
+  <div class="actions"><a class="btn" href="summit-2027.html#hackathon">Build an app · hackathon</a><a class="btn ghost" href="contact.html">Get in touch</a></div>
+  <div class="earth" role="img" aria-label="Animation: the ArchangX guardian satellite sweeping over a flat map of Earth and finding a fire in Canada"><div class="in" aria-hidden="true">
+    <span class="hot"></span>
+    <div class="fly"><div><div class="beam"></div><div class="sat-glow"><img src="assets/emblem-96.png" alt="" width="80" height="32"></div></div></div>
+    <span class="note">● Heat detected · NW Canada</span><span class="note ok">✓ Signed alert sent · ~90 s</span></div><span class="illus">Illustration</span></div>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">The big idea</span><h2>An app store for orbit</h2></div>
+    <div><p>Think about the phone in your pocket. The phone is the hardware, the app store is the platform, and each app does one job. You do not buy a new phone every time you need a new app.</p>
+      <p>Metatron Guardian works the same way, in space. The <strong>Metatron space data centre</strong> is the hardware in orbit. <strong>Metatron Guardian</strong> is the platform: it gives every app the satellite data, computing power, AI tools and secure alerts it needs. <strong>Guardian Uriel</strong>, for wildfire detection, is the first app. Guardian Aurora, for the Arctic, is the second, in research.</p>
+      <p>For agencies and companies, this means one trusted platform for many missions. For developers, it means a new place to build: apps that run in space and help people on the ground.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">How it fits together</span><h2>Three layers and a test bench</h2></div>
+    <div class="strata full">
+      <div><span class="eyebrow">Layer 3 · Apps</span><b>Uriel · Aurora · your app</b><p>Each app is one mission: wildfires, the Arctic, and the apps developers will build next. Like apps on a phone.</p></div>
+      <div class="on"><span class="eyebrow">Layer 2 · Platform</span><b>Metatron Guardian</b><p>The app store: it gives every app satellite data, computing time in orbit, AI tools, signed alerts and strict separation from other apps.</p></div>
+      <div><span class="eyebrow">Layer 1 · Infrastructure</span><b>Metatron space data centre</b><p>The computers in orbit, plus the Canada-first ground network that receives the alerts. <a href="technology-stack.html">The technology stack</a>.</p></div>
+      <div><span class="eyebrow">Always · Test bench</span><b>Digital twin</b><p>A full computer model of layers 1 to 3, where every app is tested before it flies.</p></div>
+    </div>
+  </div>
+</section>
+
+{apps.map(a => <section class="block">
+  <div class="wrap app">
+    <div class="pic" style={a.pic} aria-hidden="true"></div>
+    <div class="txt">
+      <div class="labels"><span class="eyebrow">{a.eyebrow}</span><span class={`tag ${a.status[0]}`}>{a.status[1]}</span></div>
+      <h2>{a.name}</h2><p>{a.text}</p>
+      <dl>{a.facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <div class="actions">{a.links.map(([href, label, main]) => <a class:list={["btn", { ghost: !main }]} href={href}>{label}</a>)}</div>
+    </div>
+  </div>
+</section>)}
+
+<section class="block night">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Apps you could build</span><h2>The next guardians</h2><p>These are ideas, not products yet. The platform is designed to host them, and the Summit hackathon is where developers can start.</p></div>
+    <div class="cards three">{ideas.map(([name, text]) => <div class="card"><span class="eyebrow">Idea</span><h3>{name}</h3><p>{text}</p></div>)}</div>
+    <div class="actions" style="margin-top:32px"><a class="btn" href="summit-2027.html#hackathon">Join the hackathon</a><a class="btn ghost" href="contact.html">Talk to our engineers</a></div>
+  </div>
+</section>
+
+<Faq items={[
+  { q: "Is ArchAngX a wildfire company?", a: "Wildfire detection is our first application. ArchAngX builds Metatron Guardian, a platform for many apps that run in orbit; Guardian Uriel is the wildfire app." },
+  { q: "Can my organisation run its own app on Metatron Guardian?", a: 'That is the goal. <a href="contact.html">Tell us about your mission</a> and we will set up a walkthrough with the team.' },
+  { q: "How are civilian and defence missions kept apart?", a: "Apps run in strict separation on the platform, and civilian and defence work never share data." },
+  { q: "What does each status label mean?", a: "Prototype: works in the digital twin. Research: studied with synthetic data. Working prototype: available for live demos. Idea: not built yet." },
+]} />
+</Base>
