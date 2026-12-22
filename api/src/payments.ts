@@ -1,6 +1,7 @@
 // The few Stripe calls the API makes, behind an interface so tests can use a fake.
 import Stripe from "stripe";
 import type { Config } from "./config.js";
+import type { Promo } from "./promos.js";
 import { cities, event, passName, type CityId } from "./tiers.js";
 import type { Order, PaidInfo } from "./types.js";
 
@@ -14,14 +15,16 @@ export interface Line {
   price: StripePrice;
   city: CityId;
   quantity: number;
-  /** Charged per pass instead of the price's own amount, under an offer: 0 for a free pass. Cents, before tax. */
+  /** Charged per pass instead of the price's own amount, with a group discount. Cents, before tax. */
   amount?: number;
 }
 
 export interface Payments {
   /** Current unit price in cents for each lookup key (missing keys are left out). */
   prices(lookupKeys: string[]): Promise<Map<string, StripePrice>>;
-  createCheckout(order: Order, lines: Line[]): Promise<{ id: string; url: string }>;
+  /** The active promo code a buyer typed (in any case), or null. */
+  promo(code: string): Promise<Promo | null>;
+  createCheckout(order: Order, lines: Line[], promo?: Promo | null): Promise<{ id: string; url: string }>;
   /** What was paid: amounts, promo code and receipt link, read back from Stripe. */
   paidInfo(sessionId: string): Promise<PaidInfo>;
   refund(paymentIntentId: string, amount: number, reason: string): Promise<string>;
@@ -53,7 +56,16 @@ export function stripePayments(config: Config): Payments {
       return map;
     },
 
-    async createCheckout(order, lines) {
+    async promo(code) {
+      if (!/^[a-z0-9-]{1,100}$/i.test(code)) return null;
+      const { data } = await stripe.promotionCodes.list({ code, active: true, limit: 10, expand: ["data.promotion.coupon.applies_to"] });
+      const p = data.find(x => !x.customer), c = p?.promotion.coupon;
+      if (!p || !c || typeof c === "string" || !c.valid || (c.amount_off && c.currency !== event.currency)) return null;
+      return { id: p.id, code: p.code, percentOff: c.percent_off, amountOff: c.amount_off, products: c.applies_to?.products ?? null,
+        singleUse: p.max_redemptions === 1 || c.max_redemptions === 1, metadata: p.metadata ?? {} };
+    },
+
+    async createCheckout(order, lines, promo) {
       // Admission to an event is taxed where the event is held (Ontario HST; Quebec GST + QST), not where the buyer
       // lives, so fixed Tax Rates per city are the default. Stripe Tax computes tax from the buyer's address instead:
       // use STRIPE_AUTOMATIC_TAX only if the accountant confirms that suits these sales.
@@ -68,7 +80,8 @@ export function stripePayments(config: Config): Payments {
             : { price_data: { currency: l.price.currency, product: l.price.product, unit_amount: l.amount, tax_behavior: "exclusive" as const } }),
           ...(taxRates(l.city)?.length ? { tax_rates: taxRates(l.city) } : {}),
         })),
-        allow_promotion_codes: !order.offer, // an offer and a promo code do not add up
+        // buyers type their promo code on our site, where we check its conditions: never on Stripe's page
+        ...(promo ? { discounts: [{ promotion_code: promo.id }] } : {}),
         automatic_tax: { enabled: config.stripeAutomaticTax },
         // a receipt is all buyers need (no invoices): Stripe emails it to this address when "Successful payments"
         // customer emails are on in the Dashboard

@@ -7,10 +7,11 @@ import type { Config } from "./config.js";
 import type { Mailer } from "./email/mailer.js";
 import * as T from "./email/templates.js";
 import { CHECKOUT_MINUTES, type Line, type Payments } from "./payments.js";
+import { coversTier, isCanadianUniversityEmail, promoRules, promoSaving, type Promo } from "./promos.js";
 import type { SheetLog } from "./sheets.js";
 import { checkinCode, now, token, type Store } from "./store.js";
 import { ics, qrPng, qrSvg } from "./ticket-media.js";
-import { bundlePrice, cities, currentPrice, days as dayNames, emailProblem, event, eventStarted, freePasses, getTier, isEmail, offers, passName, saleMode, staffTier, tierIds, tiers, tiersOf, tierView, withBundle, type Tier } from "./tiers.js";
+import { cities, currentPrice, dayText, days as dayNames, emailProblem, endOfDay, event, eventStarted, getTier, groupPercent, isEmail, lessPercent, passName, saleMode, staffTier, startOfDay, tierIds, tiers, tierView, type Tier } from "./tiers.js";
 import { ACTIVE, BADGE_KINDS, itemsOf, type Attendee, type BadgeKind, type NewTicket, type Order, type Ticket } from "./types.js";
 
 export class HttpError extends Error {
@@ -97,24 +98,23 @@ export class TicketService {
       await this.d.alerts.error("Prices could not be read from Stripe", e);
       return new Map();
     });
-    return withBundle(await Promise.all(tiers.map(async t => {
+    return Promise.all(tiers.map(async t => {
       const inv = await this.d.store.inventory(t.id);
       const price = prices.get(currentPrice(t, this.now)?.lookupKey ?? "");
       return tierView(t, this.now, price ? { amount: price.amount, currency: price.currency } : null, Math.max(0, t.capacity - inv.sold - inv.held));
-    })));
+    }));
   }
 
   async checkout(body: unknown): Promise<{ url: string; orderId: string }> {
     const b = (body ?? {}) as Record<string, unknown>;
-    // one pass, or the Professional passes of both cities
-    const parts = tiersOf(str(b.tierId, 60)), tier = parts[0], bundle = parts.length > 1;
+    const tier = getTier(str(b.tierId, 60));
     if (!tier) throw new HttpError(404, "Unknown pass.");
-    const modes = parts.map(t => saleMode(t, this.now));
-    if (modes.includes("closed")) throw new HttpError(410, "Sales for this pass have closed.");
-    if (modes.includes("soon")) throw new HttpError(400, "This pass is not on sale yet.");
-    if (modes.includes("free")) throw new HttpError(400, "This pass is free right now: please use the registration form.");
+    const mode = saleMode(tier, this.now);
+    if (mode === "closed") throw new HttpError(410, "Sales for this pass have closed.");
+    if (mode === "soon") throw new HttpError(400, "This pass is not on sale yet.");
+    if (mode === "free") throw new HttpError(400, "This pass is free right now: please use the registration form.");
     const quantity = Number(b.quantity);
-    const max = (bundle ? offers.bothCities.maxPerOrder : tier.maxPerOrder) ?? 1;
+    const max = tier.maxPerOrder ?? 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > max) throw new HttpError(400, `Choose between 1 and ${max} passes.`);
     const buyerRaw = (b.buyer ?? {}) as Record<string, unknown>;
     const buyer = { name: str(buyerRaw.name, 120), email: str(buyerRaw.email, 254).toLowerCase(), organization: str(buyerRaw.organization, 160),
@@ -129,42 +129,85 @@ export class TicketService {
     const attendees = list.map(a => readAttendee(a, tier, false));
     const emails = new Set(attendees.map(a => a.email));
     if (emails.size !== attendees.length) throw new HttpError(400, "Each attendee needs their own email address.");
-    for (const { city } of parts) for (const a of attendees) {
-      if (await this.hasTicket(city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[city].name}.`);
+    for (const a of attendees) {
+      if (await this.hasTicket(tier.city, a.email)) throw new HttpError(409, `${a.email} already has a pass for ${cities[tier.city].name}.`);
     }
     const proof = readProof(b, tier);
 
-    const keys = parts.map(t => currentPrice(t, this.now)!.lookupKey);
-    const found = await this.d.payments.prices(keys);
-    const prices = keys.flatMap(k => found.get(k) ?? []);
-    if (prices.length < parts.length) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
+    const key = currentPrice(tier, this.now)!.lookupKey;
+    const price = (await this.d.payments.prices([key])).get(key);
+    if (!price) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
 
-    const free = tier.groupOffer && !bundle ? freePasses(quantity) : 0;
-    const lines: Line[] = parts.flatMap((t, i) => {
-      const line = { price: prices[i], city: t.city, quantity: quantity - free };
-      if (bundle) return [{ ...line, amount: bundlePrice(prices[i].amount) }];
-      return free ? [line, { ...line, quantity: free, amount: 0 }] : [line];
-    });
-    const saved = lines.reduce((s, l) => s + (l.amount === undefined ? 0 : (l.price.amount - l.amount) * l.quantity), 0);
+    // a group discount or a promo code, whichever saves more: they do not add up
+    const code = str(b.code, 100), percent = groupPercent(quantity);
+    const promo = code ? (await this.checkPromo(code, tier, quantity, [...emails], price)).promo : null;
+    const line: Line = { price, city: tier.city, quantity };
+    if (!promo && percent) line.amount = lessPercent(price.amount, percent);
+    const saved = line.amount === undefined ? 0 : (price.amount - line.amount) * quantity;
 
     const ts = now();
     const order: Order = {
-      id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: bundle ? offers.bothCities.id : tier.id, quantity, status: "pending", buyer, attendees,
-      items: parts.map((t, i) => ({ tierId: t.id, quantity, product: prices[i].product })), proof,
-      offer: saved ? { name: bundle ? `Both cities, ${offers.bothCities.percentOff}% off` : offers.group.name, saved } : null,
-      currency: prices[0].currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
+      id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: tier.id, quantity, status: "pending", buyer, attendees,
+      items: [{ tierId: tier.id, quantity, product: price.product }], proof, promotionCode: promo?.code ?? null,
+      offer: saved ? { name: `Group discount, ${percent}% off`, saved } : null,
+      currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
     };
     if ((await this.d.store.createPendingOrder(order, id => getTier(id)!.capacity)) === "sold_out") {
       throw new HttpError(409, "Sorry, there are not enough passes left.");
     }
     try {
-      const session = await this.d.payments.createCheckout(order, lines);
+      const session = await this.d.payments.createCheckout(order, [line], promo);
       await this.d.store.updateOrder(order.id, { stripeSessionId: session.id });
       return { url: session.url, orderId: order.id };
     } catch (e) {
       await this.d.store.closeOrder(order.id, "failed");
+      // Stripe refuses a code whose own limits are not met, e.g. a minimum amount, or used up a moment ago
+      if (promo && (e as { type?: string }).type === "StripeInvalidRequestError") {
+        this.d.alerts.warn(`Stripe refused a promo code: ${(e as Error).message}`);
+        throw new HttpError(400, "This promo code can't be used for this order.");
+      }
       throw new HttpError(502, "The payment page could not be opened. Please try again in a minute.", e);
     }
+  }
+
+  /** What a promo code would take off this order, for the buyer to see before paying. Checked again at checkout. */
+  async quotePromo(body: unknown): Promise<{ code: string; saved: number }> {
+    const b = (body ?? {}) as Record<string, unknown>;
+    const tier = getTier(str(b.tierId, 60)), quantity = Number(b.quantity), code = str(b.code, 100);
+    if (!tier || saleMode(tier, this.now) !== "paid") throw new HttpError(400, "This pass is not on sale.");
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > (tier.maxPerOrder ?? 1)) throw new HttpError(400, "Please choose the number of passes first.");
+    if (!code) throw new HttpError(400, "Please enter a promo code.");
+    const key = currentPrice(tier, this.now)!.lookupKey, price = (await this.d.payments.prices([key])).get(key);
+    if (!price) throw new HttpError(502, "This pass is not available for sale yet. Please contact us.");
+    const emails = Array.isArray(b.emails) ? b.emails.slice(0, quantity).map(e => str(e, 254).toLowerCase()) : [];
+    const { promo, saved } = await this.checkPromo(code, tier, quantity, emails, price);
+    return { code: promo.code, saved };
+  }
+
+  /** The promo code and what it saves, or an error that tells the buyer why it can't be used. */
+  private async checkPromo(code: string, tier: Tier, quantity: number, emails: string[], price: { amount: number; product: string }): Promise<{ promo: Promo; saved: number }> {
+    const no = (why: string) => new HttpError(400, why);
+    const promo = await this.d.payments.promo(code);
+    if (!promo) throw no("We don't know this promo code, or it has already been used.");
+    let r;
+    try { r = promoRules(promo); } catch (e) { throw new HttpError(502, "This promo code can't be used right now. Please contact us.", e); }
+    if (r.from && this.now < startOfDay(r.from)) throw no(`This promo code starts on ${dayText(r.from)}.`);
+    if (r.until && this.now >= endOfDay(r.until)) throw no("This promo code has expired.");
+    if (!coversTier(r, tier) || (promo.products && !promo.products.includes(price.product))) throw no("This promo code is not for this pass.");
+    if ((r.one_pass || promo.singleUse) && quantity > 1) throw no("This promo code is for one pass: please buy the others separately.");
+    if (r.emails && !(emails.length && emails.every(isCanadianUniversityEmail))) throw no("This promo code is for attendees with a Canadian university email address.");
+    if (r.ticket_for) {
+      const city = r.ticket_for as keyof typeof cities;
+      const all = emails.length && (await Promise.all(emails.map(e => this.hasTicket(city, e)))).every(Boolean);
+      if (!all) throw no(`This promo code is for people who have a ${cities[city].name} pass. Please use the same email address as on that pass.`);
+    }
+    if (r.max_per_city) {
+      const used = (await this.d.store.ordersWithCode(promo.code)).filter(o => ["pending", "paid", "partially_refunded"].includes(o.status) && getTier(o.tierId)?.city === tier.city);
+      if (used.length >= Number(r.max_per_city)) throw no(`This promo code has been used up for ${cities[tier.city].name}.`);
+    }
+    const saved = promoSaving(promo, price.amount * quantity), percent = groupPercent(quantity);
+    if (percent && saved <= (price.amount - lessPercent(price.amount, percent)) * quantity) throw no(`Your ${percent}% group discount already saves you as much, and the two don't add up.`);
+    return { promo, saved };
   }
 
   async register(body: unknown): Promise<{ number: string; status: string }> {

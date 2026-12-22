@@ -116,10 +116,10 @@ function Overview({ token }: { token: TokenFn }) {
       </table></div>
       <h3 style={{ marginTop: 24 }}>Promo codes</h3>
       {s.promoCodes.length ? <ul>{s.promoCodes.map(p => <li key={p.code}><b>{p.code}</b>: {p.orders} orders, {money(p.discount, c)} discount</li>)}</ul>
-        : <p className="muted">No promo code used yet. Create codes in the Stripe Dashboard (Product catalogue → Coupons).</p>}
-      <h3 style={{ marginTop: 24 }}>Offers</h3>
+        : <p className="muted">No promo code used yet. Create codes in the Stripe Dashboard: see docs/TICKETING.md, “Promo codes”.</p>}
+      <h3 style={{ marginTop: 24 }}>Group discounts</h3>
       {s.offers.length ? <ul>{s.offers.map(o => <li key={o.name}><b>{o.name}</b>: {o.orders} orders, {money(o.discount, c)} saved by buyers</li>)}</ul>
-        : <p className="muted">No offer used yet.</p>}
+        : <p className="muted">No group discount used yet.</p>}
     </>
   );
 }
