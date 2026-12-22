@@ -1,0 +1,84 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Faq from "../../components/Faq.astro";
+const apps = [
+  { eyebrow: "Application 01 · Détection des feux de forêt", status: ["proto", "Prototype"], name: "Guardian Uriel", pic: "--at:13% 21%;--zoom:420%;--glow:var(--ember)",
+    text: "La détection précoce des feux de forêt depuis l’orbite, avec une alerte à laquelle les intervenants peuvent se fier. Uriel cherche la chaleur d’un nouveau feu, la confirme grâce à l’IA embarquée et envoie une courte alerte signée en environ 90 secondes (jumeau numérique).",
+    facts: [["Le problème", "Les feux sont souvent découverts tard, quand ils sont déjà difficiles à arrêter."], ["L’apport", "Repère les nouvelles sources de chaleur et transmet leur position, le degré de confiance et la gravité aux équipes d’urgence."],
+      ["Pour qui", "Organismes de gestion des urgences, services de protection des forêts, provinces et assureurs."], ["État actuel", "Prototype dans le jumeau numérique, avec des données synthétiques. Validation en vol prévue."]],
+    links: [["wildfire.html", "En savoir plus sur Uriel", true], ["how-it-works.html", "Comment ça marche", false]] },
+  { eyebrow: "Application 02 · Alerte précoce dans l’Arctique", status: ["research", "Recherche"], name: "Guardian Aurora", pic: "--at:24% 4%;--zoom:380%",
+    text: "Un concept de recherche pour mieux anticiper ce qui se passe dans l’immense Nord canadien, où la couverture au sol est mince et où chaque heure de préavis compte. Il est conceptuel et non opérationnel.",
+    facts: [["Le problème", "L’Arctique est vaste et difficile à surveiller avec la couverture actuelle."], ["L’apport", "Étudie comment une plateforme orbitale pourrait donner l’alerte plus tôt, à l’aide de données synthétiques seulement."],
+      ["Pour qui", "Groupes de recherche, agences et universités."], ["État actuel", "Concept de recherche. Données synthétiques seulement."]],
+    links: [["guardian-aurora.html", "En savoir plus sur Aurora", false], ["contact.html", "Participer à la recherche", false]] },
+  { eyebrow: "Banc d’essai · Pour toutes les applications", status: ["designed", "Prototype fonctionnel"], name: "Jumeau numérique", pic: "--at:58% 30%;--zoom:260%;--glow:var(--gold-glow)",
+    text: "Mettez à l’essai au sol le centre de données spatial en entier, et chacune de ses applications, avant le vol. C’est aussi là que les équipes du hackathon créent et testent leurs applications.",
+    facts: [["Le problème", "Le matériel spatial coûte cher, et les erreurs se découvrent trop tard."], ["L’apport", "Simule ensemble l’orbite, l’énergie, la chaleur, le calcul et les liaisons, pour explorer des scénarios en toute sécurité."],
+      ["Pour qui", "Exploitants de satellites, maîtres d’œuvre, intégrateurs, laboratoires de recherche et développeurs."], ["État actuel", "Prototype fonctionnel. Démonstrations en direct offertes."]],
+    links: [["digital-twin.html", "Voir le jumeau", false], ["summit-2027.html#hackathon", "L’essayer au hackathon", false]] },
+] as { eyebrow: string; status: string[]; name: string; pic: string; text: string; facts: string[][]; links: [string, string, boolean][] }[];
+const ideas = [["Veille des inondations", "Repérer la montée des eaux près des villes et des routes après de fortes pluies."], ["Glaces et navigation", "Suivre la glace de mer pour des routes maritimes plus sûres dans l’Arctique."], ["Fuites de méthane", "Trouver les fuites des pipelines et des puits."],
+  ["Stress des cultures", "Avertir tôt les agriculteurs d’une sécheresse ou d’une maladie."], ["Coupe illégale", "Signaler les nouvelles coupes dans les forêts protégées."], ["Votre idée", "Apportez-la au hackathon et réalisez-la avec nos ingénieurs."]];
+---
+<Base title={"Solutions : Metatron Guardian et ses applications — ArchangX"} description={"Metatron Guardian est la plateforme des applications en orbite : Guardian Uriel pour la détection des feux de forêt, la recherche Guardian Aurora pour l’Arctique, le jumeau numérique qui les met à l’essai et les applications que vous pourriez créer."} path="solutions.html" nav="solutions.html">
+<div class="wrap page-hero">
+  <Crumbs here="Solutions" />
+  <h1>Une plateforme.<br><span class="flame-text">Plusieurs gardiens.</span></h1>
+  <p>Metatron Guardian est la plateforme des applications en orbite. Guardian Uriel, notre application de détection des feux de forêt, est la première. Voici comment la plateforme fonctionne, les applications qu’elle accueille aujourd’hui et celles que vous pourriez créer.</p>
+  <div class="actions"><a class="btn" href="summit-2027.html#hackathon">Créer une application · hackathon</a><a class="btn ghost" href="contact.html">Nous joindre</a></div>
+  <div class="earth" role="img" aria-label="Animation : le satellite gardien d’ArchangX balaie une carte plane de la Terre et trouve un feu au Canada"><div class="in" aria-hidden="true">
+    <span class="hot"></span>
+    <div class="fly"><div><div class="beam"></div><div class="sat-glow"><img src="../assets/emblem-96.png" alt="" width="80" height="32"></div></div></div>
+    <span class="note">● Chaleur détectée · N.-O. du Canada</span><span class="note ok">✓ Alerte signée envoyée · ~90 s</span></div><span class="illus">Illustration</span></div>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">La grande idée</span><h2>Une boutique d’applications pour l’orbite</h2></div>
+    <div><p>Pensez au téléphone dans votre poche. Le téléphone est le matériel, la boutique d’applications est la plateforme, et chaque application fait une seule chose. Vous n’achetez pas un nouveau téléphone chaque fois que vous avez besoin d’une nouvelle application.</p>
+      <p>Metatron Guardian fonctionne de la même façon, dans l’espace. Le <strong>centre de données spatial Metatron</strong> est le matériel en orbite. <strong>Metatron Guardian</strong> est la plateforme : elle donne à chaque application les données satellitaires, la puissance de calcul, les outils d’IA et les alertes sécurisées dont elle a besoin. <strong>Guardian Uriel</strong>, pour la détection des feux de forêt, est la première application. Guardian Aurora, pour l’Arctique, est la deuxième, à l’étape de la recherche.</p>
+      <p>Pour les agences et les entreprises, c’est une seule plateforme de confiance pour de nombreuses missions. Pour les développeurs, c’est un nouveau terrain de création : des applications qui fonctionnent dans l’espace et aident les gens au sol.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Vue d’ensemble</span><h2>Trois couches et un banc d’essai</h2></div>
+    <div class="strata full">
+      <div><span class="eyebrow">Couche 3 · Applications</span><b>Uriel · Aurora · la vôtre</b><p>Chaque application est une mission : les feux de forêt, l’Arctique et celles que les développeurs créeront ensuite. Comme les applications d’un téléphone.</p></div>
+      <div class="on"><span class="eyebrow">Couche 2 · Plateforme</span><b>Metatron Guardian</b><p>La boutique d’applications : elle donne à chacune des données satellitaires, du temps de calcul en orbite, des outils d’IA, des alertes signées et une séparation stricte des autres applications.</p></div>
+      <div><span class="eyebrow">Couche 1 · Infrastructure</span><b>Centre de données spatial Metatron</b><p>Les ordinateurs en orbite, ainsi que le réseau au sol, canadien d’abord, qui reçoit les alertes. <a href="technology-stack.html">La pile technologique</a>.</p></div>
+      <div><span class="eyebrow">En tout temps · Banc d’essai</span><b>Jumeau numérique</b><p>Un modèle informatique complet des couches 1 à 3, où chaque application est mise à l’essai avant de voler.</p></div>
+    </div>
+  </div>
+</section>
+
+{apps.map(a => <section class="block">
+  <div class="wrap app">
+    <div class="pic" style={a.pic} aria-hidden="true"></div>
+    <div class="txt">
+      <div class="labels"><span class="eyebrow">{a.eyebrow}</span><span class={`tag ${a.status[0]}`}>{a.status[1]}</span></div>
+      <h2>{a.name}</h2><p>{a.text}</p>
+      <dl>{a.facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <div class="actions">{a.links.map(([href, label, main]) => <a class:list={["btn", { ghost: !main }]} href={href}>{label}</a>)}</div>
+    </div>
+  </div>
+</section>)}
+
+<section class="block night">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Des applications à créer</span><h2>Les prochains gardiens</h2><p>Ce sont des idées, pas encore des produits. La plateforme est conçue pour les accueillir, et le hackathon du Sommet est l’endroit où les développeurs peuvent commencer.</p></div>
+    <div class="cards three">{ideas.map(([name, text]) => <div class="card"><span class="eyebrow">Idée</span><h3>{name}</h3><p>{text}</p></div>)}</div>
+    <div class="actions" style="margin-top:32px"><a class="btn" href="summit-2027.html#hackathon">Participer au hackathon</a><a class="btn ghost" href="contact.html">Parler à nos ingénieurs</a></div>
+  </div>
+</section>
+
+<Faq items={[
+  { q: "ArchAngX est-elle une entreprise de lutte contre les feux de forêt?", a: "La détection des feux de forêt est notre première application. ArchAngX conçoit Metatron Guardian, une plateforme pour de nombreuses applications en orbite; Guardian Uriel est celle qui se consacre aux feux." },
+  { q: "Mon organisation peut-elle exploiter sa propre application sur Metatron Guardian?", a: 'C’est l’objectif. <a href="contact.html">Parlez-nous de votre mission</a> et nous organiserons une présentation avec l’équipe.' },
+  { q: "Comment les missions civiles et de défense sont-elles séparées?", a: "Les applications fonctionnent de façon strictement séparée sur la plateforme, et les travaux civils et de défense ne partagent jamais de données." },
+  { q: "Que signifie chaque étiquette d’état?", a: "Prototype : fonctionne dans le jumeau numérique. Recherche : à l’étude avec des données synthétiques. Prototype fonctionnel : offert en démonstration en direct. Idée : pas encore réalisée." },
+]} />
+</Base>

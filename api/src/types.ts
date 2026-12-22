@@ -78,6 +78,8 @@ export interface Order {
   status: OrderStatus;
   buyer: { name: string; email: string; organization: string; phone?: string };
   attendees: Attendee[];
+  /** The language the buyer used on the site, when it is not English: the payment page and the way back follow it. */
+  lang?: "fr";
   stripeSessionId?: string | null;
   paymentIntentId?: string | null;
   /** Stripe's receipt page for the payment. Stripe also emails the receipt itself. */

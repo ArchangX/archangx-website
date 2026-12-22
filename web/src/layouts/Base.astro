@@ -1,13 +1,16 @@
 ---
 // The shell of every page: <head>, header and footer. The nav lives in src/data/nav.ts, so a page added there
 // appears in every header and footer at once. A page with `nav` set gets aria-current="page" on its link.
+// The language follows from the address (src/i18n/lang.ts): French pages are in src/pages/fr/ and pass the same `path`.
 import { headerNav, footerNav } from "../data/nav";
 import { API_BASE, apiEnabled } from "../lib/api";
+import { file, langDir, langOf } from "../i18n/lang";
+import { translator } from "../i18n/ui";
 
 interface Props {
   title: string;
   description: string;
-  /** Path of the page on the live site, e.g. "about.html"; "" for the home page. Used for the canonical URL. */
+  /** Path of the page within its language, e.g. "about.html", also for fr/about.html; "" for the home page. */
   path: string;
   /** og:title and og:description, when they differ from the title and description. */
   ogTitle?: string;
@@ -18,23 +21,30 @@ interface Props {
   nav?: string;
   /** Keeps the page out of search engines (ticket and admin pages). */
   noindex?: boolean;
+  /** The page exists in English only (admin): no language link. */
+  englishOnly?: boolean;
 }
 
-const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex } = Astro.props;
+const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex, englishOnly } = Astro.props;
+const lang = langOf(Astro.url), other = lang === "fr" ? "en" : "fr";
+const tr = translator(lang);
 const staging = import.meta.env.PUBLIC_STAGING === "1";
 /** Set by the deploy (tools/version.sh); "dev" on your own computer. */
 const version = import.meta.env.PUBLIC_VERSION || "dev";
-const canonical = `https://www.archangx.com/${path}`;
+const address = (l: "en" | "fr") => `https://www.archangx.com/${langDir(l)}${path}`;
+const canonical = address(lang);
+/** The same page in the other language, from this one. */
+const otherHref = (lang === "fr" ? "../" : "fr/") + path;
 ---
 <!doctype html>
-<html lang="en-CA">
+<html lang={`${lang}-CA`}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
-<link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href={file(lang, "assets/favicon.ico")} sizes="any">
+<link rel="apple-touch-icon" href={file(lang, "assets/apple-touch-icon.png")}>
 <meta property="og:title" content={ogTitle ?? title}>
 <meta property="og:description" content={ogDescription ?? description}>
 <meta property="og:image" content={ogImage ?? "https://www.archangx.com/assets/og-home.jpg"}>
@@ -43,14 +53,18 @@ const canonical = `https://www.archangx.com/${path}`;
 <meta property="og:url" content={canonical}>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArchangX">
-<meta property="og:locale" content="en_CA">
+<meta property="og:locale" content={`${lang}_CA`}>
+{!englishOnly && <meta property="og:locale:alternate" content={`${other}_CA`}>}
 <meta name="twitter:card" content="summary_large_image">
 <slot name="head" />
 <link rel="canonical" href={canonical}>
+{!englishOnly && <><link rel="alternate" hreflang="en-CA" href={address("en")}>
+<link rel="alternate" hreflang="fr-CA" href={address("fr")}>
+<link rel="alternate" hreflang="x-default" href={address("en")}></>}
 {(noindex || staging) && <meta name="robots" content="noindex">}
 <meta name="theme-color" content="#0b110e">
-<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="preload" href={file(lang, "assets/archivo.woff2")} as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href={file(lang, "assets/style.css")}>
 <slot name="head-end" />
 {apiEnabled && <script is:inline define:vars={{ api: API_BASE, version }}>
 // Tells our own API about errors on this page (no third party), so that they show in our logs. Never sends what comes
@@ -72,13 +86,14 @@ const canonical = `https://www.archangx.com/${path}`;
 </script>}
 </head>
 <body>
-{staging && <p class="staging-bar" role="note">Test site: nothing here is real, and no card is charged. The live site is <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
+{staging && <p class="staging-bar" role="note">{tr("Test site: nothing here is real, and no card is charged. The live site is")} <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
 <header class="site">
   <div class="bar">
-    <a class="brand" href="./" aria-label="ArchangX home"><img src="assets/emblem-96.png" alt="" width="58" height="23">ARCHANGX</a>
-    <nav class="main" id="menu" popover aria-label="Main">{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{l.label}</a>)}</nav>
-    <a class="btn pass" href="tickets.html">Get your pass</a>
-    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><i></i></button>
+    <a class="brand" href="./" aria-label={tr("ArchangX home")}><img src={file(lang, "assets/emblem-96.png")} alt="" width="58" height="23">ARCHANGX</a>
+    <nav class="main" id="menu" popover aria-label={tr("Main")}>{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{lang === "fr" ? l.fr : l.label}</a>)}</nav>
+    {!englishOnly && <a class="lang" href={otherHref} lang={`${other}-CA`} hreflang={`${other}-CA`} aria-label={other === "fr" ? "Français" : "English"} data-lang-switch>{other.toUpperCase()}</a>}
+    <a class="btn pass" href="tickets.html">{tr("Get your pass")}</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label={tr("Menu")}><i></i></button>
   </div>
 </header>
 <main>
@@ -87,15 +102,17 @@ const canonical = `https://www.archangx.com/${path}`;
 <footer class="site">
   <div class="wrap">
     <div class="cols">
-      <div class="us"><img src="assets/emblem-96.png" alt="" width="96" height="38">
-        <p>Metatron Guardian: the platform for apps that run in orbit. Designed and tested in Canada.</p></div>
-      <nav aria-label="Footer">{footerNav.map(c => <div><span class="eyebrow">{c.title}</span>{c.links.map(l => <a href={l.href}>{l.label}</a>)}</div>)}</nav>
+      <div class="us"><img src={file(lang, "assets/emblem-96.png")} alt="" width="96" height="38">
+        <p>{tr("Metatron Guardian: the platform for apps that run in orbit. Designed and tested in Canada.")}</p></div>
+      <nav aria-label={tr("Footer")}>{footerNav.map(c => <div><span class="eyebrow">{lang === "fr" ? c.fr : c.title}</span>{c.links.map(l => <a href={l.href}>{lang === "fr" ? l.fr : l.label}</a>)}</div>)}</nav>
     </div>
-    <div class="legal-line"><span>© <span class="year">2026</span> ArchAngX Corp. · Canada</span><a href="privacy.html">Privacy</a></div>
+    <div class="legal-line"><span>© <span class="year">2026</span> ArchAngX Corp. · Canada</span><a href="privacy.html">{tr("Privacy")}</a></div>
   </div>
-  <small class="version" title="Website version">v{version}</small>
+  <small class="version" title={tr("Website version")}>v{version}</small>
 </footer>
 <script is:inline>
+// the language link keeps the place on the page, and a ticket's secret link (ticket.html#...)
+document.querySelector("[data-lang-switch]")?.addEventListener("click", e => { e.currentTarget.hash = location.hash; });
 document.querySelectorAll(".year").forEach(e => e.textContent = new Date().getFullYear());
 (() => { // the header turns solid once the page is scrolled, and shows "Get your pass" after the first screen
   const h = document.querySelector("header.site");

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
+import StackScript from "../components/StackScript.astro";
 ---
 <Base title={"Metatron Technology Stack: 21 layers of a space data centre — ArchangX"} description={"Metatron, ArchangX's space data centre stack: 21 layers in six bands, from orbit and power to data, AI and agents, plus seven planes that cut across all of them."} path="technology-stack.html" ogImage="https://www.archangx.com/assets/og-technology-stack.jpg" ogDescription={"How a constellation of satellites becomes a data centre in orbit: 21 layers, 7 cross-cutting planes, 10 Gb/s optical links and an alert on the ground in about 1.5 minutes. Every layer modelled before it flies."} nav="solutions.html">
 <div class="wrap page-hero">
@@ -484,41 +485,6 @@ import Crumbs from "../components/Crumbs.astro";
   </div>
 </section>
 <Fragment slot="end">
-<script is:inline>
-// Stack diagram: each band is a real button that shows or hides its layer chips, so Enter and Space work.
-// Layer cards: on small screens the four detail blocks sit behind a "Details" button; "Expand all" and
-// "Collapse all" switch every card at once, and following a link to a layer opens that card's details.
-(() => {
-  const setOpen = (btn, open) => {
-    btn.setAttribute("aria-expanded", String(open));
-    const target = document.getElementById(btn.getAttribute("aria-controls"));
-    if (target) target.hidden = !open;
-  };
-  document.querySelectorAll(".band > button").forEach(btn =>
-    btn.addEventListener("click", () => setOpen(btn, btn.getAttribute("aria-expanded") !== "true")));
-  const cards = [...document.querySelectorAll(".layercard")];
-  const setCard = (card, open) => {
-    card.classList.toggle("open", open);
-    card.querySelector(".details-toggle").setAttribute("aria-expanded", String(open));
-  };
-  cards.forEach(card => card.querySelector(".details-toggle").addEventListener("click", () =>
-    setCard(card, !card.classList.contains("open"))));
-  document.querySelector("[data-expand-all]")?.addEventListener("click", () => cards.forEach(c => setCard(c, true)));
-  document.querySelector("[data-collapse-all]")?.addEventListener("click", () => cards.forEach(c => setCard(c, false)));
-  const openFromHash = () => { const c = document.getElementById(location.hash.slice(1)); if (c && c.classList.contains("layercard")) setCard(c, true); };
-  addEventListener("hashchange", openFromHash); openFromHash();
-  // In-page table of contents: highlight the section currently in view.
-  const toc = document.querySelector(".toc"), links = toc ? [...toc.querySelectorAll("a")] : [];
-  if (links.length && "IntersectionObserver" in window) {
-    const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(a => a.removeAttribute("aria-current"));
-      byId.get(e.target.id)?.setAttribute("aria-current", "true");
-    }), { rootMargin: "-20% 0px -70% 0px" });
-    byId.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
-  }
-})();
-</script>
+<StackScript />
 </Fragment>
 </Base>

@@ -91,9 +91,13 @@ nav.main a:last-child { margin-left: auto; }
 header.site .pass { display: none; min-height: 42px; padding: 0 20px; font-size: 12px; }
 header.site.past .pass { display: inline-flex; }
 .menu-btn { display: none; }
+header.site .lang { display: grid; place-items: center; min-width: 44px; height: 44px; margin-left: -10px; border: 1px solid var(--glass-line); color: var(--on-dark);
+                    font: 600 12.5px/1 var(--sans); letter-spacing: .12em; text-decoration: none; }
+header.site .lang:hover { border-color: var(--flame-2); }
 @media (max-width: 1120px) {
   :root { --bar: 72px; }
   .bar { gap: 14px; }
+  header.site .lang { margin-left: 0; }
   .brand { margin-right: auto; font-size: 16px; }
   .brand img { width: 48px; }
   .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--glass-line); background: none; cursor: pointer; }

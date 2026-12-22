@@ -1,0 +1,318 @@
+---
+// The French technology stack. Every layer card has the same fields, so the text is data here and the markup is written
+// once; the HTML is the same as in ../technology-stack.astro.
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import StackScript from "../../components/StackScript.astro";
+
+interface Layer { id: string; title: string; short?: string; what: string; tech: string; choices: string[]; numbers: string; watched: string }
+interface Band { n: number; range: string; title: string; name?: string; toc: string; subtitle: string; layers: Layer[] }
+const bands: Band[] = [
+  { n: 1, range: "L01–L02", title: "Physique et orbite", toc: "Physique et orbite", subtitle: "Où vit le centre de données, et ce que l’environnement lui fait subir.", layers: [
+    { id: "l01", title: "Site, génie civil et environnement orbital",
+      what: "Définit où se trouve le centre de données et tout ce que l’environnement lui impose : géométrie de l’orbite, soleil et éclipses, rayonnement, débris et météo spatiale. Au sol, la même couche couvre les sites du cœur souverain et les stations passerelles au Canada.",
+      tech: "Conception de constellations en orbite basse (Walker-star); modèles de perturbation orbitale J2; flux de météo spatiale (indice Kp, événements à protons solaires, tourbillons de plasma de la calotte polaire); messages de conjonction pour les débris; normes d’environnement de l’ECSS et de la NASA.",
+      choices: ["4 plans orbitaux × 12 satellites à 550 km, dans des plans héliosynchrones à heures locales multiples; 12 par plan est le minimum qui garde chaque satellite en ligne de vue de ses voisins.",
+        "Le plan aube-crépuscule sert de référence pour l’énergie; les saisons d’éclipse des autres plans (jusqu’à ~20 min) sont explicitement budgétées.",
+        "La météo spatiale est une donnée d’exploitation, pas une note en bas de page : un détecteur de tourbillons de la calotte polaire repère les « ouragans spatiaux » que les règles fondées sur l’indice Kp manquent.",
+        "Cœur au sol et premières passerelles au Canada, à commencer par la Saskatchewan, pour que le système de référence ne quitte jamais le pays."],
+      numbers: "<b>48 satellites</b> · <b>550 km</b> · éclipse <b>≤ ~20 min</b> · dose de conception <b>~150 rad/an</b> derrière <b>10 mm</b> d’aluminium.",
+      watched: "Agent de météo spatiale (M13), agent des débris et du trafic spatial (M14) · jumeau : modèle d’orbite et d’éclairement." },
+    { id: "l02", title: "Structures, bâtis et mécanique",
+      what: "Assure la cohésion du centre de données pendant le lancement et des années dans le vide : modules de calcul, panneaux radiateurs, panneaux déployables et chemins mécaniques qui transportent la chaleur.",
+      tech: "Structures qualifiées pour le lancement; qualification aux vibrations aléatoires et aux chocs; essais sous vide thermique (TVAC); montage de modules refroidis par conduction; normes structurales ECSS-E-ST-32.",
+      choices: ["Conception par conduction seulement : il n’y a pas d’air, donc chaque watt doit traverser du métal pour atteindre un radiateur.",
+        "Le calcul est conditionné en tuiles remplaçables, pour renouveler les nœuds selon un cycle d’environ quatre ans.",
+        "Les pièces lourdes (boîtiers de condensateurs, composants magnétiques toroïdaux) sont boulonnées, et non collées, pour résister au lancement."],
+      numbers: "Cycle de renouvellement du calcul de <b>~4 ans</b> · durée de vie nominale jusqu’à la désorbitation en fin de vie.",
+      watched: "Agent de lancement et d’installation (M15), agent du vieillissement du matériel (M16) · jumeau : couplage structural et thermique." }] },
+  { n: 2, range: "L03–L05", title: "Énergie et thermique", toc: "Énergie et thermique", subtitle: "L’énergie est la ressource la plus rare en orbite; la chaleur est la plus difficile à évacuer.", layers: [
+    { id: "l03", title: "Conversion et distribution de l’énergie",
+      what: "Convertit et achemine l’électricité des panneaux et des batteries vers chaque charge, avec le meilleur rendement possible et une protection contre les défauts.",
+      tech: "Bus à courant continu haute tension (300–800 V); convertisseurs au carbure de silicium (SiC) et au nitrure de gallium (GaN); contrôleurs de puissance à semi-conducteurs; composants magnétiques en ferrite à entrefers répartis; condensateurs de liaison à film; leçons tirées du 800 V CC terrestre et des transformateurs à semi-conducteurs.",
+      choices: ["Une haute tension signifie moins de courant, un câblage plus léger et moins de pertes; la conception tient explicitement compte des décharges partielles et des arcs dans un vide presque complet.",
+        "Le GaN durci au rayonnement (qualifié jusqu’à ~300 V aujourd’hui) est la technologie de commutation retenue; le SiC commercial est déclassé, car des ions lourds peuvent le détruire bien en dessous de sa tension nominale.",
+        "Disjoncteurs et contrôleurs à semi-conducteurs pour la protection courante; contacteurs mécaniques seulement comme interrupteurs de mise en sécurité à usage unique."],
+      numbers: "<b>1 point</b> de rendement de conversion ≈ <b>4 kg par nœud de 10 kW</b> · <b>95 % → 98,5 %</b> économise ≈ <b>750 kg par MW</b> de radiateurs et de panneaux.",
+      watched: "Agent d’énergie (M1) · jumeau : modèle de la chaîne de puissance et de l’équilibre du bus." },
+    { id: "l04", title: "Production et stockage de l’énergie",
+      what: "Produit de l’énergie à partir du soleil et en stocke assez pour fonctionner pendant les éclipses, tout en protégeant la batterie pour que le satellite dure.",
+      tech: "Panneaux solaires; cellules lithium-ion (qualifiées pour l’espace, ou cellules automobiles sélectionnées à l’échelle de la constellation); systèmes de gestion de batterie; au sol, stockage par batteries de véhicules électriques de seconde vie pour le cœur souverain.",
+      choices: ["La charge de la batterie ne descend jamais sous un seuil de protection de 30 %, quelle que soit la charge de travail.",
+        "Les tâches de calcul sont classées par importance (classe I, critique pour la mission; II, importante; III, reportable), pour que les manques d’énergie délestent d’abord le travail le moins important.",
+        "Les prévisions d’ensoleillement et de charge alimentent l’ordonnanceur une orbite complète à l’avance."],
+      numbers: "Nœud de référence : panneau de <b>1,2 m²</b>, <b>451 W</b>, batterie de <b>500–600 Wh</b> · charge minimale simulée dans le plan de midi : <b>77,9 %</b> · <b>~5 500</b> cycles d’éclipse par an.",
+      watched: "Agent d’énergie (M1), agent de santé de la flotte (M11) · jumeau : modèle de production et de batterie." },
+    { id: "l05", title: "Thermique et refroidissement",
+      what: "Transporte la chaleur des puces aux radiateurs, la rejette dans l’espace et absorbe les pointes courtes et intenses que produisent les charges de travail d’IA.",
+      tech: "Radiateurs; caloducs et boucles pompées; tampons thermiques à matériau à changement de phase (MCP); plaques froides; modélisation en réseau thermique (RC).",
+      choices: ["Les radiateurs sont dimensionnés pour la charge moyenne sur l’orbite; le MCP absorbe les pointes et regèle pendant la demi-orbite de repos, de sorte qu’il n’est pas nécessaire de dimensionner le radiateur pour la pointe.",
+        "La fraction fondue du MCP est un terme de la décision de l’ordonnanceur; une utilisation intense ne peut donc pas épuiser le tampon en silence.",
+        "Un optimiseur à horizon glissant (programme linéaire, ~10 ms par pas) planifie ensemble le calcul, l’énergie et la chaleur."],
+      numbers: "Radiateur <b>1,8–3,3 m² par kW</b> · MCP <b>0,4–0,8 kg</b> · l’optimiseur réduit la fonte maximale du MCP de <b>80 % à 35 %</b> pour le même travail accompli.",
+      watched: "Agent thermique (M2) · jumeau : réseau thermique RC avec enthalpie du MCP." }] },
+  { n: 3, range: "L06–L08", title: "Matériel de calcul, de stockage et de réseau", toc: "Matériel", subtitle: "Le silicium.", layers: [
+    { id: "l06", title: "Matériel de calcul",
+      what: "Exécute les charges de travail : inférence et entraînement d’IA, traitement de données et traitement déterministe des trames des capteurs.",
+      tech: "Accélérateurs de classe GPU et TPU tolérants au rayonnement; modules NVIDIA de périphérie (classe Jetson/IGX) pour le développement et les essais avec matériel dans la boucle; FPGA; microcontrôleurs durcis au rayonnement (p. ex. classe HPSC de Microchip).",
+      choices: ["Deux types de calcul : des FPGA pour le travail déterministe (hachage des trames, signature, filtre physique), des accélérateurs pour l’IA.",
+        "Les effets du rayonnement sont mesurés et pris en compte dans la conception : la corruption silencieuse des données est détectée par un vérificateur physique plutôt que supposée absente.",
+        "Les trames des capteurs sont hachées et signées dans le FPGA, avant qu’un logiciel puisse y toucher."],
+      numbers: "Pointes de calcul de <b>400 W × 300 s</b> · une corruption silencieuse par <b>~14–20 rad</b> sur du matériel de classe TPU ≈ <b>9 par puce et par an</b> · seulement <b>~1 %</b> des erreurs silencieuses des GPU se manifestent par des NaN/Inf.",
+      watched: "Agent de calcul et de rayonnement (M3) · jumeau : modèle des charges de travail et des accélérateurs." },
+    { id: "l07", title: "Matériel de stockage",
+      what: "Garde les données en sécurité à bord : brièvement les trames brutes sur les satellites de détection, les produits et l’historique sur les nœuds d’agrégation.",
+      tech: "Mémoire flash NAND tolérante au rayonnement avec forte correction d’erreurs; nettoyage périodique; partitions de preuves à écriture unique.",
+      choices: ["Les trames brutes résident dans un tampon circulaire et sont supprimées une fois leur événement copié en sécurité chez un voisin.",
+        "Les preuves (événements signés, journaux d’audit) sont à écriture unique; rien ne peut donc être modifié discrètement."],
+      numbers: "Charge utile de détection <b>~4,3 Mb/s</b> · arriéré par nœud <b>≤ 17 ko</b> avec quatre stations au sol et un relais dans le plan.",
+      watched: "Agent de la plateforme de données (M5) · jumeau : modèle de stockage et d’arriéré." },
+    { id: "l08", title: "Matériel réseau et matrice de commutation",
+      what: "Le réseau physique : terminaux optiques entre satellites, terminaux radio et optiques vers le sol, et liaisons embarquées des capteurs au calcul.",
+      tech: "Terminaux optiques intersatellites (1 550 nm); terminaux au sol en bande Ka et optiques; SpaceWire et SpaceFibre; commutation de paquets embarquée.",
+      choices: ["Deux terminaux optiques par nœud d’agrégation, un vers l’avant et un vers l’arrière dans le plan, qui forment un anneau.",
+        "Un terminal RF à large faisceau en secours lorsque l’alignement optique se perd aux passages polaires."],
+      numbers: "<b>10 Gb/s</b> par terminal optique · <b>20 Gb/s</b> par plan vers une station optique au sol.",
+      watched: "Agent du réseau et des contacts (M4) · jumeau : modèle des liaisons intersatellites et de leur état." }] },
+  { n: 4, range: "L09–L13", title: "Liaisons, protocoles et plateforme", toc: "Liaisons et plateforme", subtitle: "Comment la machine communique avec elle-même et avec le sol, et comment les logiciels y fonctionnent.", layers: [
+    { id: "l09", title: "Liaisons, radio, optique et spectre",
+      what: "Toutes les liaisons qu’utilise le système, leur disponibilité et le spectre dont elles ont besoin.",
+      tech: "Communications optiques CCSDS 141.0-B-1; bande Ka avec codage et modulation adaptatifs DVB-S2X; tramage CCSDS AOS/USLP; liaisons de réseaux non terrestres (NTN) du 3GPP (versions 17 à 19, vers la 6G dans la version 21); dossiers de spectre auprès d’ISDE et de l’UIT.",
+      choices: ["Huit classes de liaisons, chacune avec un rôle défini : optique dans le plan (dorsale), optique entre plans (selon la disponibilité), liaison de connexion en bande Ka, descente optique, RF de secours, 6G NTN, entrées-sorties des capteurs, télémétrie et télécommande.",
+        "Une machine à états prédictive à sept états, pilotée par le plan de contacts : établir avant de couper, et non couper puis rétablir, avec hystérésis à chaque transition.",
+        "Le chemin des alertes ne dépend jamais du maillage entre plans."],
+      numbers: "Optique dans le plan disponible <b>100 %</b> de l’orbite · entre plans <b>77 %</b> (<b>0 %</b> sous <b>10°</b> de latitude) · liaison Ka de <b>1,5 Gb/s</b> par station · effet Doppler 6G NTN <b>±50,6 kHz à 2 GHz</b>.",
+      watched: "Agent du réseau et des contacts (M4) · jumeau : modèle de géométrie et de disponibilité des liaisons." },
+    { id: "l10", title: "Protocoles, routage et transport",
+      what: "Achemine les données de façon fiable dans un réseau où les liaisons vont et viennent selon un horaire, et les protège à chaque saut.",
+      tech: "Réseau tolérant aux délais : Bundle Protocol v7 (RFC 9171) avec BPSec (RFC 9172); routage par graphe de contacts; transfert de prise en charge; CCSDS TM/TC avec Space Data Link Security (SDLS).",
+      choices: ["Prise en charge : un satellite qui capte des données en remet une copie à son voisin de plan en moins de 10 secondes; la perte d’un satellite ne peut donc pas faire perdre de données.",
+        "Routage à partir du plan de contacts prévu, et non par découverte, car la géométrie est connue d’avance.",
+        "Les alertes empruntent une voie prioritaire avec un court code d’authentification à chaque saut; la signature post-quantique complète suit par le chemin durable."],
+      numbers: "Délai jusqu’au stockage sûr au sol (p95, quatre stations) : <b>81,8 min</b> en stockage et retransmission → <b>1,5 min</b> avec relais dans le plan → <b>&lt; 0,2 min</b> avec un maillage complet · exposition quotidienne des données <b>2,4 % → 0,1 %</b> avec prise en charge.",
+      watched: "Agent du réseau et des contacts (M4), agent de sécurité (M7) · jumeau : simulation des contacts et sortie à débit maximal." },
+    { id: "l11", title: "Micrologiciels, systèmes d’exploitation et virtualisation", short: "Micrologiciels, SE et virtualisation",
+      what: "La base de confiance sur laquelle tout le reste s’exécute : comment un nœud démarre, se met à jour et isole des charges de travail d’importance différente.",
+      tech: "Démarrage sécurisé avec racine de confiance matérielle; images de micrologiciel A/B avec protection contre le retour en arrière; Linux renforcé; virtualisation légère et partitionnement pour des charges de criticité mixte; attestation à distance (IETF RATS).",
+      choices: ["Chaque nœud prouve ce qu’il exécute avant qu’on lui fasse confiance (attestation datant de 24 heures au plus).",
+        "Les mises à jour sont atomiques et réversibles; un retour en arrière ne peut jamais servir à installer une version plus ancienne et vulnérable.",
+        "Les fonctions critiques pour la mission (détection, alertes) sont isolées des charges de travail reportables."],
+      numbers: "Âge de l’attestation <b>≤ 24 h</b> · <b>deux</b> emplacements de micrologiciel par nœud.",
+      watched: "Agent de sécurité (M7), agent d’exploitation et de changement (M17) · jumeau : modèle FDIR et d’injection de pannes." },
+    { id: "l12", title: "Services de plateforme",
+      what: "Comment les logiciels sont conditionnés, déployés, ordonnancés et mis à jour, en orbite et au sol.",
+      tech: "En orbite : Kubernetes léger (classe K3s/KubeEdge) et environnements d’exécution WebAssembly, conçus pour des grappes qui perdent le contact. Au sol : Kubernetes (Google Kubernetes Engine Autopilot avec nœuds confidentiels), Terraform, CI/CD et GitOps.",
+      choices: ["« Après Kubernetes » : l’ordonnanceur en orbite doit continuer de fonctionner pendant une heure sans plan de contrôle; les décisions sont donc prises localement et rapprochées plus tard.",
+        "Le placement tient compte de l’énergie, de la chaleur et des liaisons : une tâche s’exécute là où il y a de la puissance, une marge thermique et un chemin vers son destinataire.",
+        "Chaque artefact déployé (conteneur, modèle, politique, invite) est signé et adressé par son contenu."],
+      numbers: "Dépassements d’un budget de livraison de <b>20 minutes</b> : <b>18–29 %</b> sans relais → <b>0,5–2,3 %</b> avec placement appris.",
+      watched: "Agent d’exploitation et de changement (M17) · jumeau : modèle de placement des charges de travail." },
+    { id: "l13", title: "Observabilité, fiabilité et exploitation informatique",
+      what: "Voit tout, dans chaque couche, et en tire des décisions sur lesquelles une petite équipe peut agir.",
+      tech: "OpenTelemetry (métriques, journaux, traces); alertes sur le taux de consommation des SLO; Grafana / Cloud Monitoring; détecteurs d’anomalies (seuils interquartiles sur les résidus de prévision, CUSUM, statistiques de Poisson sur la flotte).",
+      choices: ["Une seule chaîne de télémétrie pour les protocoles, les services et les agents.",
+        "La santé est un vecteur de marges par couche, avec la limite contraignante nommée, et non une note unique; des données périmées sont signalées comme INCONNUES, jamais comme bonnes.",
+        "Trois niveaux de détection des valeurs aberrantes : dans le calcul (vérificateur physique), par canal de télémétrie et à l’échelle de la flotte."],
+      numbers: "Le vérificateur physique détecte <b>49 %</b> des erreurs silencieuses en nombre et <b>97 %</b> en conséquence, pour <b>2 %</b> de calcul supplémentaire · rappel de la fusion de télémétrie <b>0,91</b> · le détecteur de flotte repère un doublement du taux d’erreur en <b>15 pas</b>, sans fausse alerte.",
+      watched: "Agent de santé de la flotte (M11) et tous les macro-agents · jumeau : produit une télémétrie identique pour les répétitions." }] },
+  { n: 5, range: "L14–L16", title: "Données", toc: "Données", subtitle: "Des pixels bruts à un registre gouverné, répliqué et souverain.", layers: [
+    { id: "l14", title: "Ingestion et diffusion des données en continu (zone 0)", short: "Ingestion et diffusion en continu",
+      what: "La dorsale d’événements dans laquelle tous les autres composants lisent et écrivent.",
+      tech: "Journal à ajout seul de type Kafka (Apache Kafka / Strimzi au sol; stockage hiérarchisé de type Pulsar envisagé en orbite); MQTT et CoAP en périphérie, près des capteurs; une passerelle sur Bundle Protocol v7.",
+      choices: ["Dix sujets transportent tout : trames brutes optiques, thermiques et SAR; télémétrie de santé; événements de feu et de périmètre; tâches de calcul; plans d’affectation; alertes prioritaires; mises à jour de modèles.",
+        "Livraison au moins une fois avec identité par hachage du contenu; les doublons sont donc sans conséquence.",
+        "Prise en charge avant publication : un enregistrement n’est visible qu’une fois que son voisin en détient une copie.",
+        "Un journal à chaîne de hachage : chaque événement porte le hachage du précédent; rien ne peut donc être retiré sans qu’on le remarque."],
+      numbers: "<b>10 sujets</b> · prise en charge en moins de <b>10 s</b> · paquet d’alerte de <b>149 octets</b>.",
+      watched: "Agent de la plateforme de données (M5) · jumeau : journal d’événements de la zone 0 (les agents fonctionnent sans modification sur les événements du jumeau)." },
+    { id: "l15", title: "Stockage des données, lakehouse et cache (zones 3 et 4)", short: "Stockage, lakehouse et cache",
+      what: "Garde les données là où elles sont nécessaires, aussi fraîches que nécessaire, et fait du cœur souverain au sol le système de référence.",
+      tech: "Tables de lakehouse (Apache Iceberg), Parquet et Zarr; stockage d’objets avec verrouillage (Object Lock) pour les preuves; au sol, des entrepôts de classe BigQuery, Bigtable et Spanner.",
+      choices: ["Quatre niveaux : tampon circulaire en périphérie → cache actif du plan → lakehouse du plan → cœur souverain au sol.",
+        "Les caches sont dimensionnés selon le budget de péremption de chaque produit (sa cadence de mise à jour plus une livraison manquée) et remplis d’avance d’après le plan de contacts.",
+        "La réplication est synchrone au sein d’un plan et convergente à terme entre les plans."],
+      numbers: "Reprise après une partition de <b>2 heures</b> : <b>196 Mo</b>, sans perte de données · mise à jour atteignant les <b>48</b> satellites (p95) : <b>88 min</b> en stockage et retransmission → <b>3,7 min</b> avec relais dans le plan.",
+      watched: "Agent de la plateforme de données (M5) · jumeau : modèle de stockage, de cache et de réplication." },
+    { id: "l16", title: "Gouvernance, catalogue et qualité des données",
+      what: "Sait ce qu’est chaque donnée, d’où elle vient, qui peut l’utiliser et où elle peut aller.",
+      tech: "Catalogue STAC et métadonnées ISO 19115/19157; types de données répliqués sans conflit (CRDT) pour le catalogue; traçabilité des données; gouvernance de classe Dataplex au sol.",
+      choices: ["Quatre classes de souveraineté : S1, produits publics; S2, imagerie; S3, données pertinentes pour la défense (dans la région seulement); S4, données restreintes (isolées physiquement, jamais en orbite).",
+        "Le catalogue converge même après qu’un plan a été hors de contact pendant une orbite.",
+        "La traçabilité est ordonnée par les numéros de séquence des producteurs, et non par l’heure GNSS; une horloge usurpée ne peut donc pas réordonner l’historique."],
+      numbers: "Catalogue de <b>106 Go/an</b> en réplication complète → <b>290 Mo</b> plus <b>1,75 Go</b> de références par hachage.",
+      watched: "Agent de gouvernance des données (M10), contrôles de souveraineté de l’agent de sécurité (M7) · jumeau : modèle de convergence du catalogue." }] },
+  { n: 6, range: "L17–L21", title: "IA, agents et applications", toc: "IA et applications", subtitle: "Là où le centre de données commence à penser.", layers: [
+    { id: "l17", title: "Modèles d’IA et d’apprentissage automatique, et perception (zones 1 et 2)", short: "Modèles d’IA et perception",
+      what: "Transforme les données des capteurs en décisions à bord du satellite et optimise la constellation dans son ensemble.",
+      tech: "Imagerie en infrarouge thermique, en infrarouge moyen et en lumière visible; détection de feu fondée sur la physique (seuils de la loi de Planck); petits réseaux de neurones convolutifs; optimisation (programmation linéaire, MILP, recherche adaptative à grand voisinage); prédiction apprise des contacts.",
+      choices: ["D’abord un filtre physique (peu coûteux, explicable, qui élimine 93 % des faux candidats dans des scènes dégagées), puis un petit vérificateur neuronal pour les candidats restants.",
+        "Un suivi de feu à sept états avec double seuil et persistance; une seule trame chaude ne devient donc jamais une fausse alerte pour une équipe de pompiers.",
+        "Des solveurs classiques pour l’affectation des tâches : notre propre analyse montre qu’ils résolvent le problème en quelques millisecondes pour des constellations de moins de 50 satellites. Le quantique demeure une piste de recherche comparée, et non une dépendance.",
+        "Aucun grand modèle de langage ne fonctionne sur un satellite de détection."],
+      numbers: "Détection <b>≥ 99,6 %</b> pour un feu de <b>20 m²</b> · détection embarquée <b>41–56 ms</b> · budget d’alertes <b>~16 événements/jour</b>.",
+      watched: "Agent d’IA (M6), agent de la mission feux de forêt (M8) · jumeau : scènes de feu synthétiques et évaluation du détecteur." },
+    { id: "l18", title: "MLOps et cycle de vie des modèles (zone 5)", short: "MLOps et cycle de vie des modèles",
+      what: "Entraîne, versionne, livre et surveille les modèles dans une constellation rarement connectée au complet.",
+      tech: "Apprentissage fédéré par liaisons intersatellites; adaptateurs de faible rang (LoRA); registre et signature des modèles; surveillance de la dérive; entraînement de classe Vertex AI au sol.",
+      choices: ["Les modèles apprennent là où se trouvent les données : de petits adaptateurs (~80 Mo) sont entraînés en orbite et agrégés par le maillage intersatellite.",
+        "Chaque modèle et chaque seuil de détection est un artefact signé et versionné.",
+        "Une personne approuve chaque mise en production."],
+      numbers: "Cycle fédéré (ViT-B) : <b>0,28 s</b> par une liaison intersatellite de <b>10 Gb/s</b>, contre <b>28 s</b> par un contact au sol de <b>100 Mb/s</b>.",
+      watched: "Agent d’IA (M6) · jumeau : propagation des mises à jour de modèles." },
+    { id: "l19", title: "IA agentique et plan d’assurance",
+      what: "Permet à une petite équipe d’exploiter des centaines de satellites : des agents surveillent chaque couche, expliquent ce qu’ils voient et recommandent des actions.",
+      tech: "Macro-agents, micro-agents et compétences; Model Context Protocol (MCP) avec listes d’autorisation d’outils en lecture seule; modèles figés; prédiction conforme pour la fidélité; traçage OpenTelemetry.",
+      choices: ["Un orchestrateur qui ne fait qu’aiguiller appelle les macro-agents, un par couche; chacun exécute un flux de travail fixe sur des micro-agents (une invite, une liste d’outils autorisés et un modèle figé), qui utilisent des compétences déterministes.",
+        "Les agents observent et recommandent; ils n’écrivent jamais sur le bus de commande, dans le sujet des alertes ni dans les mises à jour de modèles.",
+        "Chaque affirmation chiffrée doit correspondre exactement aux événements cités; chaque affirmation qualitative passe un contrôle statistique de fidélité ou est soumise à une personne.",
+        "Un gardien indépendant, avec son propre modèle et sans outils, bloque tout ce qui pourrait réduire la sécurité, divulguer des données restreintes ou supplanter l’autorité humaine (« règle zéro »)."],
+      numbers: "<b>20</b> macro-agents · <b>84</b> micro-agents · <b>32</b> compétences · le prototype a trouvé les <b>8</b> pannes injectées avec <b>zéro</b> écriture dans les sujets d’action · <b>~3</b> examens humains par jour.",
+      watched: "Agent de gouvernance des agents (M9) et le gardien · jumeau : les agents fonctionnent sans modification sur les événements du jumeau." },
+    { id: "l20", title: "API, microservices et intégration",
+      what: "Comment les clients, les partenaires et les autres réseaux se connectent à Metatron.",
+      tech: "API d’événements sur les sujets de la zone 0; services REST et gRPC; gestion d’API de classe Apigee; interfaces entre agents; interfaces 3GPP pour l’hébergement de services à bord et le transfert de contexte de calcul entre satellites.",
+      choices: ["Chaque appel externe est autorisé selon l’identité, l’attestation, la capacité, la fraîcheur, la classe de données, le budget et la version de la politique.",
+        "Les constellations partenaires et les réseaux 6G se connectent par des interfaces normalisées plutôt que par des intégrations sur mesure."],
+      numbers: "Héberger <b>40–60 %</b> des services à bord réduit le trafic des liaisons de connexion de <b>1 100</b> à <b>660–450 Gb/s</b> · transfert de contexte entre satellites <b>≤ 100 Mo</b>.",
+      watched: "Agent d’exploitation des locataires (M12), agent de sécurité (M7) · jumeau : modèle des sources de charges de travail." },
+    { id: "l21", title: "Applications et expérience utilisateur",
+      what: "Ce que les gens utilisent réellement.",
+      tech: "Transmission des alertes aux organismes et aux intervenants; consoles d’exploitation; tableaux de bord; un site Web public bilingue; le jumeau numérique offert comme service.",
+      choices: ["Détection des feux de forêt et alertes pour le CIFFC, les organismes provinciaux et les intervenants.",
+        "Alerte précoce pour la défense et le NORAD.",
+        "Services de calcul et de données pour les exploitants de satellites et les télécommunicateurs canadiens (Telus, Bell, Rogers, Québecor Média).",
+        "Le jumeau numérique comme produit : les exploitants mettent leur constellation à l’essai avant de la lancer."],
+      numbers: "Alerte au sol en <b>~1,5 min</b> (p95), contre <b>~3 heures</b> pour les produits satellitaires actuels sur les feux.",
+      watched: "Agent de la mission feux de forêt (M8), agent d’exploitation des locataires (M12) · jumeau : scénarios de bout en bout." }] },
+];
+const planes = [
+  { code: "XSEC", title: "Sécurité et vérification systématique", text: "Une identité vérifiée pour chaque nœud et chaque agent; une attestation datant de 24 heures au plus; des signatures (ML-DSA, FN-DSA) et un échange de clés (ML-KEM) post-quantiques; BPSec sur chaque paquet; des politiques appliquées à chaque saut; 26 classes de menaces modélisées, de l’usurpation GNSS aux attaques contre le système de sécurité lui-même." },
+  { code: "XSOV", title: "Souveraineté et gouvernance des données", text: "Les classes de données S1 à S4 déterminent où les données peuvent circuler et être traitées; les plus sensibles ne quittent jamais une enclave canadienne isolée physiquement; un garde de résidence bloque tout trajet qui romprait un engagement, même pendant une tempête." },
+  { code: "XREG", title: "Réglementation et conformité", text: "42 obligations, chacune reliée à un essai et à une surveillance : licences spatiales (LSTS), spectre, vie privée (LPRPDE, Loi 25 du Québec, RGPD), règlement sur l’IA et règlement sur les données de l’Union européenne, contrôles à l’exportation, et les normes que suivent notre cryptographie et notre télémétrie." },
+  { code: "XRSK", title: "Risque et résilience", text: "71 risques consignés avec des indicateurs clés, du lancement à la fin de vie; un réseau d’agents de risque pour la météo spatiale, les débris, le vieillissement du matériel et la réglementation; une modélisation des pertes par Monte-Carlo pour les défaillances de cause commune." },
+  { code: "XDT", title: "Jumeau numérique et simulation", text: "Un jumeau fondé sur la physique de toute la constellation, qui couple l’orbite, l’énergie, la chaleur, les liaisons, les données et les charges de travail; 50 essais automatisés réussis sur 50; chaque couche ci-dessus y a son modèle." },
+  { code: "XOPS", title: "Exploitation des missions et des services", text: "Une exploitation conçue pour qu’une petite équipe puisse gérer des centaines de satellites, chaque action importante étant approuvée par une personne." },
+  { code: "XPGM", title: "Gouvernance du programme, de la qualité et de l’ingénierie", text: "Des exigences suivies de la couche à l’essai; sept niveaux d’essai avec jalons; une réalisation assistée par l’IA, avec des documents de référence sous responsabilité humaine." },
+];
+const fire: [string, string, string[]][] = [
+  ["Capter", "une trame thermique est hachée et signée dans le FPGA", ["L06", "L08"]],
+  ["Détecter", "filtre physique et vérificateur neuronal à bord du satellite", ["L17"]],
+  ["Publier", "un événement signé entre dans le journal de la zone 0", ["L14"]],
+  ["Relayer", "copie de prise en charge au voisin de plan par une liaison optique de 10 Gb/s", ["L09", "L10"]],
+  ["Livrer", "une alerte authentifiée de 149 octets atteint le sol en environ 1,5 minute", ["L10", "XSEC"]],
+  ["Agir", "les intervenants et le cœur souverain la reçoivent; les agents expliquent chaque étape", ["L19", "L21"]],
+  ["Apprendre", "le modèle s’améliore par apprentissage fédéré, une personne approuvant chaque mise à jour", ["L18"]],
+];
+const models: [string, string[]][] = [["Orbite et éclairement", ["L01", "L04"]], ["Énergie et batterie", ["L03", "L04"]], ["Chaleur et tampons à changement de phase", ["L05", "L06"]],
+  ["Charges de travail et placement", ["L06", "L12", "L17"]], ["Liaisons et routage", ["L09", "L10"]], ["Journal d’événements et agents", ["L14", "L19"]]];
+---
+<Base title={"Pile technologique Metatron : les 21 couches d’un centre de données spatial — ArchangX"} description={"Metatron, la pile du centre de données spatial d’ArchangX : 21 couches en six blocs, de l’orbite et de l’énergie aux données, à l’IA et aux agents, plus sept plans qui les traversent toutes."} path="technology-stack.html" ogImage="https://www.archangx.com/assets/og-technology-stack.jpg" ogDescription={"Comment une constellation de satellites devient un centre de données en orbite : 21 couches, 7 plans transversaux, des liaisons optiques à 10 Gb/s et une alerte au sol en environ 1,5 minute. Chaque couche est modélisée avant de voler."} nav="solutions.html">
+<div class="wrap page-hero">
+  <Crumbs here="Pile technologique" />
+  <span class="eyebrow">Pile technologique</span>
+  <h1>Le centre de données spatial, <span class="flame-text">couche par couche</span></h1>
+  <p>Metatron est la pile de logiciels et de protocoles qui transforme une constellation de satellites en centre de données en orbite. Elle comprend 21 couches, de l’orbite elle-même aux applications que les gens utilisent, et sept plans qui les traversent toutes : sécurité, souveraineté, réglementation, risque, jumeau numérique, exploitation et gouvernance de l’ingénierie. Toutes les couches sont conçues ensemble, et chacune est modélisée dans notre jumeau numérique avant tout vol.</p>
+  <dl class="stats" aria-label="Chiffres clés">
+    <div><dt>21</dt><dd>couches, 7 plans transversaux</dd></div>
+    <div><dt>41–56 ms</dt><dd>détection embarquée, alerte au sol en ~1,5 min (p95)</dd></div>
+    <div><dt>10 Gb/s</dt><dd>liaisons optiques entre satellites</dd></div>
+    <div><dt>42</dt><dd>obligations réglementaires, chacune avec un essai et une surveillance</dd></div>
+  </dl>
+  <p class="stats-note">Résultats simulés : les chiffres de cette page proviennent des articles d’ArchangX et de simulations du jumeau numérique, et non de vols.</p>
+</div>
+
+<div class="wrap withtoc">
+<nav class="toc" aria-label="Sur cette page">
+  <b>Sur cette page</b>
+  <a href="#glance">En un coup d’œil</a>
+  {bands.map(b => <a href={`#band${b.n}`}>Bloc {b.n} · {b.toc}</a>)}
+  <a href="#planes">Sept plans</a>
+  <a href="#onefire">Un feu</a>
+  <a href="#twin">Jumeau numérique</a>
+</nav>
+<div class="toc-body">
+
+<section class="block" id="glance">
+  <div class="head"><span class="eyebrow">De bas en haut</span><h2>Vingt et une couches, six blocs</h2>
+    <p>Choisissez un bloc pour voir ses couches; chaque couche mène à sa description plus bas. La barre de droite présente les sept plans qui traversent tous les blocs.</p></div>
+  <div class="stackviz">
+    <div class="bands" aria-label="Les six blocs de la pile Metatron, de haut en bas">
+      {[...bands].reverse().map(b => <div class={`band b${b.n}`}>
+        <button type="button" aria-expanded="false" aria-controls={`band${b.n}-layers`}><span class="band-name">{b.title}</span><span class="band-range">{b.range}</span><span class="caret" aria-hidden="true"></span></button>
+        <div class="chips" id={`band${b.n}-layers`} hidden>{b.layers.map(l => <a href={`#${l.id}`}><b>{l.id.toUpperCase()}</b> {l.short ?? l.title}</a>)}</div>
+      </div>)}
+    </div>
+    <nav class="planebar" aria-label="Sept plans transversaux">
+      {planes.map(p => <a href={`#${p.code.toLowerCase()}`}><b>{p.code}</b><span>{p.title}</span></a>)}
+    </nav>
+  </div>
+  <div class="howread">
+    <h3>Comment chaque couche est présentée</h3>
+    <p>Chaque fiche comporte les cinq mêmes rubriques, pour comparer les couches d’un coup d’œil :</p>
+    <dl>
+      <div><dt>Son rôle</dt><dd>la tâche de la couche en une ou deux phrases</dd></div>
+      <div><dt>Technologies et normes</dt><dd>ce dont elle est faite</dd></div>
+      <div><dt>Choix de conception de Metatron</dt><dd>les décisions qui la font fonctionner en orbite</dd></div>
+      <div><dt>Chiffres clés</dt><dd>des valeurs mesurées ou simulées tirées de nos articles et du jumeau numérique</dd></div>
+      <div><dt>Surveillée par</dt><dd>l’agent d’assurance et le modèle du jumeau numérique qui la suivent</dd></div>
+    </dl>
+    <div class="expandall"><button type="button" class="btn ghost" data-expand-all>Tout ouvrir</button><button type="button" class="btn ghost" data-collapse-all>Tout fermer</button></div>
+  </div>
+</section>
+
+{bands.map(b => <section class="block bandsec" id={`band${b.n}`}>
+  <div class="head"><span class={`eyebrow b${b.n}`}>Bloc {b.n} · {b.range}</span><h2>{b.title}</h2><p class="subtitle"><em>{b.subtitle}</em></p></div>
+  <div class="layers">
+    {b.layers.map(l => <article class="card layercard" id={l.id}>
+      <div class="layer-head"><span class="code">{l.id.toUpperCase()}</span><h3>{l.title}</h3></div>
+      <p class="what"><b>Son rôle.</b> {l.what}</p>
+      <button type="button" class="details-toggle" aria-expanded="false" aria-controls={`${l.id}-details`}>Détails</button>
+      <div class="details" id={`${l.id}-details`}>
+        <h4>Technologies et normes</h4><p>{l.tech}</p>
+        <h4>Choix de conception de Metatron</h4><ul>{l.choices.map(c => <li>{c}</li>)}</ul>
+        <div class="numbers"><h4>Chiffres clés</h4><p set:html={l.numbers} /></div>
+        <p class="watched"><b>Surveillée par.</b> {l.watched}</p>
+      </div>
+    </article>)}
+  </div>
+</section>)}
+
+<section class="block" id="planes">
+  <div class="head"><span class="eyebrow">Sept plans qui traversent toutes les couches</span><h2>Ce qui unit la pile</h2></div>
+  <div class="cards planes">
+    {planes.map(p => <article class="card planecard" id={p.code.toLowerCase()}><span class="code x">{p.code}</span><h3>{p.title}</h3><p>{p.text}</p></article>)}
+  </div>
+</section>
+
+<section class="block" id="onefire">
+  <div class="head"><span class="eyebrow">Un feu, à travers toute la pile</span><h2>Suivez une détection, du photon à l’alerte</h2></div>
+  <ol class="steps">
+    {fire.map(([title, text, refs]) => <li><div><h3>{title}</h3><p>{text}</p><span class="refs">{refs.map(r => <a href={`#${r.toLowerCase()}`}>{r}</a>)}</span></div></li>)}
+  </ol>
+</section>
+
+<section class="block" id="twin">
+  <div class="two">
+    <div class="head"><span class="eyebrow">Chaque couche a son modèle</span><h2>Reliée au jumeau numérique</h2>
+      <p>Les limites d’énergie, de chaleur, de calcul et de réseau interagissent en orbite. Le jumeau numérique les couple : un changement dans une couche est donc vérifié par rapport à toutes les autres avant d’être réalisé.</p>
+      <p><a class="btn" href="digital-twin.html">Voir le jumeau numérique</a></p></div>
+    <ul class="ticks">
+      {models.map(([name, refs]) => <li>{name} ↔ {refs.map((r, i) => <>{i > 0 && ", "}<a href={`#${r.toLowerCase()}`}>{r}</a></>)}</li>)}
+    </ul>
+  </div>
+</section>
+
+</div>
+</div>
+
+<section class="block night">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Pour finir</span><h2>Bâtissez-la avec nous</h2>
+      <p>Metatron Summit 2027 : à Toronto, les 21 et 22 juin, et à Montréal, les 14 et 15 juillet. <a href="mailto:contact@archangx.com">contact@archangx.com</a></p></div>
+    <div class="actions center"><a class="btn" href="summit-2027.html">Sommet 2027</a><a class="btn ghost" href="contact.html">Nous joindre</a></div>
+  </div>
+</section>
+<Fragment slot="end">
+<StackScript />
+</Fragment>
+</Base>

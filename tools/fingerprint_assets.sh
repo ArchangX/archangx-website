@@ -21,11 +21,11 @@ for f in "$assets"/*; do
   sed -i "s/url(\(['\"]\{0,1\}\)$(regex_escape "$name")\1)/url(\1$name?v=$(hash "$f")\1)/g" "$assets/style.css"
 done
 
-# 2. src="assets/..." and href="assets/..." in every page. Absolute URLs (og:image) are left alone.
+# 2. src="assets/..." and href="assets/..." in every page ("../assets/..." in the French pages, fr/). Absolute URLs (og:image) are left alone.
 for f in "$assets"/*; do
   [ -f "$f" ] || continue
   name=$(basename "$f")
-  sed -i "s/\"assets\/$(regex_escape "$name")\"/\"assets\/$name?v=$(hash "$f")\"/g" "$site"/*.html
+  sed -i "s/\"\(\.\.\/\)\{0,1\}assets\/$(regex_escape "$name")\"/\"\1assets\/$name?v=$(hash "$f")\"/g" "$site"/*.html "$site"/fr/*.html
 done
 
-echo "Fingerprinted $(cat "$site"/*.html "$assets/style.css" | grep -o '?v=[0-9a-f]\{10\}' | wc -l | tr -d ' ') asset references"
+echo "Fingerprinted $(cat "$site"/*.html "$site"/fr/*.html "$assets/style.css" | grep -o '?v=[0-9a-f]\{10\}' | wc -l | tr -d ' ') asset references"

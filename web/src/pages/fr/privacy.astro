@@ -1,0 +1,162 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import { apiEnabled } from "../../lib/api";
+// Says the same as ../privacy.astro: change both together, with the same date.
+const updated = apiEnabled ? "1er&nbsp;janvier&nbsp;2027" : "24&nbsp;novembre&nbsp;2026";
+---
+<Base title={"Politique de confidentialité — ArchangX"} description={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels provenant de son site Web, des inscriptions aux événements, de la vente de billets et des formulaires LinkedIn, et comment exercer vos droits."} path="privacy.html" ogDescription={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels, et comment exercer vos droits."}>
+<div class="wrap page-hero">
+  <Crumbs here="Politique de confidentialité" />
+  <span class="eyebrow">Confidentialité</span>
+  <h1>Politique de <span class="flame-text">confidentialité</span></h1>
+  <p>Comment ArchAngX Corp. (« ArchangX », « nous ») recueille, utilise, communique et protège vos renseignements personnels. Dernière mise à jour : <Fragment set:html={updated} />.</p>
+</div>
+<section class="block">
+  <div class="wrap legal">
+    <div class="notice"><b>En bref</b>
+      <p>Ce site Web ne dépose aucun témoin (cookie) et n’utilise aucun outil d’analyse ni de suivi. Nous recueillons des
+      renseignements personnels seulement lorsque vous vous inscrivez à un événement, achetez un billet, remplissez l’un de nos
+      formulaires sur LinkedIn ou une autre plateforme d’événements, ou nous écrivez. Nous les utilisons pour vous répondre et
+      pour organiser nos événements. Nous ne les vendons pas.</p></div>
+
+    <section aria-labelledby="who">
+      <h2 id="who">1. Qui est responsable</h2>
+      <p>ArchAngX Corp., une entreprise canadienne, est responsable des renseignements personnels décrits ici. La personne
+      responsable de la protection des renseignements personnels est <b>Shahin Vakilinia</b>, que vous pouvez joindre à
+      <a href="mailto:contact@archangx.com">contact@archangx.com</a>. Écrivez à cette adresse pour toute question, demande ou
+      plainte au sujet de vos renseignements personnels.</p>
+    </section>
+
+    <section aria-labelledby="what">
+      <h2 id="what">2. Ce que nous recueillons et pourquoi</h2>
+      <h3>Visite de ce site Web</h3>
+      <p>Nous n’utilisons ni témoins, ni outils d’analyse, ni balises publicitaires, ni pixels de suivi, ni polices ou scripts
+      d’autres entreprises, et nous ne recevons aucune information sur les personnes qui visitent le site.
+      {apiEnabled
+        ? <Fragment>Le site est hébergé sur Google Cloud (Firebase Hosting); comme tout hébergeur Web, Google consigne des données techniques, comme votre adresse IP, dans les journaux de ses serveurs pour exploiter et sécuriser le service, et nous n’utilisons ces journaux que pour assurer le fonctionnement et la sécurité du service. Si un problème survient sur une page, votre navigateur nous envoie le message d’erreur, la page et la version de votre navigateur, afin que nous puissions le corriger; nous supprimons ces rapports après 30 jours. Voir la <a href="https://policies.google.com/privacy">politique de confidentialité de Google</a>.</Fragment>
+        : <Fragment>Le site est hébergé sur GitHub Pages; comme tout hébergeur Web, GitHub consigne des données techniques, comme votre adresse IP, dans les journaux de ses serveurs pour exploiter et sécuriser le service. Nous n’avons pas accès à ces journaux. Voir la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a> (en anglais).</Fragment>}</p>
+
+      <h3>Inscription à un événement sur ce site Web</h3>
+      <p>Le formulaire d’inscription au Metatron Summit 2027 demande votre nom complet, votre courriel professionnel ou
+      universitaire, votre organisation, votre titre ou fonction, votre numéro de téléphone, la ville, les jours où vous prévoyez
+      participer et si vous serez à la soirée festive, et, de façon facultative, votre profil LinkedIn ainsi que vos intérêts et
+      vos besoins alimentaires ou d’accessibilité. Nous utilisons ces renseignements pour confirmer votre place, planifier les
+      places, les repas et l’accessibilité, préparer les insignes et l’accueil, et vous envoyer de l’information sur l’événement
+      auquel vous vous êtes inscrit.
+      {apiEnabled
+        ? <Fragment>Votre inscription est conservée dans notre système de billetterie sur Google Cloud, à Montréal, au Canada. Nous vous envoyons votre confirmation et votre billet par courriel à partir de tickets@archangx.com; le code QR du billet ne contient qu’un code d’entrée aléatoire, et non vos renseignements personnels. Le lien dans votre courriel ouvre une page où vous pouvez voir votre billet et mettre à jour vos renseignements.</Fragment>
+        : <Fragment>Le formulaire nous est transmis par courriel par FormSubmit (formsubmit.co), un service d’acheminement de formulaires.</Fragment>}</p>
+
+      <h3>Achat d’un billet</h3>
+      <p>Les billets et les kiosques d’exposition se paient sur des pages de paiement exploitées par Stripe. Stripe recueille les
+      renseignements de votre carte; nous ne voyons ni ne conservons jamais votre numéro de carte complet. Stripe nous transmet les
+      détails de la commande : votre nom, votre courriel, votre adresse de facturation et le montant payé, ainsi que ce que demande
+      la page de paiement, comme le nom des autres participants, les besoins alimentaires ou d’accessibilité, un établissement
+      d’enseignement pour les laissez-passer étudiants, et un nom d’entreprise et un numéro de téléphone pour les kiosques. Nous
+      les utilisons pour émettre votre billet et votre reçu, préparer la liste des participants, les insignes et l’accueil, traiter
+      les remboursements et tenir nos registres comptables et fiscaux. Voir la <a href="https://stripe.com/fr-ca/privacy">politique de confidentialité de Stripe</a>.{apiEnabled && <Fragment> Avant de vous diriger vers la page de paiement, nous vous demandons votre nom, votre courriel professionnel, votre organisation et votre numéro de téléphone, ainsi que les renseignements de chaque participant. Si vous utilisez un code promo réservé à certaines personnes, nous vérifions les adresses courriel des participants pour nous assurer qu’il s’applique : par exemple, qu’elles appartiennent à une université canadienne ou qu’un laissez-passer existe déjà pour l’autre ville. Nous conservons ces renseignements avec votre commande, même si vous ne terminez pas le paiement, afin de pouvoir vous aider à la compléter. Pendant que vous remplissez le formulaire de commande, vos réponses sont conservées dans cet onglet du navigateur seulement, pour que vous puissiez revenir en arrière sans les retaper; elles sont supprimées lorsque vous terminez l’achat ou fermez l’onglet. Lorsque vous achetez des laissez-passer pour d’autres personnes, vous nous donnez le nom, le courriel professionnel, l’organisation et le titre de chaque participant; nous envoyons à chacun son propre billet par courriel et un lien pour ajouter ses renseignements, et nous vous mettons en copie de leurs billets.</Fragment>}</p>
+
+      <h3>Formulaires sur LinkedIn et d’autres plateformes d’événements</h3>
+      <p>Lorsque vous soumettez l’un de nos formulaires sur LinkedIn (un formulaire de génération de prospects) ou vous inscrivez à
+      l’un de nos événements sur une plateforme comme Luma, la plateforme nous communique les renseignements que vous soumettez,
+      habituellement votre nom, votre courriel, votre organisation, votre titre et les réponses aux questions du formulaire. Nous
+      les utilisons pour répondre à votre demande, envoyer l’information demandée et organiser l’événement auquel vous vous êtes
+      inscrit. La politique de confidentialité de la plateforme couvre ce qu’elle recueille elle-même; voir la
+      <a href="https://www.linkedin.com/legal/privacy-policy">politique de confidentialité de LinkedIn</a>.</p>
+
+      <h3>Nous écrire</h3>
+      <p>Le formulaire de contact de ce site Web n’envoie rien : il ouvre un courriel prérempli dans votre propre application de
+      courriel. Lorsque vous nous écrivez, nous recevons votre adresse et votre message, et nous les utilisons pour vous répondre.
+      Notre courriel fonctionne sur Google Workspace.</p>
+
+      <h3>Accessibilité et besoins alimentaires</h3>
+      <p>Ces renseignements peuvent révéler de l’information sur la santé ou la religion. Ne les donnez que si vous souhaitez que
+      nous en tenions compte. Nous les utilisons uniquement à cette fin et ne les communiquons qu’au lieu de l’événement ou au
+      traiteur, lorsque c’est nécessaire pour y répondre.</p>
+    </section>
+
+    <section aria-labelledby="consent">
+      <h2 id="consent">3. Consentement et courriels que nous envoyons</h2>
+      <p>En soumettant un formulaire ou en achetant un billet, vous acceptez les utilisations décrites ci-dessus pour ce formulaire
+      ou ce billet. Nous vous écrivons au sujet de ce que vous avez demandé : votre inscription, votre billet ou votre demande. Nous
+      n’envoyons des nouvelles d’autres événements ou de nos travaux que si vous avez accepté d’en recevoir, par exemple en cochant
+      une case de consentement dans un formulaire, et vous pouvez retirer ce consentement en tout temps en répondant
+      « désabonnement » ou en nous écrivant. Le retrait du consentement n’a pas d’effet sur ce qui a été fait auparavant, et nous
+      pourrions devoir vous écrire au sujet d’un billet que vous avez acheté.</p>
+    </section>
+
+    <section aria-labelledby="share">
+      <h2 id="share">4. À qui nous les communiquons</h2>
+      <p>Nous ne vendons, ne louons ni n’échangeons de renseignements personnels, et nous ne remettons pas les listes de participants
+      aux commanditaires, aux exposants ou à d’autres partenaires sans votre consentement. Nous ne communiquons des renseignements
+      personnels qu’aux destinataires suivants :</p>
+      <ul>
+        {apiEnabled
+          ? <li>les fournisseurs qui exploitent ces services pour nous : Google (Google Cloud pour l’hébergement du site Web et notre système de billetterie, et Google Workspace pour le courriel et les documents), Stripe (paiements), Slack (messages qui avisent notre équipe d’une nouvelle commande ou demande : nom, titre, organisation, laissez-passer et montant), et LinkedIn ou les plateformes d’événements lorsque vous utilisez leurs formulaires;</li>
+          : <li>les fournisseurs qui exploitent ces services pour nous : GitHub (hébergement du site Web), FormSubmit (transmission des formulaires), Stripe (paiements), Google Workspace (courriel et documents), et LinkedIn ou les plateformes d’événements lorsque vous utilisez leurs formulaires;</li>}
+        <li>le lieu d’un événement ou un traiteur, uniquement ce qui est nécessaire pour vos besoins alimentaires ou
+          d’accessibilité et pour l’accès au lieu;</li>
+        <li>les autorités, lorsque la loi l’exige.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="where">
+      <h2 id="where">5. Où ils sont conservés</h2>
+      {apiEnabled && <p>Notre système de billetterie conserve les inscriptions et les billets sur Google Cloud à Montréal, au Canada.</p>}
+      <p>Nos fournisseurs peuvent conserver et traiter des renseignements personnels à l’extérieur du Québec et du Canada, y compris
+      aux États-Unis. Pendant qu’ils s’y trouvent, ces renseignements sont soumis aux lois de ce pays, et les autorités de ce pays
+      pourraient y avoir accès.</p>
+    </section>
+
+    <section aria-labelledby="keep">
+      <h2 id="keep">6. Combien de temps nous les conservons</h2>
+      <ul>
+        <li>Inscriptions aux événements, listes de participants et besoins alimentaires ou d’accessibilité : supprimés au plus tard
+          12 mois après l’événement, sauf si vous avez accepté de recevoir des nouvelles d’événements futurs (votre nom et votre
+          courriel sont alors conservés jusqu’au retrait de votre consentement).</li>
+        <li>Dossiers de paiement et de commande : conservés aussi longtemps que l’exige la loi fiscale canadienne, actuellement six ans.</li>
+        <li>Courriels et demandes par formulaire : conservés aussi longtemps que nécessaire pour vous répondre et pour nos dossiers d’entreprise.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="protect">
+      <h2 id="protect">7. Comment nous les protégeons</h2>
+      <p>{apiEnabled
+        ? <Fragment>Les inscriptions et les billets sont conservés dans notre système de billetterie sur Google Cloud. Seul ce système peut les lire et les modifier, et seul le personnel d’ArchangX connecté avec son compte Google ArchangX peut les voir, pour gérer les billets, imprimer les insignes et accueillir les participants. Stripe conserve les renseignements de paiement; nous ne voyons jamais les numéros de carte complets. Les autres renseignements que nous recevons sont conservés dans nos comptes professionnels de courriel et de documents, dont l’accès est limité aux personnes qui en ont besoin pour vous répondre ou organiser l’événement.</Fragment>
+        : <Fragment>Ce site Web n’a ni base de données, ni comptes d’utilisateur, ni code serveur; il ne conserve donc aucun renseignement personnel. Ce que nous recevons est conservé dans nos comptes professionnels de courriel et de documents, dont l’accès est limité aux personnes qui en ont besoin pour vous répondre ou organiser l’événement.</Fragment>} Si un incident de confidentialité présente un risque de préjudice sérieux, nous en aviserons les personnes concernées et le
+      déclarerons à la Commission d’accès à l’information du Québec ou au Commissariat à la protection de la vie privée du Canada,
+      comme la loi l’exige.</p>
+    </section>
+
+    <section aria-labelledby="rights">
+      <h2 id="rights">8. Vos droits</h2>
+      <p>Vous pouvez nous demander :</p>
+      <ul>
+        <li>de vous dire quels renseignements personnels nous détenons à votre sujet et de vous en remettre une copie, y compris dans
+          un format technologique structuré et couramment utilisé;</li>
+        <li>de corriger des renseignements inexacts ou incomplets;</li>
+        <li>de cesser de les utiliser, ou de les supprimer, lorsque nous n’en avons plus besoin ou que vous retirez votre consentement;</li>
+        <li>d’expliquer comment nous les avons recueillis et utilisés.</li>
+      </ul>
+      <p>Écrivez à <a href="mailto:contact@archangx.com">contact@archangx.com</a>. Nous pourrions vous demander de confirmer votre
+      identité, et nous répondons dans un délai de 30 jours, sans frais. Si notre réponse ne vous satisfait pas, vous pouvez porter
+      plainte auprès de la <a href="https://www.cai.gouv.qc.ca/">Commission d’accès à l’information du Québec</a> ou du
+      <a href="https://www.priv.gc.ca/">Commissariat à la protection de la vie privée du Canada</a>.</p>
+    </section>
+
+    <section aria-labelledby="children">
+      <h2 id="children">9. Enfants</h2>
+      <p>Ce site Web et nos formulaires ne s’adressent pas aux enfants de moins de 14 ans, et nous ne recueillons pas sciemment leurs
+      renseignements personnels. Si vous croyez qu’un enfant de moins de 14 ans nous a transmis des renseignements, écrivez-nous et
+      nous les supprimerons.</p>
+    </section>
+
+    <section aria-labelledby="changes">
+      <h2 id="changes">10. Modifications de cette politique</h2>
+      <p>Lorsque nos pratiques changent, nous mettons à jour cette page et la date au haut de la page. Si une modification touche la
+      façon dont nous utilisons des renseignements que vous nous avez déjà donnés, nous vous en aviserons avant qu’elle s’applique.</p>
+    </section>
+  </div>
+</section>
+</Base>

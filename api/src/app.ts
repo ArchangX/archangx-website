@@ -154,7 +154,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
 
   // ---- local demo only: a fake Stripe Checkout page (config.dev.on is never true on Cloud Run) ----
   if (config.dev.on) {
-    const pay = service.payments as unknown as { quote(id: string): import("./types.js").PaidInfo | null };
+    const pay = service.payments as unknown as { quote(id: string): import("./types.js").PaidInfo | null; returnUrl(id: string): string };
     const cad = (n: number) => (n / 100).toLocaleString("en-CA", { style: "currency", currency: "CAD" });
     app.get("/api/dev/checkout/:id", c => {
       const id = c.req.param("id"), q = pay.quote(id);
@@ -167,12 +167,12 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
 <tr><td>Discount ${q.promotionCode ?? ""}</td><td align=right>-${cad(q.amountDiscount)}</td></tr>
 <tr><td>Tax</td><td align=right>${cad(q.amountTax)}</td></tr><tr><th align=left>Total</th><th align=right>${cad(q.amountTotal)}</th></tr></table>
 <form method=post action="/api/dev/checkout/${id}" style="margin:16px 0"><button style="font-size:18px;padding:10px 24px">Pay ${cad(q.amountTotal)}</button></form>
-<p><a href="${config.siteUrl}/summit-2027.html?checkout=cancelled#register">Cancel</a></p></body>`);
+<p><a href="${pay.returnUrl(id)}?checkout=cancelled#register">Cancel</a></p></body>`);
     });
     app.post("/api/dev/checkout/:id", async c => {
       const id = c.req.param("id");
       await service.devPay(id);
-      return c.redirect(`${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(id)}#register`);
+      return c.redirect(`${pay.returnUrl(id)}?order=${encodeURIComponent(id)}#register`);
     });
   }
 

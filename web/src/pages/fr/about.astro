@@ -1,0 +1,105 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+---
+<Base title={"À propos d’ArchAngX : l’équipe derrière Metatron Guardian — ArchangX"} description={"ArchAngX conçoit Metatron Guardian, la plateforme canadienne des applications en orbite. Notre mission, le nom et le logo, notre fondateur Shahin Vakilinia, Ph. D., et l’équipe."} path="about.html" nav="about.html">
+<Fragment slot="head-end">
+<script is:inline type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Shahin Vakilinia",
+  "honorificSuffix": "Ph. D.",
+  "jobTitle": "Architecte de centres de données spatiaux",
+  "worksFor": { "@type": "Organization", "name": "ArchAngX Corp.", "url": "https://www.archangx.com/" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Université Concordia" },
+  "nationality": { "@type": "Country", "name": "Canada" },
+  "url": "https://www.archangx.com/fr/about.html",
+  "sameAs": ["https://www.linkedin.com/in/vakilinia", "https://orcid.org/0000-0002-6281-9543"],
+  "knowsAbout": ["Centres de données spatiaux", "Centres de données infonuagiques", "GPU NVIDIA en périphérie", "Plateformes d’informatique quantique", "5G", "Architecture de données", "Modélisation du risque", "Détection des feux de forêt", "Jumeaux numériques"]
+}
+</script>
+</Fragment>
+<div class="wrap page-hero tall">
+  <Crumbs here="À propos" />
+  <h1>Veiller sur la Terre, <span class="flame-text">depuis l’orbite.</span></h1>
+  <p>ArchAngX conçoit Metatron Guardian, la plateforme canadienne des applications en orbite. Notre première application est conçue pour surveiller les feux de forêt dans les forêts du Canada et dans le Nord.</p>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Notre mission</span><h2>Zéro feu de forêt hors de contrôle d’ici 2030</h2></div>
+    <div><p>Les feux de forêt commencent plus tôt, brûlent plus longtemps et atteignent des villes. La plupart des outils pour les voir existent déjà : satellites, capteurs et IA. Ce qui manque, c’est la vitesse, et un moyen de transformer les images en décisions pendant que le feu est encore petit.</p>
+      <p>ArchAngX travaille à combler cet écart en plaçant la réflexion en orbite. Nous concevons le <a href="technology-stack.html">centre de données spatial Metatron</a> et la plateforme <a href="guardian.html">Metatron Guardian</a>, afin que des applications comme Guardian Uriel puissent agir en quelques minutes sur ce que voient les satellites.</p>
+      <p>Nous sommes canadiens par conception, avec un plan qui place le Canada d’abord pour le segment sol et la connectivité.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Le nom et le logo</span><h2>Pourquoi un archange?</h2></div>
+    <div><img src="../assets/logo-dark.webp" alt="Logo d’ArchangX : des ailes vertes autour d’un cœur en forme de flamme" width="360" height="183" loading="lazy">
+      <p>Dans la tradition ancienne, Metatron est le scribe céleste qui consigne ce qui se passe ici-bas, et Uriel est l’archange de la lumière, de la sagesse et du feu. Ces noms décrivent une posture, pas une technologie : une veille constante d’en haut, au service de la vie ici-bas.</p></div>
+  </div>
+</section>
+
+<section class="block night" id="founder">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Notre fondateur</span><h2>Shahin Vakilinia, Ph. D.</h2>
+      <p>Shahin dirige le programme de centre de données spatial chez ArchAngX Corp. Son parcours touche à presque toutes les couches dont se compose un centre de données spatial : GPU en périphérie, plateformes d’informatique quantique, centres de données infonuagiques, réseaux 5G, satellites, plateformes de données et modèles de risque. Metatron est leur point de rencontre.</p></div>
+    <div>
+      <p>Le travail de Shahin relie trois éléments habituellement conçus séparément : la pile technologique d’un centre de données en orbite, le jumeau numérique qui la modélise et la détection des feux de forêt par apprentissage automatique qui y fonctionne.</p>
+      <p>Shahin signe les travaux techniques à l’origine de ce site, dont une plateforme orbitale de données et d’IA pour la détection autonome des feux de forêt, le jumeau numérique couplé du centre de données spatial et l’architecture qui garde ses agents sûrs, conformes et responsables.</p>
+      <p>Avant Metatron, Shahin a passé environ trois ans chez Nutrien à concevoir des solutions avec des GPU NVIDIA en périphérie, la même catégorie de matériel qui doit calculer à bord d’un satellite. Chez Ericsson, son travail portait sur la 5G et l’automatisation des centres de données infonuagiques. Shahin a conçu des modèles de risque comme architecte de modèles de risque à la Banque EQ, et des systèmes de données comme architecte de données pour le secteur public à Investir au Canada. Son parcours comprend aussi Telesat, en communications par satellite, Telus, sur Google Cloud Platform, et PwC.</p>
+      <p>Après un baccalauréat et une maîtrise en génie électrique et informatique, Shahin a obtenu un doctorat à l’Université Concordia (2011–2015) sur la modélisation et l’optimisation de l’allocation dynamique des ressources dans les centres de données infonuagiques, et a publié de nombreux articles évalués par des pairs sur l’allocation des ressources infonuagiques, les centres de données écoénergétiques et les garanties de niveau de service.</p>
+      <div class="actions"><a class="btn ghost" href="https://www.linkedin.com/in/vakilinia">LinkedIn</a><a class="btn ghost" href="https://scholar.google.com/scholar?q=%22Shahin+Vakilinia%22">Google Scholar</a><a class="btn ghost" href="https://orcid.org/0000-0002-6281-9543">ORCID</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">L’équipe</span><h2>Les gens derrière ArchAngX et le Sommet</h2></div>
+    <div class="trio">
+      <div><b class="name">Gabrielle</b><p>Direction des communications</p></div>
+      <div><b class="name">Parjam</b><p>Développement des affaires et marketing</p></div>
+      <div><b class="name">Ali</b><p>Web et technologie</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Expérience</span><h2>Son parcours</h2></div>
+    <div class="cards">
+      <div class="card"><span class="eyebrow">IA en périphérie</span><h3>Nutrien</h3><p>Environ trois ans de conception avec des GPU NVIDIA en périphérie.</p></div>
+      <div class="card"><span class="eyebrow">Risque</span><h3>Banque EQ</h3><p>Architecte de modèles de risque.</p></div>
+      <div class="card"><span class="eyebrow">Secteur public</span><h3>Investir au Canada</h3><p>Architecte de données : architecture de systèmes de données pour le secteur public.</p></div>
+      <div class="card"><span class="eyebrow">5G et infonuagique</span><h3>Ericsson</h3><p>5G et automatisation des centres de données infonuagiques.</p></div>
+      <div class="card"><span class="eyebrow">Satellite</span><h3>Telesat</h3><p>Communications par satellite, Ottawa.</p></div>
+      <div class="card"><span class="eyebrow">Infonuagique</span><h3>Telus · Google Cloud Platform</h3><p>Équipe de soutien de Google Cloud Platform, comme fournisseur de Telus.</p></div>
+      <div class="card"><span class="eyebrow">Conseil</span><h3>PwC</h3><p>Expérience chez PwC.</p></div>
+      <div class="card"><span class="eyebrow">Recherche</span><h3>Université Concordia · ÉTS</h3><p>Doctorat à Concordia (2011–2015) sur l’allocation des ressources dans les centres de données infonuagiques, et recherche à l’École de technologie supérieure, à Montréal.</p></div>
+      <div class="card"><span class="eyebrow">Formation</span><h3>Baccalauréat et maîtrise</h3><p>Génie électrique et informatique.</p></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Domaines de travail</span><h2>Ses champs d’activité</h2></div>
+    <div class="cards">
+      <div class="card"><h3><a href="technology-stack.html">Plateformes orbitales de données et d’IA</a></h3><p>Traitement en périphérie dans l’orbite, observation multimodale de la Terre et calcul hétérogène, hybride quantique-classique.</p></div>
+      <div class="card"><h3><a href="wildfire.html">Détection des feux de forêt</a></h3><p>Notation des anomalies thermiques fondée sur la physique et traitement embarqué qui produisent des événements de feu géolocalisés.</p></div>
+      <div class="card"><h3><a href="digital-twin.html">Jumeaux numériques</a></h3><p>Modèles couplés d’orbite, d’énergie, thermique, de calcul et de réseau, injection de pannes et analyse de résilience.</p></div>
+      <div class="card"><h3>Exploitation fiable des agents</h3><p>Plateformes d’agents avec sécurité à vérification systématique, inspection et rapports par couches, et conformité continue dans le nuage.</p></div>
+    </div>
+  </div>
+</section>
+<section class="block night">
+  <div class="wrap cards">
+    <div class="card"><span class="eyebrow">Conçu au Canada</span><h3>Fièrement canadiens</h3><p>Le rêve de Shahin est de concevoir les lieux en orbite où les données du monde seront traitées, comme Frank Gehry, né à Toronto, a conçu des bâtiments que personne n’avait imaginés avant, et de les construire à partir du Canada.</p></div>
+    <div class="card"><span class="eyebrow">Médias</span><h3>Vous écrivez à notre sujet?</h3><p>Pour des entrevues, des logos et des photos, écrivez à notre équipe des communications.</p><div class="actions"><a class="btn ghost" href="contact.html">Nous écrire</a></div></div>
+    <div class="card"><span class="eyebrow">Travailler avec nous</span><h3>Partenariats et projets pilotes</h3><p>Collaboration de recherche, partenariats, projets pilotes ou démonstration.</p><div class="actions"><a class="btn ghost" href="contact.html">Nous joindre</a></div></div>
+  </div>
+</section>
+</Base>

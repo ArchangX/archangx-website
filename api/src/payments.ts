@@ -10,6 +10,9 @@ export const CHECKOUT_MINUTES = 35;
 
 export interface StripePrice { id: string; product: string; amount: number; currency: string }
 
+/** The Summit page in the buyer's language, where they return after paying or cancelling. */
+export const summitUrl = (siteUrl: string, order: { lang?: "fr" }) => `${siteUrl}/${order.lang === "fr" ? "fr/" : ""}summit-2027.html`;
+
 /** One line of a checkout: passes for one city. */
 export interface Line {
   price: StripePrice;
@@ -95,8 +98,9 @@ export function stripePayments(config: Config): Payments {
         metadata: { orderId: order.id, tierId: order.tierId },
         client_reference_id: order.id,
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
-        success_url: `${config.siteUrl}/summit-2027.html?order=${encodeURIComponent(order.id)}#register`,
-        cancel_url: `${config.siteUrl}/summit-2027.html?checkout=cancelled#register`,
+        ...(order.lang === "fr" ? { locale: "fr-CA" as const } : {}),
+        success_url: `${summitUrl(config.siteUrl, order)}?order=${encodeURIComponent(order.id)}#register`,
+        cancel_url: `${summitUrl(config.siteUrl, order)}?checkout=cancelled#register`,
       });
       if (!session.url) throw new Error("Stripe returned no checkout URL");
       return { id: session.id, url: session.url };

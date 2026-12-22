@@ -2,6 +2,7 @@
 // Facts only: everything here must also be visible on the site. Summit dates and prices come from tiers.json.
 import { cities, event, type CityId } from "../../../api/src/tiers";
 import type { TierView } from "../lib/api";
+import { langDir, type Lang } from "../i18n/lang";
 
 export const SITE = "https://www.archangx.com/";
 
@@ -19,10 +20,10 @@ export const website = {
 };
 
 /** The trail above a page's title; `trail` holds the linked pages between Home and the page itself. */
-export const breadcrumbs = (trail: { href: string; label: string }[], here: string) => ({
+export const breadcrumbs = (trail: { href: string; label: string }[], here: string, lang: Lang = "en") => ({
   "@type": "BreadcrumbList",
-  itemListElement: [{ href: "", label: "Home" }, ...trail, { href: undefined, label: here }]
-    .map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, ...(c.href === undefined ? {} : { item: SITE + c.href }) })),
+  itemListElement: [{ href: "", label: lang === "fr" ? "Accueil" : "Home" }, ...trail, { href: undefined, label: here }]
+    .map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, ...(c.href === undefined ? {} : { item: SITE + langDir(lang) + c.href }) })),
 });
 
 /** One city's Summit. Google lists events from pages about a single event, so each city has its own page. */

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
+import FdiScript from "../components/FdiScript.astro";
 ---
 <Base title={"FDI Map: Who Backs Canadian Space, Defence Tech and AI — ArchangX"} description={"Who backs Canadian space, defence tech and AI from abroad: an interactive map and table of foreign investors and partners and the Canadian companies they back, built from public announcements and updated every quarter."} path="fdi-map.html" ogTitle={"FDI map: who backs Canadian space, defence tech and AI from abroad"} ogDescription={"Foreign investors and partners and the Canadian space, defence-tech and AI companies they back, from public announcements. Updated every quarter."} ogImage="https://www.archangx.com/assets/fdi-map-og.png" nav="fdi-map.html">
 <div class="wrap page-hero">
@@ -259,88 +260,5 @@ import Crumbs from "../components/Crumbs.astro";
     </div>
   </div>
 </section>
-<script is:inline>
-(() => {
-  const root = document.getElementById("map"), svg = root.querySelector(".fdi-svg");
-  const rows = [...root.querySelectorAll(".fdi-table tbody tr")];
-  const panel = document.getElementById("fdi-panel"), list = document.getElementById("fdi-panel-list");
-  const title = document.getElementById("fdi-panel-title"), sub = document.getElementById("fdi-panel-sub");
-  const cell = (row, th) => row.querySelector(`td[data-th="${th}"]`);
-
-  // view: table by default on phones, map elsewhere
-  const views = root.querySelector(".fdi-views"), buttons = [...views.querySelectorAll("button")];
-  const scroller = root.querySelector(".fdi-map-scroll");
-  const setView = v => {
-    root.dataset.view = v; buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
-    // on a narrow screen the map scrolls sideways: start where the lines meet, not at the empty left margin
-    if (v === "map" && scroller && scroller.scrollWidth > scroller.clientWidth) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * .4;
-  };
-  views.hidden = false;
-  setView(matchMedia("(max-width: 760px)").matches ? "table" : "map");
-  buttons.forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-  root.querySelector(".skip-link").addEventListener("click", e => {
-    e.preventDefault(); setView("table"); document.getElementById("fdi-table-view").focus();
-  });
-
-  // table filters
-  const filters = root.querySelector(".fdi-filters"), selects = [...filters.querySelectorAll("select")];
-  const shown = filters.querySelector(".fdi-shown");
-  filters.hidden = false;
-  const applyFilters = () => {
-    let n = 0;
-    rows.forEach(r => { r.hidden = !selects.every(s => !s.value || r.dataset[s.dataset.filter] === s.value); if (!r.hidden) n++; });
-    shown.textContent = n === rows.length ? `Showing all ${rows.length} links` : `Showing ${n} of ${rows.length} links`;
-  };
-  selects.forEach(s => s.addEventListener("change", applyFilters));
-
-  // map: highlight on hover or focus, details on select
-  if (!svg) return;
-  const nodes = [...svg.querySelectorAll(".node")], lines = [...svg.querySelectorAll(".ln")];
-  let selected = null;
-  const highlight = node => {
-    svg.classList.toggle("hl", !!node);
-    lines.forEach(l => l.classList.remove("on")); nodes.forEach(n => n.classList.remove("on"));
-    if (!node) return;
-    const inv = node.classList.contains("inv"), id = node.dataset.id;
-    node.classList.add("on");
-    lines.forEach(l => {
-      if ((inv ? l.dataset.i : l.dataset.c) !== id) return;
-      l.classList.add("on");
-      const other = svg.querySelector(`.node.${inv ? "co" : "inv"}[data-id="${inv ? l.dataset.c : l.dataset.i}"]`);
-      if (other) other.classList.add("on");
-    });
-  };
-  const select = node => {
-    selected = node;
-    nodes.forEach(n => n.setAttribute("aria-pressed", String(n === node)));
-    highlight(node);
-    if (!node) { panel.hidden = true; return; }
-    const inv = node.classList.contains("inv"), id = node.dataset.id;
-    const mine = rows.filter(r => (inv ? r.dataset.i : r.dataset.c) === id);
-    title.textContent = mine.length ? cell(mine[0], inv ? "Investor" : "Company").textContent : node.querySelector("text").textContent;
-    sub.textContent = mine.length ? (inv ? cell(mine[0], "From").textContent : cell(mine[0], "Sector").textContent.trim())
-      + ` · ${mine.length} documented link${mine.length === 1 ? "" : "s"}` : "No documented links";
-    list.replaceChildren(...mine.map(r => {
-      const li = document.createElement("li"), head = document.createElement("p"), deal = document.createElement("p"), src = document.createElement("p");
-      const b = document.createElement("b"); b.textContent = cell(r, inv ? "Company" : "Investor").textContent;
-      head.append(b, ` · ${cell(r, "Kind").textContent.trim()} · ${cell(r, "Status").textContent}`);
-      deal.textContent = cell(r, "Deal").textContent;
-      src.className = "src"; src.append("Sources: ", ...[...cell(r, "Sources").querySelectorAll("a")].map(a => a.cloneNode(true)));
-      li.append(head, deal, src); return li;
-    }));
-    panel.hidden = false;
-  };
-  nodes.forEach(n => {
-    n.addEventListener("pointerenter", () => highlight(n));
-    n.addEventListener("pointerleave", () => highlight(selected));
-    n.addEventListener("focus", () => highlight(n));
-    n.addEventListener("blur", () => highlight(selected));
-    n.addEventListener("click", () => select(selected === n ? null : n));
-    n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(selected === n ? null : n); } });
-  });
-  const close = () => { const back = selected; select(null); if (back) back.focus(); };
-  panel.querySelector(".dialog-close").addEventListener("click", close);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && selected) close(); });
-})();
-</script>
+<FdiScript />
 </Base>

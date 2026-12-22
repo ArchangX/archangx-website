@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Faq from "../../components/Faq.astro";
+const steps = [
+  ["Capter : les satellites observent la Terre", "Les satellites d’observation de la Terre portent des caméras sensibles à la lumière visible et à la chaleur infrarouge. Au-dessus des forêts, de l’Arctique et des terres agricoles, ils captent de nouvelles images jour et nuit. Un nouveau feu de forêt apparaît d’abord comme un petit point chaud, absent au passage précédent.",
+    "Observation multispectrale de la Terre · infrarouge thermique · notation des anomalies de chaleur"],
+  ["Réfléchir en orbite : le centre de données dans l’espace", "Au lieu d’envoyer chaque image brute sur Terre et d’attendre son tour à une station au sol, on transmet les images au centre de données spatial Metatron : des ordinateurs en orbite conçus pour résister au rayonnement, à la chaleur et au froid. Les applications de Metatron Guardian analysent les images sur place. C’est l’informatique en périphérie dans l’espace, et c’est ce qui fait gagner de précieuses minutes.",
+    "Traitement en orbite · calcul de qualité spatiale · inférence d’IA embarquée"],
+  ["Décider : l’application confirme ce qu’elle voit", "Chaque application apporte son propre modèle d’IA. Guardian Uriel, notre application de détection des feux, vérifie si un point chaud est vraiment un feu, et non une usine, un reflet du soleil ou un brûlage dirigé. Elle évalue son degré de certitude et la gravité apparente du feu, puis le suit au fil des passages suivants.",
+    "Vérification par IA embarquée · notation de la confiance et de la gravité"],
+  ["Alerter : seule la réponse redescend", "Le résultat est un tout petit message à signature numérique : où est le feu, quel est notre degré de certitude et quelle est sa gravité. Il est conçu pour voyager par liaisons optiques et radio jusqu’aux services d’urgence, aux provinces et aux assureurs. Comme il est signé, les intervenants savent qu’il est authentique. Dans notre jumeau numérique, une alerte atteint le sol en environ 90 secondes.",
+    "Événement signé de 149 octets · liaisons descendantes optiques et RF · ~90 s dans le jumeau numérique"],
+  ["Prouver et améliorer : le jumeau numérique", "Avant tout vol, le système entier est rejoué au sol dans un jumeau numérique : un modèle informatique vivant des satellites, de l’énergie, de la chaleur, des ordinateurs et du réseau. On y met à l’essai des situations comme les éclipses, la surchauffe, les pertes de liaison et les tempêtes solaires, et chaque alerte est consignée pour pouvoir être examinée.",
+    "Modèles d’orbite, d’énergie, thermique, de calcul et de réseau · injection de pannes · journal d’événements à chaîne de hachage"],
+];
+const terms = [
+  ["Centre de données orbital (ou spatial)", "Des ordinateurs en orbite qui stockent et traitent les données dans l’espace plutôt que sur Terre."],
+  ["IA en périphérie, traitement en orbite", "Une intelligence artificielle qui fonctionne là où les données sont recueillies, ici à bord du satellite."],
+  ["Observation de la Terre", "Des satellites qui prennent des images et des mesures de la surface de la Terre."],
+  ["Jumeau numérique", "Un modèle informatique vivant du système réel, qui sert à le mettre à l’essai au sol en toute sécurité."],
+  ["Liaison descendante", "L’envoi de données de l’espace vers une station au sol."],
+  ["Alerte signée", "Un message muni d’une signature numérique, pour que les intervenants sachent qu’il est authentique."],
+];
+---
+<Base title={"Comment ça marche : la détection des feux de forêt en orbite — ArchangX"} description={"Comment le centre de données spatial Metatron et la plateforme Metatron Guardian sont conçus pour transformer des images satellites brutes en alerte fiable en quelques minutes, étape par étape et sans jargon."} path="how-it-works.html" nav="how-it-works.html">
+<div class="wrap page-hero tall">
+  <Crumbs here="Comment ça marche" />
+  <h1>Réfléchir en orbite.<br><span class="flame-text">Agir au sol.</span></h1>
+  <p>Comment le centre de données spatial Metatron et la plateforme Metatron Guardian transforment des images satellites brutes en alerte de feu de forêt fiable en quelques minutes, expliqué étape par étape, sans jargon.</p>
+  <div class="actions"><a class="btn ghost" href="digital-twin.html">Voir le jumeau numérique</a><a class="btn" href="tickets.html">Réserver ma place</a></div>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">En une minute</span><h2>Pourquoi calculer dans l’espace?</h2></div>
+    <div><p>Aujourd’hui, la plupart des satellites d’observation de la Terre prennent des images et les envoient au sol pour les faire analyser. Cela fonctionne, mais c’est lent : un satellite ne peut transmettre ses données que lorsqu’il passe au-dessus d’une station au sol, et une seule image peut être très volumineuse. Pour un feu de forêt, ces heures comptent. Un feu qu’une seule équipe aurait pu éteindre peut devenir un feu qui ferme une route ou une ville.</p>
+      <p>ArchAngX déplace la réflexion en orbite. Notre centre de données spatial Metatron est conçu pour traiter les images là où elles sont captées, et notre plateforme Metatron Guardian exécute les applications qui déterminent ce qui compte. Seule la réponse redescend au sol, dans un message assez petit pour passer par n’importe quelle liaison. C’est l’idée des centres de données orbitaux et du traitement en orbite : moins d’attente, moins de données à déplacer, des décisions plus rapides.</p>
+      <p>La détection des feux de forêt depuis l’espace est la première utilisation. La même chaîne convient aux inondations, aux glaces de l’Arctique, aux fuites de méthane et à bien d’autres usages; c’est pourquoi nous en avons fait une plateforme.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Le parcours d’une alerte</span><h2>De la première étincelle à l’alerte signée, en cinq étapes</h2></div>
+    <div class="walk">{steps.map(([title, text, hood], i) => <div><span class="flame-text">0{i + 1}</span><div><h3>{title}</h3><p>{text}</p><p class="eyebrow">Sous le capot · {hood}</p></div></div>)}</div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">La couche plateforme</span><h2>Comment les applications fonctionnent sur Metatron Guardian</h2></div>
+    <div><p>Metatron Guardian fonctionne comme une boutique d’applications pour l’orbite. La plateforme fournit les services communs dont chaque mission a besoin, pour que chaque application se concentre sur son propre problème.</p>
+      <h3>Ce que la plateforme fournit</h3>
+      <ul><li>L’arrivée des données : images et mesures des capteurs des satellites.</li><li>De la puissance de calcul en orbite, partagée équitablement entre les applications.</li><li>Des outils d’IA pour exécuter et mettre à jour des modèles dans l’espace.</li><li>Des alertes signées et leur transmission sécurisée au sol.</li><li>Une séparation stricte : les travaux civils et de défense ne partagent jamais de données.</li><li>Le jumeau numérique, pour que chaque application soit mise à l’essai avant de voler.</li></ul>
+      <h3>Ce qu’apporte une application</h3>
+      <p>Sa propre mission, son propre modèle d’IA et ses propres utilisateurs. <a href="wildfire.html">Guardian Uriel</a> apporte la détection des feux de forêt aux services de protection contre les incendies, aux provinces et aux assureurs. <a href="guardian-aurora.html">Guardian Aurora</a> est une recherche sur l’alerte précoce dans l’Arctique. Les prochaines applications pourront venir de partenaires et des développeurs du <a href="summit-2027.html#hackathon">hackathon du Sommet</a>.</p>
+      <p>Pour les ingénieurs : la <a href="technology-stack.html">pile technologique</a>, couche par couche.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Pourquoi c’est important</span><h2>Au départ d’un feu, chaque minute compte</h2></div>
+    <div class="trio">
+      <div><b>Plus rapide</b><p>Analyser les données là où elles sont captées élimine l’attente du téléchargement des images brutes.</p></div>
+      <div><b>Souverain</b><p>Un réseau au sol, canadien d’abord, est prévu pour garder les données critiques sous contrôle canadien.</p></div>
+      <div><b>Plus propre</b><p>Le calcul en orbite, alimenté par le soleil, allège la pression sur les réseaux électriques terrestres.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block cream">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Les mots que vous entendrez</span><h2>Petit glossaire</h2></div>
+    <dl class="terms">{terms.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </div>
+</section>
+
+<Faq items={[
+  { q: "En combien de temps un feu de forêt peut-il être détecté depuis l’espace?", a: "Dans notre jumeau numérique, une alerte atteint le sol environ 90 secondes après que le satellite a vu le feu. Les délais réels dépendront de la couverture satellitaire et seront confirmés par des essais en vol." },
+  { q: "À qui s’adressent les alertes?", a: "Aux organismes de gestion des urgences, aux services de protection des forêts, aux provinces et aux assureurs. Chaque alerte est signée, pour qu’ils puissent se fier à sa provenance." },
+  { q: "D’autres applications peuvent-elles fonctionner sur la même plateforme?", a: "Oui. C’est tout l’intérêt de Metatron Guardian. Uriel est la première application; Aurora est à l’étape de la recherche; les développeurs pourront commencer à créer au hackathon du Sommet." },
+]} />
+</Base>

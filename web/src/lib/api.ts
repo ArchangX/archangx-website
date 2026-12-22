@@ -26,7 +26,9 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
 
 export interface Day { id: string; label: string }
 export type { TierView } from "../../../api/src/tiers";
+import { price } from "../i18n/format";
+import type { Lang } from "../i18n/lang";
 
-export const money = (cents: number, currency = "cad") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), trailingZeroDisplay: "stripIfInteger" }) // "CA$695"
+export const money = (cents: number, currency = "cad", lang: Lang = "en") => lang === "fr" ? price(cents, lang)
+  : new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), trailingZeroDisplay: "stripIfInteger" }) // "CA$695"
    .format(cents / 100);

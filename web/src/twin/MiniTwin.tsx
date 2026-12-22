@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { periodS, speedKmS } from './sim/orbit';
 import { REG } from './sim/register';
 import type { MiniTwinScene, Snapshot } from './scene/MiniTwinScene';
+import type { Lang } from '../i18n/lang';
+import { translator, type Tr } from '../i18n/ui';
 
 /**
  * Simulated seconds per real second. An orbit takes 95.5 minutes and a day 24 hours, so: 300x, an orbit in 19 s;
@@ -15,15 +17,17 @@ const START_SPEED = 1200;
 const READOUT_MS = 250;
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const angle = (deg: number, pos: string, neg: string) => `${Math.abs(deg).toFixed(1)}° ${deg >= 0 ? pos : neg}`;
+const angle = (deg: number, pos: string, neg: string, num: (n: number, digits: number) => string) => `${num(Math.abs(deg), 1)}° ${deg >= 0 ? pos : neg}`;
 
 /** The epoch is noon UTC on the March equinox (sim/orbit.ts); there is no year. */
-function clock(t: number): string {
+function clock(t: number, tr: Tr): string {
   const s = Math.floor(t + 12 * 3600);
-  return `Day ${Math.floor(s / 86400) + 1}, ${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)} UTC`;
+  return tr('Day {n}, {time} UTC', { n: Math.floor(s / 86400) + 1, time: `${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}` });
 }
 
-export default function MiniTwin() {
+export default function MiniTwin({ lang = 'en' }: { lang?: Lang }) {
+  const tr = translator(lang);
+  const num = (n: number, digits = 0) => n.toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
@@ -84,36 +88,33 @@ export default function MiniTwin() {
 
   const c = now?.contact;
   return (
-    <figure className="twin" aria-label="Simulation of one orbit of the METATRON-SDC-01 satellite">
+    <figure className="twin" aria-label={tr('Simulation of one orbit of the METATRON-SDC-01 satellite')}>
       <div className="twin-view" ref={host}>
         {failed
-          ? <p className="twin-fallback">This browser cannot draw the 3D view (WebGL is off or not supported).</p>
+          ? <p className="twin-fallback">{tr('This browser cannot draw the 3D view (WebGL is off or not supported).')}</p>
           : <canvas ref={canvas} aria-hidden="true" />}
-        <span className="twin-label">Simulated · illustrative</span>
+        <span className="twin-label">{tr('Simulated · illustrative')}</span>
       </div>
       <div className="twin-controls">
-        <button type="button" className="twin-btn" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
-        <span className="twin-speeds" role="group" aria-label="Speed">
+        <button type="button" className="twin-btn" onClick={() => setPlaying(!playing)}>{tr(playing ? 'Pause' : 'Play')}</button>
+        <span className="twin-speeds" role="group" aria-label={tr('Speed')}>
           {SPEEDS.map(s => (
-            <button type="button" key={s} className="twin-btn" aria-pressed={speed === s} onClick={() => setSpeed(s)}>{s.toLocaleString('en-CA')}×</button>
+            <button type="button" key={s} className="twin-btn" aria-pressed={speed === s} onClick={() => setSpeed(s)}>{num(s)}×</button>
           ))}
         </span>
-        <span className="twin-hint">Drag to turn the globe</span>
+        <span className="twin-hint">{tr('Drag to turn the globe')}</span>
       </div>
       <dl className="twin-readout">
-        <div><dt>Simulated time</dt><dd>{now ? clock(now.t) : '–'}</dd></div>
-        <div><dt>Over</dt><dd>{now ? `${angle(now.latDeg, 'N', 'S')}, ${angle(now.lonDeg, 'E', 'W')}` : '–'}</dd></div>
-        <div><dt>Sunlight</dt><dd>{now ? (now.sunlit ? 'In sunlight: the arrays charge' : 'In Earth’s shadow: on battery') : '–'}</dd></div>
-        <div><dt>Link to the ground</dt><dd className={c ? 'up' : undefined}>
-          {now ? (c ? `${c.station.name}, ${c.elevationDeg.toFixed(0)}° above the horizon, ${Math.round(c.rangeKm).toLocaleString('en-CA')} km` : 'No station in view: results wait on board') : '–'}
+        <div><dt>{tr('Simulated time')}</dt><dd>{now ? clock(now.t, tr) : '–'}</dd></div>
+        <div><dt>{tr('Over')}</dt><dd>{now ? `${angle(now.latDeg, 'N', 'S', num)}, ${angle(now.lonDeg, 'E', lang === 'fr' ? 'O' : 'W', num)}` : '–'}</dd></div>
+        <div><dt>{tr('Sunlight')}</dt><dd>{now ? tr(now.sunlit ? 'In sunlight: the arrays charge' : 'In Earth’s shadow: on battery') : '–'}</dd></div>
+        <div><dt>{tr('Link to the ground')}</dt><dd className={c ? 'up' : undefined}>
+          {now ? (c ? tr('{name}, {deg}° above the horizon, {km} km', { name: c.station.name, deg: num(c.elevationDeg), km: num(c.rangeKm) }) : tr('No station in view: results wait on board')) : '–'}
         </dd></div>
       </dl>
       <figcaption>
-        One satellite in a {REG.altitudeKm.value} km sun-synchronous orbit: {(periodS() / 60).toFixed(1)} minutes per orbit
-        at {speedKmS().toFixed(2)} km/s, computed in your browser with the digital twin's orbit model. The orbit line is
-        dimmed where it crosses Earth’s shadow. The three ground stations (Inuvik, Prince Albert, Gatineau) are
-        illustrative sites, not a contracted network; a ring turns green while its station sees the satellite at least
-        {' '}{REG.minElevationDeg.value}° above the horizon. No satellite has flown.
+        {tr("One satellite in a {alt} km sun-synchronous orbit: {min} minutes per orbit at {speed} km/s, computed in your browser with the digital twin's orbit model. The orbit line is dimmed where it crosses Earth’s shadow. The three ground stations (Inuvik, Prince Albert, Gatineau) are illustrative sites, not a contracted network; a ring turns green while its station sees the satellite at least {elev}° above the horizon. No satellite has flown.",
+          { alt: REG.altitudeKm.value, min: num(periodS() / 60, 1), speed: num(speedKmS(), 2), elev: REG.minElevationDeg.value })}
       </figcaption>
     </figure>
   );

@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+// the 3D view is kept apart from the site's own code: web/src/twin/README.md
+import MiniTwin from "../../twin/MiniTwin.tsx";
+---
+<Base title={"Jumeau numérique d’un centre de données spatial — ArchangX"} description={"Un jumeau numérique couplé du centre de données spatial : modèles d’orbite, d’énergie, thermique, de calcul et de réseau, avec contrôleurs de répartition, détection de pannes et analyse de scénarios."} path="digital-twin.html" ogImage="https://www.archangx.com/assets/og-digital-twin.jpg" nav="solutions.html">
+<div class="wrap page-hero">
+  <Crumbs here="Jumeau numérique" />
+  <span class="eyebrow">Jumeau numérique</span>
+  <h1>Mettre le centre de données à l’essai <span class="flame-text">avant le vol</span></h1>
+  <p>Un jumeau numérique couplé de la pile technologique du centre de données spatial : modifiez un sous-système et voyez son effet sur tous les autres, bien avant que le matériel soit qualifié.</p>
+</div>
+<section class="block night" id="orbit">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Aperçu en direct</span><h2>Regardez tourner le modèle d’orbite</h2>
+      <p>Le jumeau part de l’orbite : quand le satellite est au soleil, et quand une station au sol peut le voir. Cet aperçu exécute ce modèle dans votre navigateur. Les résultats calculés à bord n’atteignent le sol que pendant qu’une station est en vue.</p></div>
+    <MiniTwin client:visible lang="fr" />
+  </div>
+</section>
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Modèles couplés</span><h2>Cinq modèles, une journée en orbite</h2>
+      <p>L’ensoleillement fixe le budget d’énergie, l’énergie fixe ce que le calcul peut exécuter, le calcul fixe la chaleur à évacuer, et les passages fixent le moment où les résultats peuvent redescendre. Le jumeau les fait tourner ensemble.</p></div>
+    <div class="models">
+      <div class="model"><b>Orbite</b><span>soleil, éclipses, passages</span></div>
+      <div class="model"><b>Énergie</b><span>production et stockage</span></div>
+      <div class="model"><b>Thermique</b><span>radiateurs et charge de chaleur</span></div>
+      <div class="model"><b>Calcul</b><span>charges de travail et nœuds</span></div>
+      <div class="model"><b>Réseau</b><span>liaisons et descente</span></div>
+    </div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap cards">
+    <div class="card"><h3>Contrôleurs de répartition</h3><p>Comparez des stratégies sur le moment et le lieu d’exécution des charges de travail, dans de nombreux scénarios, avant d’en choisir une pour le vol.</p></div>
+    <div class="card"><h3>Détection de pannes et reprise</h3><p>Injectez des pannes et regardez le système les détecter, les isoler et s’en remettre, chaque événement étant consigné.</p></div>
+    <div class="card"><h3>Risque et résilience</h3><p>La météo spatiale, les débris, le rayonnement et la charge électrostatique deviennent des pannes du jumeau (reprises dues au rayonnement, coupures de liaison, radiateurs dégradés, nœuds de calcul perdus) pour en mesurer les conséquences.</p></div>
+    <div class="card"><h3>Synchronisation et scénarios</h3><p>Le jumeau suit la télémétrie et répond aux questions « et si? » sur le système même qu’il reflète.</p></div>
+  </div>
+</section>
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Relié à la pile et à la détection des feux de forêt</span><h2>Pourquoi le jumeau compte pour les feux</h2>
+      <p>La détection n’est utile que si le centre de données a l’énergie, le refroidissement et le temps de liaison pour l’exécuter au moment où un feu se déclare. Le jumeau montre quand ce sera le cas, et quoi changer quand ce ne l’est pas.</p></div>
+    <div class="cards" style="grid-template-columns:1fr">
+      <a class="card" href="technology-stack.html"><h3>La pile qu’il modélise</h3><span class="more">Pile technologique →</span></a>
+      <a class="card" href="guardian.html"><h3>Le produit qu’il protège</h3><span class="more">Metatron Guardian →</span></a>
+    </div>
+  </div>
+</section>
+<section class="block night" id="guardian">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Metatron Guardian</span><h2>Deux démonstrations au choix</h2>
+      <p>Le jumeau offre une démonstration pour chaque produit <a href="guardian.html">Guardian</a>. Les deux reposent sur des événements synthétiques, clairement désignés comme tels : elles montrent comment la plateforme se comporte, et non ce qu’un matériel en vol aurait détecté.</p></div>
+    <div class="cards wide">
+      <div class="card product uriel"><span class="tag">Guardian Uriel · données synthétiques</span><h3>Renseignement sur les feux de forêt</h3>
+        <ul class="ticks"><li>Carte de la Terre avec détections de feux simulées</li><li>Visualisation des anomalies thermiques</li><li>Indicateurs de confiance et de gravité</li><li>Parcours de l’événement du satellite au sol, du départ de feu à l’alerte signée</li></ul>
+        <p><a href="wildfire.html">À propos de Guardian Uriel</a></p></div>
+      <div class="card product aurora"><span class="tag">Guardian Aurora · conceptuel, données synthétiques</span><h3>Alerte précoce dans l’Arctique</h3>
+        <ul class="ticks"><li>Visualisation centrée sur l’Arctique</li><li>Couverture d’observation satellitaire conceptuelle</li><li>Cycle de vie d’un événement d’alerte synthétique</li><li>Provenance des données et état d’examen autorisé</li></ul>
+        <p>Ni trajectoires réalistes, ni solutions de ciblage, ni calculs d’interception. <a href="guardian-aurora.html">À propos de Guardian Aurora</a></p></div>
+    </div>
+  </div>
+</section>
+</Base>

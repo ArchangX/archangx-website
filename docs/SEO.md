@@ -14,6 +14,8 @@ blocked address can still be listed. `tools/check_site.py` fails the deploy if e
 
 **What each page has**
 - Its own title and description, canonical address and share image (1200 × 630; `python tools/og_images.py`).
+- Its address in the other language (`hreflang`: en-CA, fr-CA, and English as the default). French pages have their own
+  title, description and canonical address, and are in the sitemap; the share images are the English ones.
 - Structured data from `web/src/data/seo.ts`: company and website (home), breadcrumbs (`Crumbs.astro`), the Summit
   event (`summit-2027-<city>.html`) and Shahin's profile (`about.html`). Only facts that are visible on the site.
 - The Summit has one page per city, because Google lists events from pages about a single event. When a venue is

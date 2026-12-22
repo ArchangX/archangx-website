@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import MailForm from "../../components/MailForm.astro";
+import Route from "../../components/Route.astro";
+import { bothCities, montreal, oneOffs as oneOffsEn, oneOffsFr, packages as packagesEn, packagesFr } from "../../data/sponsors";
+import { seats } from "../../data/passes";
+import { price } from "../../i18n/format";
+const cad = (dollars: number) => price(dollars * 100, "fr");
+const packages = packagesEn.map(p => ({ ...p, ...packagesFr[p.id] }));
+const oneOffs = oneOffsEn.map((o, i) => ({ ...o, ...oneOffsFr[i] }));
+---
+<Base title={"Commandites et kiosques : Metatron Summit 2027 — ArchangX"} description={"Forfaits de commandite pour le Metatron Summit 2027 à Toronto et à Montréal : kiosques, laissez-passer, temps de scène et commandites ponctuelles, avec tous les détails."} path="sponsor.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="sponsor.html">
+<div class="wrap page-hero tall gold">
+  <Crumbs here="Commandites et kiosques" />
+  <h1>Placez votre marque là où <span class="flame-text">l’espace, l’IA et l’industrie se rencontrent.</span></h1>
+  <p>Rencontrez les agences spatiales, les exploitants de satellites, les maîtres d’œuvre, la défense, les universités et les développeurs qui créent les prochaines applications pour l’orbite. Jusqu’à {seats("toronto")} invités à Toronto et {seats("montreal")} à Montréal.</p>
+  <div class="actions"><a class="btn" href="#reserve">Réserver un forfait</a></div>
+</div>
+
+<section class="block night">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Comment ça marche</span><h2>De l’intérêt à votre kiosque en quatre étapes</h2></div>
+    <Route steps={["Choisir un forfait", "Le réserver", "Appel avec Parjam", "Trousse d’accueil"]} label="Étapes de la commandite" />
+  </div>
+</section>
+
+<section class="block night" id="packages">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Forfaits</span><h2>Trois forfaits. Chacun comprend tout ce qu’offre le précédent.</h2></div>
+    <p class="rule-line"><span class="eyebrow">Une seule règle pour les deux villes</span><span>Montréal coûte la moitié du prix de Toronto.</span><span>Vous commanditez les deux villes? 15 % de rabais sur le total.</span></p>
+    <div class="offers">{packages.map(p => <div class:list={["offer", { best: p.best }]}>
+      <div class="line">{p.best && <span class="tag">Recommandé</span>}<span class="eyebrow">{p.spots}</span></div>
+      <h3>{p.name}</h3>
+      <div class="price"><b>{cad(p.toronto)}</b><span>Toronto</span></div>
+      <p class="later">Montréal {cad(montreal(p.toronto))} · les deux villes {cad(bothCities(p.toronto))}</p>
+      <a class:list={["btn", { ghost: !p.best }]} href="#reserve" data-package={p.name}>Réserver {p.name.split(" ")[1]}</a>
+      <span class="plus">{p.plus}</span>
+      <ul class="ticks">{p.features.map(f => <li>{f}</li>)}</ul></div>)}</div>
+    <p class="under">En dollars canadiens, taxes en sus. Les commanditaires n’ont aucun contrôle sur le contenu des tables rondes. Un dépôt garantit votre forfait.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Commandites ponctuelles</span><h2>Deux moments à faire vôtres</h2></div>
+    <div class="cards wide">{oneOffs.map(o => <div class="card"><span class="eyebrow">Ponctuelle · Toronto / Montréal</span><h3>{o.name}</h3><p>{cad(o.toronto)} / {cad(montreal(o.toronto))} · {o.text}</p></div>)}</div>
+  </div>
+</section>
+
+<section class="block night" id="reserve">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Étape 2 de 4</span><h2>Réservez votre forfait</h2><p>Parjam, responsable de nos partenariats, vous répondra dans un délai de 2 jours ouvrables avec l’entente et la facture.</p></div>
+    <MailForm id="sponsor-form" subject="Commandite" button="Envoyer à Parjam">
+      <input type="hidden" name="topic" value="Commandite du Metatron Summit 2027">
+      <label>Entreprise<input name="org" required autocomplete="organization"></label>
+      <label>Votre nom<input name="name" required autocomplete="name"></label>
+      <label>Forfait<select name="package">{[...packages, ...oneOffs].map(p => <option selected={"best" in p && p.best}>{p.name}</option>)}</select></label>
+      <label>Ville<select name="city"><option>Toronto</option><option>Montréal</option><option>Les deux villes</option></select></label>
+      <label class="full">Autre chose à nous dire (facultatif)<textarea name="notes"></textarea></label>
+    </MailForm>
+  </div>
+</section>
+<script is:inline>
+document.querySelectorAll("[data-package]").forEach(a => a.addEventListener("click", () => { document.querySelector("#sponsor-form [name=package]").value = a.dataset.package; }));
+</script>
+</Base>

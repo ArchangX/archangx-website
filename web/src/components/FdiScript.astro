@@ -1,0 +1,92 @@
+---
+// The script of fdi-map.html, in both languages. It reads the table that tools/fdi_map.py writes.
+import { langOf } from "../i18n/lang";
+const t = langOf(Astro.url) === "fr"
+  ? { all: "{n} liens affichés", some: "{n} liens affichés sur {all}", one: "1 lien documenté", many: "{n} liens documentés", none: "Aucun lien documenté", sources: "Sources : " }
+  : { all: "Showing all {n} links", some: "Showing {n} of {all} links", one: "1 documented link", many: "{n} documented links", none: "No documented links", sources: "Sources: " };
+---
+<script is:inline define:vars={{ t }}>
+(() => {
+  const root = document.getElementById("map"), svg = root.querySelector(".fdi-svg");
+  const rows = [...root.querySelectorAll(".fdi-table tbody tr")];
+  const panel = document.getElementById("fdi-panel"), list = document.getElementById("fdi-panel-list");
+  const title = document.getElementById("fdi-panel-title"), sub = document.getElementById("fdi-panel-sub");
+  const COLS = ["Investor", "From", "Company", "Sector", "Kind", "Deal", "Status", "Sources"]; // data-th is translated: find cells by position
+  const cell = (row, col) => row.cells[COLS.indexOf(col)];
+
+  // view: table by default on phones, map elsewhere
+  const views = root.querySelector(".fdi-views"), buttons = [...views.querySelectorAll("button")];
+  const scroller = root.querySelector(".fdi-map-scroll");
+  const setView = v => {
+    root.dataset.view = v; buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+    // on a narrow screen the map scrolls sideways: start where the lines meet, not at the empty left margin
+    if (v === "map" && scroller && scroller.scrollWidth > scroller.clientWidth) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * .4;
+  };
+  views.hidden = false;
+  setView(matchMedia("(max-width: 760px)").matches ? "table" : "map");
+  buttons.forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  root.querySelector(".skip-link").addEventListener("click", e => {
+    e.preventDefault(); setView("table"); document.getElementById("fdi-table-view").focus();
+  });
+
+  // table filters
+  const filters = root.querySelector(".fdi-filters"), selects = [...filters.querySelectorAll("select")];
+  const shown = filters.querySelector(".fdi-shown");
+  filters.hidden = false;
+  const applyFilters = () => {
+    let n = 0;
+    rows.forEach(r => { r.hidden = !selects.every(s => !s.value || r.dataset[s.dataset.filter] === s.value); if (!r.hidden) n++; });
+    shown.textContent = (n === rows.length ? t.all : t.some).replace("{n}", n).replace("{all}", rows.length);
+  };
+  selects.forEach(s => s.addEventListener("change", applyFilters));
+
+  // map: highlight on hover or focus, details on select
+  if (!svg) return;
+  const nodes = [...svg.querySelectorAll(".node")], lines = [...svg.querySelectorAll(".ln")];
+  let selected = null;
+  const highlight = node => {
+    svg.classList.toggle("hl", !!node);
+    lines.forEach(l => l.classList.remove("on")); nodes.forEach(n => n.classList.remove("on"));
+    if (!node) return;
+    const inv = node.classList.contains("inv"), id = node.dataset.id;
+    node.classList.add("on");
+    lines.forEach(l => {
+      if ((inv ? l.dataset.i : l.dataset.c) !== id) return;
+      l.classList.add("on");
+      const other = svg.querySelector(`.node.${inv ? "co" : "inv"}[data-id="${inv ? l.dataset.c : l.dataset.i}"]`);
+      if (other) other.classList.add("on");
+    });
+  };
+  const select = node => {
+    selected = node;
+    nodes.forEach(n => n.setAttribute("aria-pressed", String(n === node)));
+    highlight(node);
+    if (!node) { panel.hidden = true; return; }
+    const inv = node.classList.contains("inv"), id = node.dataset.id;
+    const mine = rows.filter(r => (inv ? r.dataset.i : r.dataset.c) === id);
+    title.textContent = mine.length ? cell(mine[0], inv ? "Investor" : "Company").textContent : node.querySelector("text").textContent;
+    sub.textContent = mine.length ? (inv ? cell(mine[0], "From").textContent : cell(mine[0], "Sector").textContent.trim())
+      + ` · ${mine.length === 1 ? t.one : t.many.replace("{n}", mine.length)}` : t.none;
+    list.replaceChildren(...mine.map(r => {
+      const li = document.createElement("li"), head = document.createElement("p"), deal = document.createElement("p"), src = document.createElement("p");
+      const b = document.createElement("b"); b.textContent = cell(r, inv ? "Company" : "Investor").textContent;
+      head.append(b, ` · ${cell(r, "Kind").textContent.trim()} · ${cell(r, "Status").textContent}`);
+      deal.textContent = cell(r, "Deal").textContent;
+      src.className = "src"; src.append(t.sources, ...[...cell(r, "Sources").querySelectorAll("a")].map(a => a.cloneNode(true)));
+      li.append(head, deal, src); return li;
+    }));
+    panel.hidden = false;
+  };
+  nodes.forEach(n => {
+    n.addEventListener("pointerenter", () => highlight(n));
+    n.addEventListener("pointerleave", () => highlight(selected));
+    n.addEventListener("focus", () => highlight(n));
+    n.addEventListener("blur", () => highlight(selected));
+    n.addEventListener("click", () => select(selected === n ? null : n));
+    n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(selected === n ? null : n); } });
+  });
+  const close = () => { const back = selected; select(null); if (back) back.focus(); };
+  panel.querySelector(".dialog-close").addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && selected) close(); });
+})();
+</script>

@@ -1,8 +1,11 @@
 ---
 // "Home / … / This page" above a page's title, plus the same trail as structured data for search results.
 import { breadcrumbs, jsonLd } from "../data/seo";
+import { langOf } from "../i18n/lang";
+import { translator } from "../i18n/ui";
 interface Props { here: string; trail?: { href: string; label: string }[] }
 const { here, trail = [] } = Astro.props;
+const lang = langOf(Astro.url);
 ---
-<div class="crumbs"><a href="./">Home</a> / {trail.map(c => <Fragment><a href={c.href}>{c.label}</a> / </Fragment>)}{here}</div>
-<script is:inline type="application/ld+json" set:html={jsonLd(breadcrumbs(trail, here))} />
+<div class="crumbs"><a href="./">{translator(lang)("Home")}</a> / {trail.map(c => <Fragment><a href={c.href}>{c.label}</a> / </Fragment>)}{here}</div>
+<script is:inline type="application/ld+json" set:html={jsonLd(breadcrumbs(trail, here, lang))} />
