@@ -11,47 +11,57 @@
   {
    "id": "space",
    "name": "Satellite and space",
+   "name_fr": "Satellites et espace",
    "color": "#2a78d6"
   },
   {
    "id": "defence",
    "name": "Defence, dual-use and wildfire",
+   "name_fr": "Défense, double usage et feux de forêt",
    "color": "#eb6834"
   },
   {
    "id": "ai",
    "name": "AI",
+   "name_fr": "IA",
    "color": "#1baf7a"
   }
  ],
  "regions": [
   {
    "id": "us",
-   "name": "United States"
+   "name": "United States",
+   "name_fr": "États-Unis"
   },
   {
    "id": "uk",
-   "name": "United Kingdom"
+   "name": "United Kingdom",
+   "name_fr": "Royaume-Uni"
   },
   {
    "id": "eu",
-   "name": "Europe"
+   "name": "Europe",
+   "name_fr": "Europe"
   },
   {
    "id": "kr",
-   "name": "South Korea"
+   "name": "South Korea",
+   "name_fr": "Corée du Sud"
   },
   {
    "id": "jp",
-   "name": "Japan"
+   "name": "Japan",
+   "name_fr": "Japon"
   },
   {
    "id": "gulf",
-   "name": "Gulf states"
+   "name": "Gulf states",
+   "name_fr": "États du Golfe"
   },
   {
    "id": "multi",
-   "name": "NATO vehicles"
+   "name": "NATO vehicles",
+   "name_fr": "Fonds de l’OTAN"
   }
  ],
  "companies": [
@@ -60,105 +70,120 @@
    "name": "Kepler Communications",
    "city": "Toronto",
    "sector": "space",
-   "what": "optical data relay, compute in orbit"
+   "what": "optical data relay, compute in orbit",
+   "what_fr": "relais de données optique, calcul en orbite"
   },
   {
    "id": "ghgsat",
    "name": "GHGSat",
    "city": "Montréal",
    "sector": "space",
-   "what": "emissions monitoring satellites"
+   "what": "emissions monitoring satellites",
+   "what_fr": "satellites de surveillance des émissions"
   },
   {
    "id": "northstar",
    "name": "NorthStar Earth & Space",
    "city": "Montréal",
    "sector": "space",
-   "what": "space situational awareness"
+   "what": "space situational awareness",
+   "what_fr": "connaissance de la situation spatiale"
   },
   {
    "id": "wyvern",
    "name": "Wyvern",
    "city": "Edmonton",
    "sector": "space",
-   "what": "hyperspectral imaging"
+   "what": "hyperspectral imaging",
+   "what_fr": "imagerie hyperspectrale"
   },
   {
    "id": "mda",
    "name": "MDA Space",
    "city": "Brampton",
    "sector": "space",
-   "what": "satellites and space robotics"
+   "what": "satellites and space robotics",
+   "what_fr": "satellites et robotique spatiale"
   },
   {
    "id": "telesat",
    "name": "Telesat",
    "city": "Ottawa",
    "sector": "space",
-   "what": "Lightspeed LEO network"
+   "what": "Lightspeed LEO network",
+   "what_fr": "réseau Lightspeed en orbite basse"
   },
   {
    "id": "mls",
    "name": "Maritime Launch Services",
    "city": "Nova Scotia",
    "sector": "space",
-   "what": "commercial spaceport"
+   "what": "commercial spaceport",
+   "what_fr": "port spatial commercial"
   },
   {
    "id": "reaction",
    "name": "Reaction Dynamics",
    "city": "Longueuil",
    "sector": "space",
-   "what": "launch vehicles"
+   "what": "launch vehicles",
+   "what_fr": "lanceurs"
   },
   {
    "id": "dominion",
    "name": "Dominion Dynamics",
    "city": "Ottawa",
    "sector": "defence",
-   "what": "Arctic and space defence systems"
+   "what": "Arctic and space defence systems",
+   "what_fr": "systèmes de défense arctiques et spatiaux"
   },
   {
    "id": "fireswarm",
    "name": "FireSwarm Solutions",
    "city": "",
    "sector": "defence",
-   "what": "heavy-lift wildfire drones"
+   "what": "heavy-lift wildfire drones",
+   "what_fr": "drones lourds contre les feux de forêt"
   },
   {
    "id": "bombardier",
    "name": "Bombardier",
    "city": "Montréal",
    "sector": "defence",
-   "what": "Global 6500, the GlobalEye airframe"
+   "what": "Global 6500, the GlobalEye airframe",
+   "what_fr": "Global 6500, la cellule du GlobalEye"
   },
   {
    "id": "pvlabs",
    "name": "PV Labs",
    "city": "",
    "sector": "defence",
-   "what": "EO/IR imaging sensors"
+   "what": "EO/IR imaging sensors",
+   "what_fr": "capteurs d’imagerie EO/IR"
   },
   {
    "id": "cohere",
    "name": "Cohere",
    "city": "Toronto",
    "sector": "ai",
-   "what": "enterprise and sovereign AI"
+   "what": "enterprise and sovereign AI",
+   "what_fr": "IA d’entreprise et souveraine"
   },
   {
    "id": "waabi",
    "name": "Waabi",
    "city": "Toronto",
    "sector": "ai",
-   "what": "autonomous trucking"
+   "what": "autonomous trucking",
+   "what_fr": "camionnage autonome"
   },
   {
    "id": "tenstorrent",
    "name": "Tenstorrent",
    "city": "",
    "sector": "ai",
-   "what": "AI chips"
+   "what": "AI chips",
+   "what_fr": "puces d’IA"
   }
  ],
  "investors": [
@@ -857,6 +882,7 @@
    "company": "kepler",
    "kind": "equity",
    "label": "Led US$92M Series C (2023); investor since the seed round",
+   "label_fr": "A mené la série C de 92 M$ US (2023); investisseur depuis la ronde d’amorçage",
    "status": "active"
   },
   {
@@ -864,6 +890,7 @@
    "company": "ghgsat",
    "kind": "equity",
    "label": "Series B (2020 to 2021)",
+   "label_fr": "Série B (2020 à 2021)",
    "status": "active"
   },
   {
@@ -871,6 +898,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Returning investor, Series E (2026)",
+   "label_fr": "Investisseur existant, série E (2026)",
    "status": "active"
   },
   {
@@ -878,6 +906,7 @@
    "company": "waabi",
    "kind": "equity",
    "label": "Series C (2026)",
+   "label_fr": "Série C (2026)",
    "status": "active"
   },
   {
@@ -885,6 +914,7 @@
    "company": "kepler",
    "kind": "equity",
    "label": "Led Series A (2018); joined Series C",
+   "label_fr": "A mené la série A (2018); a participé à la série C",
    "status": "active"
   },
   {
@@ -892,6 +922,7 @@
    "company": "wyvern",
    "kind": "equity",
    "label": "Led US$6M round (2024)",
+   "label_fr": "A mené une ronde de 6 M$ US (2024)",
    "status": "active"
   },
   {
@@ -899,6 +930,7 @@
    "company": "wyvern",
    "kind": "equity",
    "label": "Led US$7M seed-plus (2022)",
+   "label_fr": "A mené une ronde d’amorçage élargie de 7 M$ US (2022)",
    "status": "active"
   },
   {
@@ -906,6 +938,7 @@
    "company": "wyvern",
    "kind": "equity",
    "label": "Winter 2022 batch",
+   "label_fr": "Cohorte de l’hiver 2022",
    "status": "active"
   },
   {
@@ -913,6 +946,7 @@
    "company": "kepler",
    "kind": "equity",
    "label": "Series C (2023)",
+   "label_fr": "Série C (2023)",
    "status": "active"
   },
   {
@@ -920,6 +954,7 @@
    "company": "kepler",
    "kind": "equity",
    "label": "Led Series B (2021); joined Series C",
+   "label_fr": "A mené la série B (2021); a participé à la série C",
    "status": "active"
   },
   {
@@ -927,6 +962,7 @@
    "company": "northstar",
    "kind": "equity",
    "label": "Led US$35M Series C (2023)",
+   "label_fr": "A mené la série C de 35 M$ US (2023)",
    "status": "active"
   },
   {
@@ -934,6 +970,7 @@
    "company": "wyvern",
    "kind": "equity",
    "label": "Led seed (2021)",
+   "label_fr": "A mené la ronde d’amorçage (2021)",
    "status": "active"
   },
   {
@@ -941,6 +978,7 @@
    "company": "dominion",
    "kind": "equity",
    "label": "Seed and Series A (2026)",
+   "label_fr": "Amorçage et série A (2026)",
    "status": "active"
   },
   {
@@ -948,6 +986,7 @@
    "company": "dominion",
    "kind": "equity",
    "label": "Series A (2026)",
+   "label_fr": "Série A (2026)",
    "status": "active"
   },
   {
@@ -955,6 +994,7 @@
    "company": "waabi",
    "kind": "equity",
    "label": "Co-led US$750M Series C (2026)",
+   "label_fr": "A codirigé la série C de 750 M$ US (2026)",
    "status": "active"
   },
   {
@@ -962,6 +1002,7 @@
    "company": "waabi",
    "kind": "equity",
    "label": "Co-led US$750M Series C (2026)",
+   "label_fr": "A codirigé la série C de 750 M$ US (2026)",
    "status": "active"
   },
   {
@@ -969,6 +1010,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Series D (2024); returned in 2025",
+   "label_fr": "Série D (2024); de retour en 2025",
    "status": "active"
   },
   {
@@ -976,6 +1018,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Returning investor (2025)",
+   "label_fr": "Investisseur existant (2025)",
    "status": "active"
   },
   {
@@ -983,6 +1026,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Series D (2024)",
+   "label_fr": "Série D (2024)",
    "status": "active"
   },
   {
@@ -990,6 +1034,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "Series D (2024)",
+   "label_fr": "Série D (2024)",
    "status": "active"
   },
   {
@@ -997,6 +1042,7 @@
    "company": "ghgsat",
    "kind": "equity",
    "label": "Led Series A2 (2018); Series B and C1",
+   "label_fr": "A mené la série A2 (2018); séries B et C1",
    "status": "active"
   },
   {
@@ -1004,6 +1050,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "New investor, Series E (2026)",
+   "label_fr": "Nouvel investisseur, série E (2026)",
    "status": "active"
   },
   {
@@ -1011,6 +1058,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "Series D (2024)",
+   "label_fr": "Série D (2024)",
    "status": "active"
   },
   {
@@ -1018,6 +1066,7 @@
    "company": "dominion",
    "kind": "equity",
    "label": "Series A (2026)",
+   "label_fr": "Série A (2026)",
    "status": "active"
   },
   {
@@ -1025,6 +1074,7 @@
    "company": "northstar",
    "kind": "equity",
    "label": "Co-investor from 2021; Series C (2023)",
+   "label_fr": "Co-investisseur depuis 2021; série C (2023)",
    "status": "active"
   },
   {
@@ -1032,6 +1082,7 @@
    "company": "northstar",
    "kind": "equity",
    "label": "Series C (2023)",
+   "label_fr": "Série C (2023)",
    "status": "active"
   },
   {
@@ -1039,6 +1090,7 @@
    "company": "fireswarm",
    "kind": "partnership",
    "label": "Offset (ITB) investment (May 2026)",
+   "label_fr": "Investissement lié aux retombées industrielles et technologiques (RIT) (mai 2026)",
    "status": "active"
   },
   {
@@ -1046,6 +1098,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Leads Series E; €500M committed (2026)",
+   "label_fr": "Mène la série E; 500 M€ engagés (2026)",
    "status": "active"
   },
   {
@@ -1053,6 +1106,7 @@
    "company": "kepler",
    "kind": "equity",
    "label": "Strategic investor, Series A (2018)",
+   "label_fr": "Investisseur stratégique, série A (2018)",
    "status": "active"
   },
   {
@@ -1060,6 +1114,7 @@
    "company": "northstar",
    "kind": "equity",
    "label": "Earlier rounds",
+   "label_fr": "Rondes antérieures",
    "status": "active"
   },
   {
@@ -1067,6 +1122,7 @@
    "company": "mls",
    "kind": "partnership",
    "label": "US$112.5M, 10-year launch-complex contract (2026)",
+   "label_fr": "Contrat de 10 ans pour un complexe de lancement, 112,5 M$ US (2026)",
    "status": "active"
   },
   {
@@ -1074,6 +1130,7 @@
    "company": "bombardier",
    "kind": "partnership",
    "label": "GlobalEye on the Global 6500 (preferred supplier, May 2026)",
+   "label_fr": "GlobalEye sur le Global 6500 (fournisseur privilégié, mai 2026)",
    "status": "active"
   },
   {
@@ -1081,6 +1138,7 @@
    "company": "telesat",
    "kind": "partnership",
    "label": "MOU on K-LEO and Lightspeed terminals (Jan 2026)",
+   "label_fr": "Protocole d’entente sur K-LEO et les terminaux Lightspeed (janv. 2026)",
    "status": "active"
   },
   {
@@ -1088,6 +1146,7 @@
    "company": "mda",
    "kind": "partnership",
    "label": "MOU on K-LEO satellites (Jan 2026)",
+   "label_fr": "Protocole d’entente sur les satellites K-LEO (janv. 2026)",
    "status": "active"
   },
   {
@@ -1095,6 +1154,7 @@
    "company": "cohere",
    "kind": "partnership",
    "label": "MOU on marine AI (Jan 2026)",
+   "label_fr": "Protocole d’entente sur l’IA maritime (janv. 2026)",
    "status": "active"
   },
   {
@@ -1102,6 +1162,7 @@
    "company": "pvlabs",
    "kind": "partnership",
    "label": "MOU on EO/IR sensors (Jan 2026)",
+   "label_fr": "Protocole d’entente sur les capteurs EO/IR (janv. 2026)",
    "status": "active"
   },
   {
@@ -1109,6 +1170,7 @@
    "company": "mls",
    "kind": "partnership",
    "label": "MOU on launch (reported May 2026)",
+   "label_fr": "Protocole d’entente sur le lancement (annoncé en mai 2026)",
    "status": "active"
   },
   {
@@ -1116,6 +1178,7 @@
    "company": "reaction",
    "kind": "partnership",
    "label": "MOU on a venture investment platform (2026)",
+   "label_fr": "Protocole d’entente sur une plateforme d’investissement en capital de risque (2026)",
    "status": "active"
   },
   {
@@ -1123,6 +1186,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "Co-led US$693M Series D (2024)",
+   "label_fr": "A codirigé la série D de 693 M$ US (2024)",
    "status": "active"
   },
   {
@@ -1130,6 +1194,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "Co-led Series D (2024)",
+   "label_fr": "A codirigé la série D (2024)",
    "status": "active"
   },
   {
@@ -1137,6 +1202,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "US$50M in 2023; Series D (2024)",
+   "label_fr": "50 M$ US en 2023; série D (2024)",
    "status": "active"
   },
   {
@@ -1144,6 +1210,7 @@
    "company": "tenstorrent",
    "kind": "equity",
    "label": "Series D (2024)",
+   "label_fr": "Série D (2024)",
    "status": "active"
   },
   {
@@ -1151,6 +1218,7 @@
    "company": "ghgsat",
    "kind": "equity",
    "label": "Series C1 (2023)",
+   "label_fr": "Série C1 (2023)",
    "status": "active"
   },
   {
@@ -1158,6 +1226,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Series D (2024)",
+   "label_fr": "Série D (2024)",
    "status": "active"
   },
   {
@@ -1165,6 +1234,7 @@
    "company": "cohere",
    "kind": "equity",
    "label": "Returning investor, Series E (2026)",
+   "label_fr": "Investisseur existant, série E (2026)",
    "status": "active"
   },
   {
@@ -1172,6 +1242,7 @@
    "company": "waabi",
    "kind": "equity",
    "label": "Series C (2026), through a subsidiary",
+   "label_fr": "Série C (2026), par l’intermédiaire d’une filiale",
    "status": "active"
   },
   {
@@ -1179,6 +1250,7 @@
    "company": "fireswarm",
    "kind": "partnership",
    "label": "2026 Challenge Programme",
+   "label_fr": "Programme de défis 2026",
    "status": "active"
   },
   {
@@ -1186,6 +1258,7 @@
    "company": "northstar",
    "kind": "partnership",
    "label": "Accelerator programme (Dec 2025)",
+   "label_fr": "Programme d’accélération (déc. 2025)",
    "status": "active"
   },
   {
@@ -1193,6 +1266,7 @@
    "company": "mls",
    "kind": "partnership",
    "label": "Through portfolio company Isar Aerospace",
+   "label_fr": "Par l’intermédiaire d’Isar Aerospace, une entreprise de son portefeuille",
    "status": "active"
   }
  ],
@@ -1200,7 +1274,8 @@
   {
    "date": "2026-11-23",
    "quarter": "2026-Q4",
-   "summary": "First release: 42 investors and partners, 49 links, 15 companies."
+   "summary": "First release: 42 investors and partners, 49 links, 15 companies.",
+   "summary_fr": "Première version : 42 investisseurs et partenaires, 49 liens, 15 entreprises."
   }
  ]
 }

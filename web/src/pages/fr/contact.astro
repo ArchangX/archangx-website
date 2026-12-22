@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import MailForm from "../../components/MailForm.astro";
+const topics = [
+  ["Commandite", "Forfaits, kiosques, prix du hackathon · transmis à Parjam"],
+  ["Partenariat ou projet pilote", "Agences, exploitants, recherche, applications sur Metatron Guardian · transmis à Shahin"],
+  ["Développeurs et hackathon", "Créer une application pour Metatron Guardian"],
+  ["Médias", "Entrevues et accréditations · transmis à Gabrielle"],
+  ["Laissez-passer", "Billets, reçus, changements de nom · transmis à Ali"],
+];
+---
+<Base title={"Nous joindre — ArchangX"} description={"Écrivez à ArchangX au sujet des commandites, des partenariats et projets pilotes, du hackathon, des médias et des laissez-passer du Sommet."} path="contact.html" nav="contact.html">
+<div class="wrap page-hero">
+  <Crumbs here="Nous joindre" />
+  <h1>Parlez à <span class="flame-text">une vraie personne.</span></h1>
+  <p>Choisissez un sujet et votre message ira au bon membre de l’équipe. Nous répondons dans un délai de 2 jours ouvrables.</p>
+</div>
+<section class="block night">
+  <div class="wrap idea">
+    <fieldset class="topics"><legend class="eyebrow">1 · Votre sujet</legend>
+      {topics.map(([name, text], i) => <label><input type="radio" name="topic" form="contact-form" value={name} checked={i === 0}><span><b>{name}</b><small>{text}</small></span></label>)}</fieldset>
+    <MailForm id="contact-form" subject="Message" button="Ouvrir dans mon courriel">
+      <span class="eyebrow">2 · Votre message</span>
+      <label>Nom<input name="name" required autocomplete="name"></label>
+      <label>Organisation<input name="org" autocomplete="organization"></label>
+      <label class="full">Message<textarea name="message" required></textarea></label>
+    </MailForm>
+  </div>
+</section>
+</Base>

@@ -46,6 +46,19 @@ it("charges the city's own tax, the group price or the promo code, and never tak
   for (const [params] of create.mock.calls) expect(params).not.toHaveProperty("allow_promotion_codes");
 });
 
+it("sends a French buyer to Stripe's page in French and back to the French site", async () => {
+  const payments = stripePayments(loadConfig({ STRIPE_SECRET_KEY: "sk_test_fake", SITE_URL: "https://site.example" }));
+  const create = vi.spyOn(payments.stripe.checkout.sessions, "create").mockResolvedValue({ id: "cs_1", url: "https://checkout.stripe.com/x" } as never);
+  const order = { id: "o", tierId: "pass-montreal", quantity: 1, buyer: { email: "a@co.ca" } } as Order;
+  const line = { price: { id: "p", product: "prod", amount: 1000, currency: "cad" }, city: "montreal" as const, quantity: 1 };
+  await payments.createCheckout({ ...order, lang: "fr" }, [line]);
+  await payments.createCheckout(order, [line]);
+  expect(create.mock.calls[0][0]).toMatchObject({ locale: "fr-CA", success_url: "https://site.example/fr/summit-2027.html?order=o#register",
+    cancel_url: "https://site.example/fr/summit-2027.html?checkout=cancelled#register" });
+  expect(create.mock.calls[1][0]).toMatchObject({ success_url: "https://site.example/summit-2027.html?order=o#register" });
+  expect(create.mock.calls[1][0]).not.toHaveProperty("locale");
+});
+
 it("reads a promo code with its limits, and ignores one kept for a customer or no longer valid", async () => {
   const payments = stripePayments(loadConfig({ STRIPE_SECRET_KEY: "sk_test_fake" }));
   const coupon = { id: "c", valid: true, percent_off: 10, amount_off: null, currency: null, max_redemptions: null, applies_to: { products: ["prod_t"] } };

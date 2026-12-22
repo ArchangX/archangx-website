@@ -6,7 +6,8 @@
 // back from Stripe, loses nothing. The API checks everything again.
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { emailProblem, getTier, groupDiscounts, groupPercent, lessPercent } from "../../../api/src/tiers";
-import { api, ApiError, money, type TierView } from "../lib/api";
+import { api, ApiError, money as moneyIn, type TierView } from "../lib/api";
+import { useTexts } from "../i18n/react";
 
 interface Person { name: string; email: string; organization: string; role: string }
 export interface Draft {
@@ -19,7 +20,7 @@ export interface Draft {
 type Errors = Record<string, string>;
 
 const KEY = "ms27-purchase";
-const EVENING = ["No", "Yes", "Yes, with family"];
+const EVENING = ["No", "Yes", "Yes, with family"] as const; // sent to the API in English
 const LINKEDIN = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i;
 const PHONE = /^[0-9 +.()/-]{7,25}$/;
 const empty = (): Draft => ({ tierId: "", qty: 1, attending: null, role: "", others: [], proof: "", code: "", linkedin: "", days: [], evening: "No", notes: "", buyer: { name: "", email: "", phone: "", organization: "" } });
@@ -45,7 +46,7 @@ const attendeesOf = (d: Draft): Person[] => [
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const maxQty = (t: TierView) => Math.min(t.maxPerOrder, t.remaining ?? t.maxPerOrder);
 
-/** What is missing or wrong on one step; empty when the buyer can go on. */
+/** What is missing or wrong on one step, in English (shown through err()); empty when the buyer can go on. */
 function check(step: string, d: Draft, tier: TierView | undefined): Errors {
   const e: Errors = {};
   const need = (k: string, v: string, text: string) => { if (!v.trim()) e[k] = text; };
@@ -87,11 +88,12 @@ const bad = (e: Errors) => Object.keys(e).length > 0;
 export const citiesOf = (tiers: TierView[]) => [...new Map(tiers.map(t => [t.city, t.cityName]))];
 
 function Field({ id, label, error, hint, ...input }: { id: string; label: string; error?: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const { err } = useTexts();
   return (
     <div className={"buy-field" + (error ? " bad" : "")}>
       <label htmlFor={id}>{label}</label>
       <input id={id} aria-invalid={!!error} aria-describedby={error || hint ? id + "-note" : undefined} {...input} />
-      {(error || hint) && <p id={id + "-note"} className={error ? "buy-error" : "buy-hint"}>{error || hint}</p>}
+      {(error || hint) && <p id={id + "-note"} className={error ? "buy-error" : "buy-hint"}>{err(error) || hint}</p>}
     </div>
   );
 }
@@ -108,11 +110,13 @@ function FullScreen({ label, onClose, children }: { label: string; onClose: () =
   return <dialog ref={ref} className="buy" aria-label={label}>{children}</dialog>;
 }
 const closeDialog = (e: { currentTarget: HTMLElement }) => e.currentTarget.closest("dialog")?.close();
-const CloseButton = () => <button type="button" className="buy-x" aria-label="Close" onClick={closeDialog}>×</button>;
+const CloseButton = () => <button type="button" className="buy-x" aria-label={useTexts().tr("Close")} onClick={closeDialog}>×</button>;
 
 /** `city` is shown first; the buyer can switch when `tiers` has passes for both. `onSent`: a free pass was applied for. */
 export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose, onSent }: { tiers: TierView[]; city: string; tierId: string | null; cancelled: boolean;
   onClose: () => void; onSent: (d: Draft, number: string) => void }) {
+  const { lang, tr, err } = useTexts();
+  const money = (cents: number, currency: string) => moneyIn(cents, currency, lang);
   const tierOf = (d: Draft) => tiers.find(t => t.id === d.tierId);
   const [d, setD] = useState<Draft>(() => {
     const kept = loadDraft() ?? empty();
@@ -189,7 +193,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
         onSent(d, r.number);
         return;
       }
-      const r = await api<{ url: string }>("/checkout", { method: "POST", json: { tierId: d.tierId, quantity: d.qty, buyer: d.buyer, proof: d.proof, code: promo?.code, attendees: attendeesOf(d) } });
+      const r = await api<{ url: string }>("/checkout", { method: "POST", json: { tierId: d.tierId, quantity: d.qty, buyer: d.buyer, proof: d.proof, code: promo?.code, attendees: attendeesOf(d), lang } });
       location.assign(r.url);
     } catch (e) { setProblem((e as ApiError).message); setBusy(false); }
   }
@@ -197,21 +201,21 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
   // a promo code replaces the group discount: the API accepts it only when it saves more
   const percent = apply || promo ? 0 : groupPercent(d.qty), full = (tier?.price?.amount ?? 0) * d.qty;
   const saved = promo ? promo.saved : tier?.price ? full - lessPercent(tier.price.amount, percent) * d.qty : 0;
-  const total = apply ? "Free" : tier?.price ? money(full - saved, tier.price.currency) : null;
+  const total = apply ? tr("Free") : tier?.price ? money(full - saved, tier.price.currency) : null;
   const nextGroup = groupDiscounts.find(g => g.min > d.qty);
   const first = d.buyer.name.trim().split(/\s+/)[0];
 
   let body: ReactNode;
   if (step === "pass") body = (
     <>
-      <h2 tabIndex={-1}>Choose your pass</h2>
-      {citiesOf(tiers).length > 1 && <div className="city-tabs" role="group" aria-label="City">
+      <h2 tabIndex={-1}>{tr("Choose your pass")}</h2>
+      {citiesOf(tiers).length > 1 && <div className="city-tabs" role="group" aria-label={tr("City")}>
         {citiesOf(tiers).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={city === id} className={city === id ? "on" : ""}
             onClick={() => { setCity(id); if (tier?.city !== id) change({ tierId: "" }); }}>{label}</button>
         ))}
       </div>}
-      <fieldset className="buy-passes"><legend className="sr-only">Pass</legend>
+      <fieldset className="buy-passes"><legend className="sr-only">{tr("Pass")}</legend>
         {tiers.filter(t => t.city === city).map(t => {
           const gone = t.remaining === 0;
           return (
@@ -219,66 +223,66 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
               <input type="radio" name="tier" value={t.id} checked={d.tierId === t.id} disabled={gone}
                 onChange={() => { change({ tierId: t.id, qty: Math.max(1, Math.min(d.qty, maxQty(t))) }); }} />
               <span><b>{t.name}</b><small>{t.summary.split(". ")[0].replace(/\.$/, "")}</small></span>
-              <span className="buy-price"><b>{gone ? (isFree(t) ? "Full" : "Sold out") : isFree(t) ? "Free" : t.price ? money(t.price.amount, t.price.currency) : t.displayPrice}</b>
-                {!gone && isFree(t) && t.review && <small>By application</small>}
+              <span className="buy-price"><b>{gone ? (isFree(t) ? tr("Full") : tr("Sold out")) : isFree(t) ? tr("Free") : t.price ? money(t.price.amount, t.price.currency) : t.displayPrice}</b>
+                {!gone && isFree(t) && t.review && <small>{tr("By application")}</small>}
                 {!gone && !isFree(t) && t.priceNote && <small>{t.priceNote.split(",")[0]}</small>}</span>
             </label>
           );
         })}
       </fieldset>
       {!apply && <div className="buy-qty">
-        <span id="buy-qty-label">How many passes?</span>
+        <span id="buy-qty-label">{tr("How many passes?")}</span>
         <div role="group" aria-labelledby="buy-qty-label">
-          <button type="button" aria-label="One less" disabled={d.qty <= 1} onClick={() => { change({ qty: d.qty - 1 }); }}>−</button>
+          <button type="button" aria-label={tr("One less")} disabled={d.qty <= 1} onClick={() => { change({ qty: d.qty - 1 }); }}>−</button>
           <output aria-live="polite">{d.qty}</output>
-          <button type="button" aria-label="One more" disabled={!tier || d.qty >= maxQty(tier)} onClick={() => { change({ qty: d.qty + 1 }); }}>+</button>
+          <button type="button" aria-label={tr("One more")} disabled={!tier || d.qty >= maxQty(tier)} onClick={() => { change({ qty: d.qty + 1 }); }}>+</button>
         </div>
       </div>}
-      {!apply && tier && <p className="buy-hint" aria-live="polite">{percent > 0 && `Group discount: ${percent}% off. `}
-        {nextGroup && maxQty(tier) >= nextGroup.min && `${percent ? "Buy" : "Group discount: buy"} ${nextGroup.min} or more and save ${nextGroup.percentOff}%.`}</p>}
-      {tier?.review && <p className="buy-hint">{apply ? "We review each application and reply by email." : "We check that you qualify for this price after you pay, and refund you in full if you don’t."}</p>}
-      <p className="buy-error buy-slot" role="alert">{errors.tier}</p>
+      {!apply && tier && <p className="buy-hint" aria-live="polite">{percent > 0 && `${tr("Group discount: {n}% off.", { n: percent })} `}
+        {nextGroup && maxQty(tier) >= nextGroup.min && tr(percent ? "Buy {n} or more and save {p}%." : "Group discount: buy {n} or more and save {p}%.", { n: nextGroup.min, p: nextGroup.percentOff })}</p>}
+      {tier?.review && <p className="buy-hint">{tr(apply ? "We review each application and reply by email." : "We check that you qualify for this price after you pay, and refund you in full if you don’t.")}</p>}
+      <p className="buy-error buy-slot" role="alert">{err(errors.tier)}</p>
     </>
   );
   else if (step === "name") body = (
     <>
-      <h2 tabIndex={-1}>What’s your name?</h2>
-      <Field id="buy-name" label="Full name" data-first autoComplete="name" maxLength={120} error={errors.name} {...buyer("name")} />
+      <h2 tabIndex={-1}>{tr("What’s your name?")}</h2>
+      <Field id="buy-name" label={tr("Full name")} data-first autoComplete="name" maxLength={120} error={errors.name} {...buyer("name")} />
     </>
   );
   else if (step === "contact") body = (
     <>
-      <h2 tabIndex={-1}>{first ? `Nice to meet you, ${first}.` : "Nice to meet you."} How can we reach you?</h2>
-      <Field id="buy-email" label="Work or university email" type="email" data-first autoComplete="email" maxLength={254}
-        hint={(apply ? "We reply to this address." : "Your receipt goes here.") + " Personal addresses such as Gmail are not accepted."} error={errors.email} {...buyer("email")} />
-      <Field id="buy-phone" label="Phone number" type="tel" autoComplete="tel" maxLength={25} placeholder="+1 416 555 0123" error={errors.phone} {...buyer("phone")} />
+      <h2 tabIndex={-1}>{first ? tr("Nice to meet you, {name}. How can we reach you?", { name: first }) : tr("Nice to meet you. How can we reach you?")}</h2>
+      <Field id="buy-email" label={tr("Work or university email")} type="email" data-first autoComplete="email" maxLength={254}
+        hint={`${tr(apply ? "We reply to this address." : "Your receipt goes here.")} ${tr("Personal addresses such as Gmail are not accepted.")}`} error={errors.email} {...buyer("email")} />
+      <Field id="buy-phone" label={tr("Phone number")} type="tel" autoComplete="tel" maxLength={25} placeholder="+1 416 555 0123" error={errors.phone} {...buyer("phone")} />
     </>
   );
   else if (step === "attending") body = (
     <>
-      <h2 tabIndex={-1}>{d.qty === 1 ? "Is this pass for you?" : "Is one of these passes for you?"}</h2>
+      <h2 tabIndex={-1}>{tr(d.qty === 1 ? "Is this pass for you?" : "Is one of these passes for you?")}</h2>
       <div className="buy-choices">
         {([[true, "Yes, I’m attending"], [false, d.qty === 1 ? "No, it’s for someone else" : "No, they’re all for others"]] as const).map(([v, label]) => (
-          <button key={label} type="button" aria-pressed={d.attending === v} onClick={() => next(change({ attending: v }))}>{label}<span aria-hidden="true">→</span></button>
+          <button key={label} type="button" aria-pressed={d.attending === v} onClick={() => next(change({ attending: v }))}>{tr(label)}<span aria-hidden="true">→</span></button>
         ))}
       </div>
-      {errors.attending && <p className="buy-error" role="alert">{errors.attending}</p>}
+      {errors.attending && <p className="buy-error" role="alert">{err(errors.attending)}</p>}
     </>
   );
   else if (step === "work") body = (
     <>
-      <h2 tabIndex={-1}>Where do you work or study?</h2>
-      <Field id="buy-org" label="Organization" data-first autoComplete="organization" maxLength={160} error={errors.organization} {...buyer("organization")} />
-      {(d.attending || apply) && <Field id="buy-role" label="Job title or role" autoComplete="organization-title" maxLength={120} hint={tier?.online ? undefined : "Printed on your badge."}
+      <h2 tabIndex={-1}>{tr("Where do you work or study?")}</h2>
+      <Field id="buy-org" label={tr("Organization")} data-first autoComplete="organization" maxLength={160} error={errors.organization} {...buyer("organization")} />
+      {(d.attending || apply) && <Field id="buy-role" label={tr("Job title or role")} autoComplete="organization-title" maxLength={120} hint={tier?.online ? undefined : tr("Printed on your badge.")}
         error={errors.role} value={d.role} onChange={e => { change({ role: e.target.value }); }} />}
-      {apply && <Field id="buy-linkedin" label="LinkedIn profile (optional)" autoComplete="url" maxLength={200} placeholder="linkedin.com/in/your-name"
+      {apply && <Field id="buy-linkedin" label={tr("LinkedIn profile (optional)")} autoComplete="url" maxLength={200} placeholder="linkedin.com/in/your-name"
         error={errors.linkedin} value={d.linkedin} onChange={e => { change({ linkedin: e.target.value }); }} />}
     </>
   );
   else if (step === "days" && tier) body = (
     <>
-      <h2 tabIndex={-1}>What will you join?</h2>
-      <fieldset className="buy-passes"><legend className="sr-only">Days</legend>
+      <h2 tabIndex={-1}>{tr("What will you join?")}</h2>
+      <fieldset className="buy-passes"><legend className="sr-only">{tr("Days")}</legend>
         {tier.days.map((x, i) => (
           <label key={x.id} className="buy-pass">
             <input type="checkbox" data-first={i === 0 ? "" : undefined} checked={d.days.includes(x.id)}
@@ -287,15 +291,15 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
           </label>
         ))}
       </fieldset>
-      {errors.days && <p className="buy-error" role="alert">{errors.days}</p>}
+      {errors.days && <p className="buy-error" role="alert">{err(errors.days)}</p>}
       {!tier.online && <div className="buy-field">
-        <span id="buy-evening" className="buy-label">Evening celebration</span>
+        <span id="buy-evening" className="buy-label">{tr("Evening celebration")}</span>
         <div className="city-tabs" role="group" aria-labelledby="buy-evening">
-          {EVENING.map(x => <button key={x} type="button" aria-pressed={d.evening === x} className={d.evening === x ? "on" : ""} onClick={() => { change({ evening: x }); }}>{x}</button>)}
+          {EVENING.map(x => <button key={x} type="button" aria-pressed={d.evening === x} className={d.evening === x ? "on" : ""} onClick={() => { change({ evening: x }); }}>{tr(x)}</button>)}
         </div>
       </div>}
       <div className="buy-field">
-        <label htmlFor="buy-notes">{tier.online ? "Interests or accessibility needs (optional)" : "Interests, accessibility or dietary needs (optional)"}</label>
+        <label htmlFor="buy-notes">{tr(tier.online ? "Interests or accessibility needs (optional)" : "Interests, accessibility or dietary needs (optional)")}</label>
         <textarea id="buy-notes" rows={2} maxLength={1000} value={d.notes} onChange={e => { change({ notes: e.target.value }); }} />
       </div>
     </>
@@ -307,79 +311,78 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     } });
     body = (
       <>
-        <h2 tabIndex={-1}>{n === 1 ? (d.attending ? "Who’s coming with you?" : "Who is the pass for?") : `Guest ${i + 1} of ${n}`}</h2>
-        <p>We email them their own ticket with a QR code.</p>
-        <Field id="buy-g-name" label="Full name" data-first autoComplete="off" maxLength={120} error={errors.name} {...set("name")} />
-        <Field id="buy-g-email" label="Work or university email" type="email" autoComplete="off" maxLength={254} error={errors.email} {...set("email")} />
+        <h2 tabIndex={-1}>{n === 1 ? tr(d.attending ? "Who’s coming with you?" : "Who is the pass for?") : tr("Guest {i} of {n}", { i: i + 1, n })}</h2>
+        <p>{tr("We email them their own ticket with a QR code.")}</p>
+        <Field id="buy-g-name" label={tr("Full name")} data-first autoComplete="off" maxLength={120} error={errors.name} {...set("name")} />
+        <Field id="buy-g-email" label={tr("Work or university email")} type="email" autoComplete="off" maxLength={254} error={errors.email} {...set("email")} />
         <div className="buy-two">
-          <Field id="buy-g-org" label="Organization" autoComplete="off" maxLength={160} error={errors.organization} {...set("organization")} />
-          <Field id="buy-g-role" label="Job title or role" autoComplete="off" maxLength={120} error={errors.role} {...set("role")} />
+          <Field id="buy-g-org" label={tr("Organization")} autoComplete="off" maxLength={160} error={errors.organization} {...set("organization")} />
+          <Field id="buy-g-role" label={tr("Job title or role")} autoComplete="off" maxLength={120} error={errors.role} {...set("role")} />
         </div>
       </>
     );
   } else if (step === "proof") body = (
     <>
-      <h2 tabIndex={-1}>{apply ? "Tell us about you" : "Help us confirm your price"}</h2>
-      <p>{tier?.proof}.{!apply && d.qty > 1 && " Please answer for everyone on this order."}</p>
+      <h2 tabIndex={-1}>{tr(apply ? "Tell us about you" : "Help us confirm your price")}</h2>
+      <p>{tier?.proof}.{!apply && d.qty > 1 && ` ${tr("Please answer for everyone on this order.")}`}</p>
       <div className={"buy-field" + (errors.proof ? " bad" : "")}>
-        <label htmlFor="buy-proof">Your answer</label>
+        <label htmlFor="buy-proof">{tr("Your answer")}</label>
         <textarea id="buy-proof" data-first rows={4} maxLength={600} aria-invalid={!!errors.proof} aria-describedby="buy-proof-note"
           value={d.proof} onChange={e => { change({ proof: e.target.value }); }} />
-        <p id="buy-proof-note" className={errors.proof ? "buy-error" : "buy-hint"}>{errors.proof || (apply ? "We read this when we review your application." : "We check this before we send the tickets. If you don’t qualify, we refund you in full.")}</p>
+        <p id="buy-proof-note" className={errors.proof ? "buy-error" : "buy-hint"}>{err(errors.proof) || tr(apply ? "We read this when we review your application." : "We check this before we send the tickets. If you don’t qualify, we refund you in full.")}</p>
       </div>
     </>
   );
   else body = (
     <>
-      <h2 tabIndex={-1}>Everything right?</h2>
-      {cancelled && !problem && <p className="buy-note" role="status">You haven’t paid, and nothing was charged. Your details are still here.</p>}
+      <h2 tabIndex={-1}>{tr("Everything right?")}</h2>
+      {cancelled && !problem && <p className="buy-note" role="status">{tr("You haven’t paid, and nothing was charged. Your details are still here.")}</p>}
       <dl className="buy-review">
-        <div><dt>Pass</dt><dd><b>{tier?.name}</b>{!apply && ` × ${d.qty}`}<br /><span>{tier?.dates}</span></dd>
-          <button type="button" onClick={() => go("pass")}>Edit<span className="sr-only"> pass</span></button></div>
-        <div><dt>{apply ? "You" : "Receipt to"}</dt><dd><b>{d.buyer.name}</b><br /><span>{d.buyer.email} · {d.buyer.phone}</span></dd>
-          <button type="button" onClick={() => go("name")}>Edit<span className="sr-only"> your details</span></button></div>
+        <div><dt>{tr("Pass")}</dt><dd><b>{tier?.name}</b>{!apply && ` × ${d.qty}`}<br /><span>{tier?.dates}</span></dd>
+          <button type="button" onClick={() => go("pass")}>{tr("Edit")}<span className="sr-only"> {tr("pass")}</span></button></div>
+        <div><dt>{tr(apply ? "You" : "Receipt to")}</dt><dd><b>{d.buyer.name}</b><br /><span>{d.buyer.email} · {d.buyer.phone}</span></dd>
+          <button type="button" onClick={() => go("name")}>{tr("Edit")}<span className="sr-only"> {tr("your details")}</span></button></div>
         {apply && tier && <>
-          <div><dt>Work</dt><dd><b>{d.role}</b><br /><span>{d.buyer.organization}{d.linkedin.trim() && ` · ${d.linkedin.trim()}`}</span></dd>
-            <button type="button" onClick={() => go("work")}>Edit<span className="sr-only"> your work</span></button></div>
-          <div><dt>Joining</dt><dd><b>{daysOf(d, tier).map(x => x.label).join(", ")}</b><br />
-            <span>{[!tier.online && `Evening celebration: ${d.evening.toLowerCase()}`, d.notes.trim()].filter(Boolean).join(" · ")}</span></dd>
-            <button type="button" onClick={() => go("days")}>Edit<span className="sr-only"> your days</span></button></div>
+          <div><dt>{tr("Work")}</dt><dd><b>{d.role}</b><br /><span>{d.buyer.organization}{d.linkedin.trim() && ` · ${d.linkedin.trim()}`}</span></dd>
+            <button type="button" onClick={() => go("work")}>{tr("Edit")}<span className="sr-only"> {tr("your work")}</span></button></div>
+          <div><dt>{tr("Joining")}</dt><dd><b>{daysOf(d, tier).map(x => x.label).join(", ")}</b><br />
+            <span>{[!tier.online && tr("Evening celebration: {answer}", { answer: tr(EVENING.find(x => x === d.evening) ?? "No").toLowerCase() }), d.notes.trim()].filter(Boolean).join(" · ")}</span></dd>
+            <button type="button" onClick={() => go("days")}>{tr("Edit")}<span className="sr-only"> {tr("your days")}</span></button></div>
         </>}
         {!apply && attendeesOf(d).map((p, i) => (
-          <div key={i}><dt>{d.qty === 1 ? "Attendee" : `Attendee ${i + 1}`}</dt><dd><b>{p.name}</b><br /><span>{p.email} · {p.role}, {p.organization}</span></dd>
-            <button type="button" onClick={() => go(d.attending ? (i === 0 ? "work" : `guest-${i - 1}`) : `guest-${i}`)}>Edit<span className="sr-only"> attendee {i + 1}</span></button></div>
+          <div key={i}><dt>{d.qty === 1 ? tr("Attendee") : tr("Attendee {n}", { n: i + 1 })}</dt><dd><b>{p.name}</b><br /><span>{p.email} · {p.role}, {p.organization}</span></dd>
+            <button type="button" onClick={() => go(d.attending ? (i === 0 ? "work" : `guest-${i - 1}`) : `guest-${i}`)}>{tr("Edit")}<span className="sr-only"> {tr("attendee {n}", { n: i + 1 })}</span></button></div>
         ))}
-        {tier?.proof && <div><dt>Your answer</dt><dd><span>{d.proof}</span></dd>
-          <button type="button" onClick={() => go("proof")}>Edit<span className="sr-only"> your answer</span></button></div>}
-        {percent > 0 && tier?.price && <div><dt>Group</dt><dd><b>{percent}% off for {d.qty} passes</b><br /><span>You save {money(saved, tier.price.currency)}</span></dd></div>}
-        {promo && tier?.price && <div><dt>Promo code</dt><dd><b>{promo.code}</b><br /><span>You save {money(promo.saved, tier.price.currency)}</span></dd>
-          <button type="button" onClick={() => { setPromo(null); change({ code: "" }); }}>Remove<span className="sr-only"> promo code</span></button></div>}
-        {total && <div className="buy-total"><dt>Total</dt><dd><b>{total}</b>{!apply && <> <span>+ tax</span></>}</dd></div>}
+        {tier?.proof && <div><dt>{tr("Your answer")}</dt><dd><span>{d.proof}</span></dd>
+          <button type="button" onClick={() => go("proof")}>{tr("Edit")}<span className="sr-only"> {tr("your answer")}</span></button></div>}
+        {percent > 0 && tier?.price && <div><dt>{tr("Group")}</dt><dd><b>{tr("{p}% off for {n} passes", { p: percent, n: d.qty })}</b><br /><span>{tr("You save {amount}", { amount: money(saved, tier.price.currency) })}</span></dd></div>}
+        {promo && tier?.price && <div><dt>{tr("Promo code")}</dt><dd><b>{promo.code}</b><br /><span>{tr("You save {amount}", { amount: money(promo.saved, tier.price.currency) })}</span></dd>
+          <button type="button" onClick={() => { setPromo(null); change({ code: "" }); }}>{tr("Remove")}<span className="sr-only"> {tr("promo code")}</span></button></div>}
+        {total && <div className="buy-total"><dt>{tr("Total")}</dt><dd><b>{total}</b>{!apply && <> <span>{tr("+ tax")}</span></>}</dd></div>}
       </dl>
       {!apply && !promo && <div className={"buy-field buy-code" + (codeError ? " bad" : "")}>
-        <label htmlFor="buy-code">Promo code (optional)</label>
+        <label htmlFor="buy-code">{tr("Promo code (optional)")}</label>
         <div>
           <input id="buy-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={100} value={codeText} aria-invalid={!!codeError} aria-describedby="buy-code-note"
             onChange={e => { setCodeText(e.target.value); setCodeError(""); }}
             onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (!checking) void applyCode(codeText); } }} />
-          <button className="btn ghost" type="button" disabled={checking || !codeText.trim()} onClick={() => void applyCode(codeText)}>{checking ? "Checking…" : "Apply"}</button>
+          <button className="btn ghost" type="button" disabled={checking || !codeText.trim()} onClick={() => void applyCode(codeText)}>{tr(checking ? "Checking…" : "Apply")}</button>
         </div>
-        <p id="buy-code-note" role="status" className={codeError ? "buy-error" : "buy-hint"}>{codeError || (percent ? "A code replaces the group discount when it saves you more." : "")}</p>
+        <p id="buy-code-note" role="status" className={codeError ? "buy-error" : "buy-hint"}>{err(codeError) || (percent ? tr("A code replaces the group discount when it saves you more.") : "")}</p>
       </div>}
-      {apply ? <p className="buy-hint">{tier?.review ? "We review each application and reply by email." : "We email your ticket right away."} ArchangX stores your details on
-        Google Cloud in Canada and uses them only for this event. <a href="privacy.html" target="_blank">Privacy policy</a></p>
-      : <p className="buy-hint">We hold your {d.qty === 1 ? "seat" : "seats"} for 35 minutes while you pay. Stripe handles
-        the payment; we never see your card number. <a href="privacy.html" target="_blank">Privacy policy</a></p>}
-      {problem && <p className="buy-error" role="alert">{problem}</p>}
+      <p className="buy-hint">{apply ? `${tr(tier?.review ? "We review each application and reply by email." : "We email your ticket right away.")} ${tr("ArchangX stores your details on Google Cloud in Canada and uses them only for this event.")}`
+        : tr(d.qty === 1 ? "We hold your seat for 35 minutes while you pay. Stripe handles the payment; we never see your card number."
+          : "We hold your seats for 35 minutes while you pay. Stripe handles the payment; we never see your card number.")} <a href="privacy.html" target="_blank">{tr("Privacy policy")}</a></p>
+      {problem && <p className="buy-error" role="alert">{err(problem)}</p>}
     </>
   );
 
   return (
-    <FullScreen label="Get Summit passes" onClose={onClose}>
-      <div className="buy-progress" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
+    <FullScreen label={tr("Get Summit passes")} onClose={onClose}>
+      <div className="buy-progress" role="progressbar" aria-label={tr("Progress")} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
         <i style={{ width: `${((at + 1) / steps.length) * 100}%` }} /></div>
       <div className="buy-top">
-        {at > 0 ? <button type="button" className="buy-back" disabled={busy} onClick={() => go(steps[at - 1])}>← Back</button> : <span />}
+        {at > 0 ? <button type="button" className="buy-back" disabled={busy} onClick={() => go(steps[at - 1])}>← {tr("Back")}</button> : <span />}
         <span className="buy-brand">Metatron Summit 2027</span>
         <CloseButton />
       </div>
@@ -387,18 +390,19 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
         <div className="buy-step" key={step}>
           {body}
           {apply && <input type="text" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={e => setHoney(e.target.value)} />}
-          {step !== "attending" && <button className="btn buy-go" type="submit" disabled={busy || checking}>{step !== "review" ? "Continue" : apply ? (busy ? "Sending…" : tier?.review ? "Send application" : "Register") : busy ? "Opening secure payment…" : "Continue to payment"}</button>}
-          {!["attending", "review", "pass", "days", "proof"].includes(step) && <p className="buy-enter" aria-hidden="true">or press <b>Enter ↵</b></p>}
+          {step !== "attending" && <button className="btn buy-go" type="submit" disabled={busy || checking}>{tr(step !== "review" ? "Continue" : apply ? (busy ? "Sending…" : tier?.review ? "Send application" : "Register") : busy ? "Opening secure payment…" : "Continue to payment")}</button>}
+          {!["attending", "review", "pass", "days", "proof"].includes(step) && <p className="buy-enter" aria-hidden="true">{tr("or press")} <b>{tr("Enter ↵")}</b></p>}
         </div>
       </form>
-      {step !== "review" && <div className="buy-sum"><span>{tier ? tier.name + (apply ? "" : ` × ${d.qty}`) : "No pass chosen yet"}</span>{tier && <b>{apply ? "Free" : total ? `${total} + tax` : tier.displayPrice}</b>}</div>}
+      {step !== "review" && <div className="buy-sum"><span>{tier ? tier.name + (apply ? "" : ` × ${d.qty}`) : tr("No pass chosen yet")}</span>{tier && <b>{apply ? tr("Free") : total ? `${total} ${tr("+ tax")}` : tier.displayPrice}</b>}</div>}
     </FullScreen>
   );
 }
 
 /** After Stripe, or once a free pass is applied for (`number`): what happens next. `d` is what this tab remembers, if anything. */
 export function Thanks({ d, tier, number, onClose }: { d: Draft | null; tier: TierView | undefined; number?: string; onClose: () => void }) {
-  const heading = number === undefined ? (d?.attending && !tier?.review ? "You’re in." : "Order received.") : tier?.review ? "Application sent." : "You’re in.";
+  const { tr } = useTexts();
+  const heading = tr(number === undefined ? (d?.attending && !tier?.review ? "You’re in." : "Order received.") : tier?.review ? "Application sent." : "You’re in.");
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
   return (
@@ -408,20 +412,22 @@ export function Thanks({ d, tier, number, onClose }: { d: Draft | null; tier: Ti
       <div className="buy-body">
         <div className="buy-step">
           <span className="buy-tick" aria-hidden="true">✓</span>
-          <h2 ref={title} tabIndex={-1}>{heading} <span className="flame-text">Thank you!</span></h2>
+          <h2 ref={title} tabIndex={-1}>{heading} <span className="flame-text">{tr("Thank you!")}</span></h2>
           {tier && d && <p><b>{tier.name}{number === undefined && ` × ${d.qty}`}</b><br />{tier.cityName}, {tier.dates}</p>}
           {number !== undefined ? <ol className="buy-next">
-            {number && <li><b>Your number</b> is {number}. We have emailed you a confirmation.</li>}
-            {tier?.review && <li><b>We review</b> your application and reply by email{d ? `, to ${d.buyer.email}` : ""}.</li>}
-            <li><b>Your ticket</b> {tier?.review ? "follows by email once you are approved" : "is on its way by email"}, {tier?.online ? "and we send the link to join before the event" : "with a QR code for the door"}.</li>
+            {number && <li><b>{tr("Your number")}</b> {tr("is {number}. We have emailed you a confirmation.", { number })}</li>}
+            {tier?.review && <li><b>{tr("We review")}</b> {d ? tr("your application and reply by email, to {email}.", { email: d.buyer.email }) : tr("your application and reply by email.")}</li>}
+            <li><b>{tr("Your ticket")}</b> {tr(tier?.review
+              ? (tier.online ? "follows by email once you are approved, and we send the link to join before the event." : "follows by email once you are approved, with a QR code for the door.")
+              : (tier?.online ? "is on its way by email, and we send the link to join before the event." : "is on its way by email, with a QR code for the door."))}</li>
           </ol> : <ol className="buy-next">
-            <li><b>Your receipt</b> comes from Stripe{d ? `, to ${d.buyer.email}` : " by email"}.</li>
-            {tier?.review && <li><b>We check</b> that everyone qualifies for this price. If someone doesn’t, we refund their pass in full.</li>}
-            <li><b>Tickets</b> {tier?.review ? "then go" : "go"} to each attendee by email, with a QR code for the door.</li>
-            <li><b>Badge details:</b> each attendee can check their badge and add their days and dietary needs from the link in that email.</li>
+            <li><b>{tr("Your receipt")}</b> {d ? tr("comes from Stripe, to {email}.", { email: d.buyer.email }) : tr("comes from Stripe by email.")}</li>
+            {tier?.review && <li><b>{tr("We check")}</b> {tr("that everyone qualifies for this price. If someone doesn’t, we refund their pass in full.")}</li>}
+            <li><b>{tr("Tickets")}</b> {tr(tier?.review ? "then go to each attendee by email, with a QR code for the door." : "go to each attendee by email, with a QR code for the door.")}</li>
+            <li><b>{tr("Badge details:")}</b> {tr("each attendee can check their badge and add their days and dietary needs from the link in that email.")}</li>
           </ol>}
-          <button className="btn buy-go" type="button" onClick={closeDialog}>Back to the Summit</button>
-          <p className="buy-hint">Nothing after an hour? Check your spam folder, then write to <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>
+          <button className="btn buy-go" type="button" onClick={closeDialog}>{tr("Back to the Summit")}</button>
+          <p className="buy-hint">{tr("Nothing after an hour? Check your spam folder, then write to")} <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>
         </div>
       </div>
     </FullScreen>

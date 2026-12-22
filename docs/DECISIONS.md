@@ -230,3 +230,18 @@ stays, in the same style and linked from the footer. The fonts are served from o
 **Differences from the design files.** Its placeholders are left out (photos, speakers, venues, the founder's note, PDF
 downloads). Forms open the visitor's email app, because there is no service behind them; the newsletter field is left out for the same reason. The city
 pass pages keep their addresses (`summit-2027-toronto.html`). Seat numbers come from `tiers.json`. Claims stay within D8.
+
+## D21. The site in French, next to the English one (2026-12-22)
+
+**Decision.** Every public page has a French twin at the same name under `/fr/`. A link in the header (FR / EN) opens the
+same page in the other language. The language is in the address only: no cookie, and no redirect by browser language.
+Pages are written twice (`web/src/pages/fr/`); what components and forms say is in `web/src/i18n/`. English addresses are unchanged.
+**Why.** Plain static pages, each with its own address that search engines can index, no translation service or script (D4),
+and nothing stored about visitors (as the privacy policy says). A page of text is easier to translate well as a page than as
+hundreds of separate strings.
+**Trade-off.** A change has to be made twice. `tools/check_site.py` compares the two versions of each page (sections, links,
+number of headings and list items) and fails the deploy when they differ; it cannot see a changed sentence.
+A buyer on a French page gets Stripe's page in French and comes back to `/fr/`. Emails, calendar files, badges, share
+images and the admin page are still English. Values sent to the API stay in English, so staff lists are the same for all.
+Firebase's `trailingSlash: false` was removed: `/fr` must become `/fr/` for its relative links to work.
+**Revisit when.** Ticket emails are translated, or a third language is added.

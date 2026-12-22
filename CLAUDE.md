@@ -18,10 +18,13 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
   Phase 0 form; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
+- French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only).
+  Shared texts (nav, forms, error messages): `web/src/i18n/`, and the `fr` fields in `web/src/data/`. Decision D21.
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
-- `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying.
+- `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying; also fails when a page
+  and its French twin differ in sections, links or structure.
 - `tools/fdi_map.py`: validates `web/public/data/fdi-map.json` and generates the map, table and figures in
-  `web/src/pages/fdi-map.astro`; CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's
+  `web/src/pages/fdi-map.astro` and its French twin; CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's
   share images from the built site.
 - `web/search-files.mjs`: writes `sitemap.xml` and `robots.txt` for the live site only; `web/src/data/seo.ts`:
   structured data; `tools/og_images.py` (dev-only): share images. The test site stays hidden: `docs/SEO.md`.
@@ -61,6 +64,10 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
 - **Header and footer come from `web/src/layouts/Base.astro`; the nav from `web/src/data/nav.ts`.** Add or rename a
   page there, once; every page must be in a footer column. A page passes `nav="<page>.html"` to `<Base>` to get `aria-current="page"`. `privacy.html` is in
   the footer only.
+- **Every text change is made in both languages**: the page and its twin in `web/src/pages/fr/`. The build check compares
+  structure, not wording, so a changed sentence is easy to forget. Text used by components goes through `tr("English text")`,
+  with its French in `web/src/i18n/ui.ts` (`npx astro check` fails if it is missing). Canadian French; no-break spaces are
+  added by the build. In `fr/`, assets are `../assets/...`, links between pages stay `contact.html`, and `path` has no `fr/`.
 - A new page: copy an existing `web/src/pages/*.astro`, then set the `<Base>` props (`title`, `description`, `path`
   for the canonical URL, `ogTitle`/`ogDescription`/`ogImage` if different, `nav`), use `<Crumbs>` for the breadcrumbs, add it to `nav.ts` if it belongs
   in the nav, and add it to the page table in `README.md`.

@@ -95,7 +95,7 @@ taken with the user" and remove it here.
 8. **Venues** for Toronto and Montreal. When known, set `venue`, `venueName` and `streetAddress` in `tiers.json`.
 9. **Hackathon: on site only, or online too?** The text says on site only, but its card is still labelled "On site or
    online" (`summit-2027.astro`).
-10. **French pages?** At least the Montreal one.
+10. French pages: done (D21). To do: a French speaker reads them, and the privacy policy is checked legally in French.
 
 **Search engines (SEO.md)**
 11. Which goal comes first: Summit tickets (recommended), investors and partners, or being known for space data centres?
@@ -168,7 +168,7 @@ Every command is in TICKETING.md §3 to §5.
 ### C. Nice to have, later
 - Google Wallet passes for tickets.
 - Waitlist when a tier sells out.
-- A French version of the pages.
+- French ticket emails, calendar files and badges (the pages are in French, these are not; orders record `lang: "fr"`).
 
 ## Run it locally (demo mode: no accounts needed)
 Needs Node 22.23.4 or newer (Astro refuses older versions) and Python 3.

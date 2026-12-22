@@ -26,6 +26,9 @@ Cloud, then to Firebase Hosting. No third-party scripts or fonts on the public p
 | Your ticket (from the ticket email; not in the nav, not indexed) | `web/src/pages/ticket.astro` |
 | Tickets admin (staff; not in the nav, not indexed) | `web/src/pages/admin.astro` |
 
+Every page except the admin one also exists in French, in `web/src/pages/fr/` (for example
+`https://www.archangx.com/fr/contact.html`); the **FR / EN** link in the header switches and stays on the same page.
+
 Documentation: [architecture and diagrams](docs/ARCHITECTURE.md) · [deployment, DNS and HTTPS](docs/DEPLOYMENT.md) ·
 [operations: update, roll back, troubleshoot](docs/OPERATIONS.md) ·
 [tickets: Stripe, Google Cloud setup, deploy](docs/TICKETING.md) · [design decisions](docs/DECISIONS.md) ·

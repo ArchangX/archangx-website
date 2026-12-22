@@ -150,6 +150,7 @@ export class TicketService {
       id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: tier.id, quantity, status: "pending", buyer, attendees,
       items: [{ tierId: tier.id, quantity, product: price.product }], proof, promotionCode: promo?.code ?? null,
       offer: saved ? { name: `Group discount, ${percent}% off`, saved } : null,
+      ...(b.lang === "fr" ? { lang: "fr" as const } : {}),
       currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
     };
     if ((await this.d.store.createPendingOrder(order, id => getTier(id)!.capacity)) === "sold_out") {

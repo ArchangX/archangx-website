@@ -10,7 +10,8 @@ export const searchFiles = site => ({
   hooks: {
     "astro:build:done": async ({ dir, logger }) => {
       const urls = [];
-      for (const f of (await readdir(dir)).filter(f => f.endsWith(".html")).sort()) {
+      const french = (await readdir(new URL("fr/", dir))).map(f => "fr/" + f);
+      for (const f of [...(await readdir(dir)), ...french].filter(f => f.endsWith(".html")).sort()) {
         const html = await readFile(new URL(f, dir), "utf8");
         if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
         const url = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];

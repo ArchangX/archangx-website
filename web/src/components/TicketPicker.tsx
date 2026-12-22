@@ -3,14 +3,19 @@
 // tiers show without JavaScript; the steps need it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import BuyFlow, { citiesOf, clearDraft, loadDraft, Thanks, type Draft } from "./BuyFlow";
-import { dayText } from "../../../api/src/tiers";
+import { day, localTier } from "../i18n/format";
+import type { Lang } from "../i18n/lang";
+import { LangContext } from "../i18n/react";
+import { translator } from "../i18n/ui";
 import { api, type TierView } from "../lib/api";
 import PassCard from "./PassCard";
 import { passCard } from "../data/passes";
 
 /** `city` shows one city's passes only (its own page), without the city tabs. */
-export default function TicketPicker({ initial, city: only }: { initial: TierView[]; city?: string }) {
-  const [tiers, setTiers] = useState(initial);
+export default function TicketPicker({ initial, city: only, lang = "en" }: { initial: TierView[]; city?: string; lang?: Lang }) {
+  const tr = translator(lang);
+  const [fromApi, setTiers] = useState(initial);
+  const tiers = fromApi.map(t => localTier(t, lang));
   const [city, setCity] = useState(only ?? initial[0]?.city ?? "");
   const [buying, setBuying] = useState<{ tierId: string | null; cancelled: boolean } | null>(null);
   const [thanks, setThanks] = useState<{ d: Draft | null; number?: string } | null>(null);
@@ -39,8 +44,8 @@ export default function TicketPicker({ initial, city: only }: { initial: TierVie
   const listed = tiers.filter(t => t.mode !== "closed");
   const shown = listed.filter(t => t.city === city);
   return (
-    <div className="tickets">
-      {!only && <div className="city-tabs" role="tablist" aria-label="City">
+    <LangContext value={lang}><div className="tickets">
+      {!only && <div className="city-tabs" role="tablist" aria-label={tr("City")}>
         {citiesOf(tiers).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={city === id} className={city === id ? "on" : ""} onClick={() => setCity(id)}>{label}</button>
         ))}
@@ -49,18 +54,18 @@ export default function TicketPicker({ initial, city: only }: { initial: TierVie
         {shown.map(t => {
           const soldOut = t.remaining === 0;
           return (
-            <PassCard key={t.id} tier={t}>
-              {t.remaining !== null && t.remaining > 0 && t.remaining <= 20 && <p className="later">Only {t.remaining} left</p>}
+            <PassCard key={t.id} tier={t} lang={lang}>
+              {t.remaining !== null && t.remaining > 0 && t.remaining <= 20 && <p className="later">{tr("Only {n} left", { n: t.remaining })}</p>}
               <button className={`btn${t.popular ? "" : " ghost"}`} type="button" disabled={soldOut || t.mode === "soon"} onClick={() => setBuying({ tierId: t.id, cancelled: false })}>
-                {t.mode === "soon" ? `On sale ${t.salesStart ? dayText(t.salesStart) : "soon"}` : soldOut ? "Sold out" : `Choose ${passCard(t).name}`}
+                {t.mode === "soon" ? (t.salesStart ? tr("On sale {day}", { day: day(t.salesStart, lang) }) : tr("On sale soon")) : soldOut ? tr("Sold out") : tr("Choose {name}", { name: passCard(t, lang).name })}
               </button>
             </PassCard>
           );
         })}
       </div>
-      {!shown.length && <p>Online sales for this Summit have closed. Write to <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>}
+      {!shown.length && <p>{tr("Online sales for this Summit have closed. Write to")} <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>}
       {buying && <BuyFlow tiers={only ? onSale.filter(t => t.city === only) : onSale} city={city} {...buying} onClose={stopBuying} onSent={sent} />}
       {thanks && <Thanks {...thanks} tier={tiers.find(t => t.id === thanks.d?.tierId)} onClose={endThanks} />}
-    </div>
+    </div></LangContext>
   );
 }

@@ -1,0 +1,198 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import SlidesScript from "../../components/SlidesScript.astro";
+import { fromPrice, groupNote, priceOf, ticketsText } from "../../data/tickets.fr";
+import type { PassId } from "../../../../api/src/tiers";
+const both = (pass: PassId) => `${priceOf(pass, "toronto")} à Toronto et ${priceOf(pass, "montreal")} à Montréal`;
+---
+<Base title={"Expositions et démonstrations en direct — ArchangX"} description={"Rencontrez ArchangX : démonstrations en direct de la détection des feux de forêt, de la pile du centre de données spatial et de son jumeau numérique. À venir : Metatron Summit 2027, à Toronto les 21 et 22 juin et à Montréal les 14 et 15 juillet."} path="exhibitions.html" nav="summit-2027.html">
+<div class="wrap page-hero">
+  <Crumbs here="Expositions" />
+  <span class="eyebrow">Expositions</span>
+  <h1>À voir <span class="flame-text">en direct</span></h1>
+  <p>Nos démonstrations montrent côte à côte la détection des feux de forêt, la pile du centre de données et le jumeau numérique. Prochains arrêts : le Metatron Summit 2027 à Toronto, les 21 et 22 juin, et à Montréal, les 14 et 15 juillet.</p>
+</div>
+
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">À venir · Toronto, 21 et 22 juin · Montréal, 14 et 15 juillet 2027</span>
+      <h2>Metatron Summit 2027 : des centres de données <span class="flame-text">en orbite</span></h2>
+      <p>Deux jours sur Metatron, la pile de protocoles d’ArchangX pour les centres de données en orbite, et sur la mission de détection des feux de forêt qui la met à l’épreuve : une exposition et une conférence, puis, le lendemain, un hackathon et des ateliers sur le jumeau numérique. Le Sommet a lieu deux fois, à Toronto en juin et à Montréal en juillet, avec le même programme.</p>
+      <p>Toutes les tables rondes sont organisées et animées par ArchangX. Chacune a une animatrice ou un animateur d’ArchangX qui pose les questions; les conférenciers invités sont nommés ici à mesure qu’ils confirment.</p>
+      <p>{ticketsText()}</p>
+      <div class="actions"><a class="btn" href="tickets.html">Obtenir des billets</a><a class="btn ghost" href="#programme">Voir le programme</a></div>
+    </div>
+    <dl class="glance">
+      <div><dt>Toronto</dt><dd><b>Lundi 21 juin :</b> exposition et conférence, avec la conférence d’ouverture, dix tables rondes, des causeries et le hall d’exposition<br><b>Mardi 22 juin :</b> hackathon avec les agents Metatron sur le jumeau numérique, et ateliers sur la pile Metatron</dd></div>
+      <div><dt>Montréal</dt><dd><b>Mercredi 14 juillet :</b> exposition et conférence, même programme<br><b>Jeudi 15 juillet :</b> hackathon avec les agents Metatron sur le jumeau numérique, et ateliers sur la pile Metatron</dd></div>
+      <div><dt>Où</dt><dd>Toronto et Montréal, lieux à confirmer</dd></div>
+      <div><dt>Billets</dt><dd>À partir de {fromPrice()}, taxes en sus; <a href="#tickets">voir les trois laissez-passer</a></dd></div>
+      <div><dt>Contact</dt><dd><a href="mailto:contact@archangx.com">contact@archangx.com</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="block night">
+  <div class="wrap showcase">
+    <div class="head"><span class="eyebrow">L’architecture</span><h2>SDC-IO : connecter un centre de données en orbite</h2>
+      <p>Deux vues de SDC-IO, la passerelle et la pile de protocoles qui relient le centre de données spatial Metatron aux satellites, aux réseaux 5G et au sol. Balayez ou utilisez les flèches; ouvrez un schéma pour le voir en grand. Les schémas sont en anglais.</p></div>
+    <div class="slides" aria-roledescription="carrousel" aria-label="Schémas d’architecture SDC-IO">
+      <div class="slides-track" tabindex="0">
+        <figure class="slide" role="group" aria-roledescription="diapositive" aria-label="1 sur 2">
+          <a href="../assets/sdc-io-architecture.jpg"><img src="../assets/sdc-io-architecture.jpg" width="1023" height="576"
+            alt="Schéma d’architecture SDC-IO : le centre de données spatial Metatron relié à des constellations en orbite basse, à des réseaux non terrestres 5G et 6G et à des liaisons optiques intersatellites; sa passerelle embarquée; une pile de protocoles en couches, de la radio physique (L2) aux applications (L7); trois classes de trafic; et l’intégration au sol par un cœur 5G, une passerelle au sol et un nuage souverain."></a>
+          <figcaption><b>Connectivité multiréseau et multiprotocole.</b> La passerelle embarquée du centre de données spatial Metatron et sa pile de protocoles en couches, de la 5G NR-NTN et des liaisons optiques intersatellites jusqu’aux alertes de feux de forêt et au jumeau numérique, avec trois classes de trafic, de critique à reportable.</figcaption>
+        </figure>
+        <figure class="slide" role="group" aria-roledescription="diapositive" aria-label="2 sur 2">
+          <a href="../assets/sdc-io-ground-segment.jpg"><img src="../assets/sdc-io-ground-segment.jpg" width="1023" height="576" loading="lazy"
+            alt="Schéma d’architecture SDC-IO de bout en bout : liaisons directes du centre de données spatial Metatron vers une station d’atterrissement et un centre de données terrestre; un segment sol composé d’un cœur 5G, d’une station d’atterrissement, d’une passerelle au sol, d’un centre de données terrestre et d’un nuage souverain; et la chaîne d’alerte précoce des feux de forêt, de la détection thermique à l’intervention d’urgence, en passant par l’inférence d’IA en orbite et une alerte signée."></a>
+          <figcaption><b>De bout en bout, avec le segment sol.</b> Des liaisons directes du centre de données spatial vers les stations d’atterrissement et les centres de données terrestres, la passerelle au sol, le cœur 5G et le nuage souverain, et la chaîne d’alerte précoce des feux de forêt, de la détection thermique à l’intervention d’urgence.</figcaption>
+        </figure>
+      </div>
+      <div class="slides-nav" hidden>
+        <button type="button" data-prev aria-label="Schéma précédent">‹</button>
+        <div class="slides-dots"><button type="button" aria-label="Afficher le schéma 1"></button><button type="button" aria-label="Afficher le schéma 2"></button></div>
+        <button type="button" data-next aria-label="Schéma suivant">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="programme">
+  <div class="wrap two">
+    <div class="head sticky"><span class="eyebrow">Jour 1 · Toronto, lundi 21 juin · Montréal, mercredi 14 juillet</span><h2>Exposition et conférence</h2>
+      <p>Une conférence d’ouverture avec démonstration en direct, dix tables rondes et des causeries, avec le hall d’exposition ouvert toute la journée. Les deux villes suivent le même programme aux mêmes heures locales (heure de l’Est).</p></div>
+    <ol class="timeline">
+      <li><time datetime="08:00">8 h</time><div><span class="when">Ouverture des portes</span><h3>Inscription et café</h3>
+        <p>Le hall d’exposition ouvre.</p></div></li>
+      <li><time datetime="08:45">8 h 45</time><div><h3>Bienvenue et reconnaissance du territoire</h3>
+        <p>À Toronto, le 21 juin est la Journée nationale des peuples autochtones. Mot d’ouverture d’une personne autochtone invitée, chef de file de l’intendance du feu, au sujet des communautés qui vivent en première ligne des feux de forêt.</p></div></li>
+      <li><time datetime="09:00">9 h</time><div><span class="when">Conférence d’ouverture · 9 h–9 h 40</span><h3>Metatron, une pile de protocoles pour les centres de données en orbite</h3>
+        <p>Shahin Vakilinia, ArchangX. Démonstration en direct sur le <a href="digital-twin.html">jumeau numérique</a> : un feu se déclare, le satellite le détecte, l’alerte de 149 octets atteint le sol en environ une minute et demie, et les agents expliquent chaque étape.</p></div></li>
+      <li><time datetime="09:45">9 h 45</time><div><span class="when">Table ronde 1 · 9 h 45–10 h 25</span><h3><a href="#panels">Des qubits en orbite</a></h3></div></li>
+      <li><time datetime="10:30">10 h 30</time><div><span class="when">Table ronde 2 · 10 h 30–11 h 10</span><h3><a href="#panels">De la météo spatiale à la souveraineté</a></h3></div></li>
+      <li><span></span><div><span class="when">11 h 10–11 h 25</span><h3>Pause et séance d’affiches</h3></div></li>
+      <li><time datetime="11:25">11 h 25</time><div><span class="when">Table ronde 3 · 11 h 25–12 h 05</span><h3><a href="#panels">Les plateformes de données en orbite</a></h3></div></li>
+      <li><time datetime="12:10">12 h 10</time><div><span class="when">Table ronde 4 · 12 h 10–12 h 50</span><h3><a href="#panels">Énergie, chaleur et silicium</a></h3></div></li>
+      <li><span></span><div><span class="when">12 h 50–13 h 45</span><h3>Repas du midi et causerie</h3>
+        <p>Les causeries sont des séances plus courtes avec une entreprise chacune, sur l’informatique spatiale, l’IA en périphérie, l’infonuagique et la connectivité par satellite. Partenaires à annoncer.</p></div></li>
+      <li><time datetime="13:45">13 h 45</time><div><span class="when">Table ronde 5 · 13 h 45–14 h 25</span><h3><a href="#panels">Macro-agents et compétences</a></h3></div></li>
+      <li><time datetime="14:30">14 h 30</time><div><span class="when">Table ronde 6 · 14 h 30–15 h 10</span><h3><a href="#panels">Après Kubernetes</a></h3></div></li>
+      <li><span></span><div><span class="when">15 h 10–15 h 25</span><h3>Pause et causerie</h3></div></li>
+      <li><time datetime="15:25">15 h 25</time><div><span class="when">Table ronde 7 · 15 h 25–16 h 05</span><h3><a href="#panels">Souveraineté de l’IA, 6G et réseaux auto-organisés</a></h3></div></li>
+      <li><time datetime="16:10">16 h 10</time><div><span class="when">Table ronde 8 · 16 h 10–16 h 50</span><h3><a href="#panels">Le feu, de la foudre à la guerre</a></h3></div></li>
+      <li><time datetime="16:55">16 h 55</time><div><span class="when">Table ronde 9 · 16 h 55–17 h 35</span><h3><a href="#panels">Approvisionnement : aérospatiale et centres de données au Canada</a></h3></div></li>
+      <li><time datetime="17:40">17 h 40</time><div><span class="when">Table ronde 10 · 17 h 40–18 h 20</span><h3><a href="#panels">Le capital de risque en aérospatiale</a></h3></div></li>
+      <li><time datetime="18:20">18 h 20</time><div><span class="when">Clôture · 18 h 20–18 h 40</span><h3>Zéro feu de forêt 2030</h3></div></li>
+      <li><time datetime="19:00">19 h</time><div><h3>Soirée festive</h3><p>Les familles sont les bienvenues.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="panels">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Dix tables rondes</span><h2>Organisées et animées par ArchangX</h2>
+      <p>Chaque table ronde a une animatrice ou un animateur d’ArchangX qui pose les questions. Les conférenciers invités de l’industrie, du gouvernement et de la recherche sont nommés une fois leur présence confirmée.</p></div>
+    <div class="cards wide">
+      <div class="card"><span class="tag">Table ronde 1 · 9 h 45–10 h 25</span><h3>Des qubits en orbite</h3><span class="sub">L’informatique quantique pour les centres de données spatiaux</span>
+        <p>Là où le quantique aide, et là où il n’aide pas. Notre propre évaluation par les pairs nous a appris que, pour des constellations de moins d’environ 50 satellites, les solveurs classiques (MILP/ALNS) résolvent la réaffectation des tâches en quelques millisecondes. La vraie question est donc de savoir quand le recuit quantique ou les machines à portes commencent à l’emporter, et comment une file de tâches quantiques s’intègre à une plateforme orbitale de données. Aussi : la cryptographie post-quantique (ML-DSA, FN-DSA, ML-KEM) sur du matériel dont les clés racines ne pourront jamais être remplacées, et la distribution quantique de clés par liaisons optiques intersatellites.</p></div>
+      <div class="card"><span class="tag">Table ronde 2 · 10 h 30–11 h 10</span><h3>De la météo spatiale à la souveraineté</h3><span class="sub">Risque et résilience</span>
+        <p>Le registre des risques d’un centre de données orbital : tempêtes géomagnétiques et « ouragans spatiaux », rayonnement et corruption silencieuse des données, débris et conjonctions, lancement et installation, et risque réglementaire, comme la résidence des données lors d’un réacheminement en pleine tempête. Pertes simulées par Monte-Carlo, défaillances de cause commune, assurance, et qui paie.</p></div>
+      <div class="card"><span class="tag">Table ronde 3 · 11 h 25–12 h 05</span><h3>Les plateformes de données en orbite</h3><span class="sub">De Kafka au lakehouse</span>
+        <p>Les éléments d’une plateforme de données qui doit fonctionner quand le réseau ne fonctionne pas : diffusion d’événements (Kafka, Pulsar, MQTT en périphérie), passerelle tolérante aux délais (BPv7 avec prise en charge), tables de lakehouse (Apache Iceberg, Parquet, Zarr), catalogues (STAC, CRDT), niveaux de cache, gouvernance et traçabilité. Quelles conceptions des chefs de file du marché survivent à l’orbite, et quelles hypothèses ne tiennent plus.</p></div>
+      <div class="card"><span class="tag">Table ronde 4 · 12 h 10–12 h 50</span><h3>Énergie, chaleur et silicium</h3><span class="sub">L’infrastructure du calcul en orbite</span>
+        <p>Les couches matérielles : GPU et TPU tolérants au rayonnement, bus à courant continu haute tension et conversion à semi-conducteurs (SiC, GaN), tampons thermiques à changement de phase et radiateurs, terminaux optiques. Chaque point de rendement de conversion se compte en kilogrammes de radiateur. Ce qu’apprennent les centres de données d’IA terrestres (800 V CC, refroidissement liquide, transformateurs à semi-conducteurs) et que l’espace peut emprunter.</p></div>
+      <div class="card"><span class="tag">Table ronde 5 · 13 h 45–14 h 25</span><h3>Macro-agents et compétences</h3><span class="sub">Une IA agentique qui exploite des infrastructures</span>
+        <p>Comment quelques personnes peuvent exploiter des centaines de satellites : des macro-agents par couche, des micro-agents avec des modèles figés et des listes d’autorisation MCP, des compétences déterministes, un contrôle statistique de fidélité et un gardien indépendant. Pourquoi les agents doivent observer et recommander, jamais commander, et comment la vérification systématique s’applique aux agents eux-mêmes.</p></div>
+      <div class="card"><span class="tag">Table ronde 6 · 14 h 30–15 h 10</span><h3>Après Kubernetes</h3><span class="sub">Orchestrer des grappes qui se déconnectent</span>
+        <p>Kubernetes suppose un plan de contrôle toujours accessible. L’orbite n’en offre pas. Environnements d’exécution WebAssembly, unikernels, K3s et KubeEdge, ordonnanceurs tenant compte des réseaux tolérants aux délais, placement selon l’énergie et la chaleur, et GitOps quand votre grappe est hors de contact pendant une heure.</p></div>
+      <div class="card"><span class="tag">Table ronde 7 · 15 h 25–16 h 05</span><h3>Souveraineté de l’IA, 6G et réseaux auto-organisés</h3>
+        <p>Qui contrôle les données, les modèles et le réseau quand le calcul passe en orbite. Cœurs de réseau souverains au sol, classes de résidence, réseaux non terrestres de la version 21 du 3GPP, hébergement de services à bord et réseaux auto-organisés qui se réparent autour d’une liaison perdue. Comprend le plan de connectivité de Metatron, canadien d’abord : cœur au sol et premières liaisons de connexion vers des centres de données canadiens, à commencer par la Saskatchewan (centrale, à faible latence de la ceinture boréale des feux, énergie et terrains à bas coût), avec des niveaux de service réservés aux télécommunicateurs et aux entreprises de médias du Canada.</p></div>
+      <div class="card"><span class="tag">Table ronde 8 · 16 h 10–16 h 50</span><h3>Le feu, de la foudre à la guerre</h3><span class="sub">La détection pour le Canada et le monde</span>
+        <p>L’application qui met la pile à l’épreuve : détection embarquée des feux de forêt, alerte précoce dans le Nord et indice mondial des feux avec un objectif de zéro feu hors de contrôle. Thème de clôture : un feu que l’on voit ne peut pas être caché; l’observabilité du feu comme contribution à la paix.</p></div>
+      <div class="card"><span class="tag">Table ronde 9 · 16 h 55–17 h 35</span><h3>Approvisionnement : aérospatiale et centres de données au Canada</h3>
+        <p>Comment les agences, les maîtres d’œuvre, les exploitants et les jeunes entreprises achètent et vendent de la capacité spatiale et de centre de données au Canada. Approvisionnement souverain, qualification des fournisseurs de matériel de qualité spatiale, Politique des retombées industrielles et technologiques (RIT), et comment les centres de données canadiens peuvent devenir clients du calcul en orbite. Ce qu’il faut à une jeune entreprise canadienne pour décrocher son premier contrat public ou de maître d’œuvre.</p></div>
+      <div class="card"><span class="tag">Table ronde 10 · 17 h 40–18 h 20</span><h3>Le capital de risque en aérospatiale</h3>
+        <p>Ce que la prochaine vague d’entreprises spatiales canadiennes attend des investisseurs. Le 30 novembre 2026, Kepler Communications, de Toronto, a conclu une série D de 615 millions de dollars canadiens menée par Georgian, avec la participation de la Banque de l’infrastructure du Canada, d’Exportation et développement Canada et de la Banque de développement du Canada. Ce que cette ronde signifie pour le secteur : ce que recherchent les investisseurs, comment les capitaux publics et privés travaillent ensemble, et comment les fondateurs peuvent bâtir au Canada et croître à l’échelle mondiale. Pour le contexte : notre <a href="fdi-map.html">carte des IDE</a>, qui montre qui, à l’étranger, soutient l’espace, les technologies de défense et l’IA du Canada.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="hall">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Toute la journée · Hall d’exposition</span><h2>Démonstrations en direct</h2>
+      <p>Le jumeau numérique, les kiosques des partenaires et une séance d’affiches pour les articles de recherche et les travaux d’étudiants. Au stand d’ArchangX :</p></div>
+    <div class="cards">
+      <div class="card"><span class="tag">Démo</span><h3>Reprise d’une détection de feu</h3><p>Des anomalies thermiques notées et géolocalisées, du premier signal à l’alerte.</p></div>
+      <div class="card"><span class="tag">Démo</span><h3>Scénarios du jumeau numérique</h3><p>Modifiez un radiateur, une liaison ou une charge de travail et regardez réagir tout le centre de données orbital.</p></div>
+      <div class="card"><span class="tag">Démo</span><h3>La pile, de bout en bout</h3><p>Comment les données vont du capteur à leur propriétaire, et où chaque décision est prise.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="hackathon">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Jour 2 · Toronto, mardi 22 juin · Montréal, jeudi 15 juillet</span><h2>Hackathon : créer avec les agents Metatron</h2>
+      <p>Les équipes travaillent sur le jumeau numérique du centre de données spatial Metatron avec les agents d’IA de Metatron, dans deux défis à relever ensemble ou séparément. Dépanner : nous injectons des pannes, et vous utilisez les agents pour trouver la cause première, l’expliquer et proposer une correction sûre. Créer : développez une application qui fonctionne sur le centre de données Metatron.</p>
+      <p>Ouvert à toute personne munie d’un laissez-passer, sur place à Toronto ou à Montréal, en équipes d’une à cinq personnes. Des prix pour les équipes gagnantes de chaque défi, plus un prix du public. Détails des prix à annoncer. <a href="summit-2027.html#hackathon">Détails du hackathon</a>.</p>
+      <div class="models">
+        <div class="model"><b>Détection des feux</b><span>le trouver en premier</span></div>
+        <div class="model"><b>Répartition de l’énergie</b><span>énergie et chaleur</span></div>
+        <div class="model"><b>Exploitation agentique</b><span>des agents qui expliquent</span></div>
+        <div class="model"><b>Plateforme de données</b><span>quand les liaisons tombent</span></div>
+        <div class="model"><b>Sécurité</b><span>vérification systématique en orbite</span></div>
+      </div>
+    </div>
+    <ol class="timeline">
+      <li><time datetime="08:30">8 h 30</time><div><h3>Accueil</h3></div></li>
+      <li><time datetime="09:00">9 h</time><div><h3>Lancement et présentation des volets</h3></div></li>
+      <li><time datetime="09:30">9 h 30</time><div><h3>Début du hackathon</h3></div></li>
+      <li><time datetime="12:30">12 h 30</time><div><h3>Repas du midi</h3></div></li>
+      <li><time datetime="13:00">13 h</time><div><h3>Rencontres avec les mentors</h3></div></li>
+      <li><time datetime="16:00">16 h</time><div><h3>Fin des dépôts</h3></div></li>
+      <li><time datetime="16:15">16 h 15</time><div><h3>Démonstrations des équipes</h3></div></li>
+      <li><time datetime="17:30">17 h 30</time><div><h3>Évaluation et prix</h3></div></li>
+      <li><time datetime="18:00">18 h</time><div><h3>Clôture</h3></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="workshops">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Jour 2 · Toronto, mardi 22 juin · Montréal, jeudi 15 juillet</span><h2>Ateliers : la pile Metatron, couche par couche</h2>
+      <p>Six ateliers en parallèle du hackathon. Chacun prend une partie de la <a href="technology-stack.html">pile Metatron</a>, de l’orbite et de l’énergie jusqu’aux données, à l’IA et aux agents, et l’explore sur le jumeau numérique. Pour les équipes du hackathon et pour toute personne qui veut aller plus loin que les tables rondes. Heures, salles et animateurs à annoncer. <a href="summit-2027.html#workshops">Détails des ateliers</a>.</p></div>
+    <div class="cards wide">
+      <div class="card"><span class="tag">Atelier 1 · L01–L05</span><h3>Orbite, structures, énergie et chaleur</h3><p>La base physique : le site et l’environnement orbital, les structures et les bâtis, la conversion et la distribution de l’énergie, sa production et son stockage, et le refroidissement. <a href="technology-stack.html#band1">Les couches</a>.</p></div>
+      <div class="card"><span class="tag">Atelier 2 · L06–L08</span><h3>Matériel de calcul, de stockage et de réseau</h3><p>Le matériel à l’intérieur du centre de données : le calcul, le stockage et la matrice réseau qui les relie. <a href="technology-stack.html#band3">Les couches</a>.</p></div>
+      <div class="card"><span class="tag">Atelier 3 · L09–L13</span><h3>Liaisons, protocoles et plateforme</h3><p>Comment les satellites se connectent et exécutent des logiciels : radio, liaisons optiques et spectre; protocoles, routage et transport; micrologiciels, systèmes d’exploitation et virtualisation; services de plateforme; observabilité et exploitation. <a href="technology-stack.html#band4">Les couches</a>.</p></div>
+      <div class="card"><span class="tag">Atelier 4 · L14–L16</span><h3>Plateforme de données</h3><p>Ingestion et diffusion en continu; stockage, lakehouse et mise en cache; gouvernance, catalogue et qualité des données. <a href="technology-stack.html#band5">Les couches</a>.</p></div>
+      <div class="card"><span class="tag">Atelier 5 · L17–L21</span><h3>IA, agents et applications</h3><p>Modèles d’IA et perception, MLOps et cycle de vie des modèles, IA agentique et assurance, API et intégration, et les applications que les gens utilisent. <a href="technology-stack.html#band6">Les couches</a>.</p></div>
+      <div class="card"><span class="tag">Atelier 6 · Toutes les couches</span><h3>Les sept plans</h3><p>Ce qui traverse toutes les couches : sécurité et vérification systématique, souveraineté et gouvernance des données, réglementation et conformité, risque et résilience, jumeau numérique et simulation, exploitation des missions et des services, et gouvernance du programme et de l’ingénierie. <a href="technology-stack.html#planes">Les plans</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tickets">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Billets</span><h2>Pour qui</h2>
+      <p>Les taxes sont en sus, et tous les laissez-passer comprennent le hackathon du jour 2. {groupNote}Utilisez un courriel professionnel ou universitaire; les adresses personnelles ne sont pas acceptées. Voir <a href="summit-2027.html#register">tous les laissez-passer</a>.</p></div>
+    <div class="cards">
+      <div class="card"><span class="tag">Discovery</span><h3>Étudiants et professionnels</h3><p>Les conférences principales, le hall d’exposition et la démonstration en direct le jour 1, et le hackathon du jour 2 : {both("discovery")}.</p></div>
+      <div class="card"><span class="tag">Explorer</span><h3>Industrie et délégations</h3><p>Les deux jours, avec les dix tables rondes, les ateliers, le repas du midi et la soirée festive : {both("explorer")}. Les commanditaires obtiennent un espace d’exposition : <a href="sponsor.html">voir les forfaits</a>.</p></div>
+      <div class="card"><span class="tag">Pioneer</span><h3>Dirigeants</h3><p>Tout ce que comprend le laissez-passer Explorer, plus la réception et le salon VIP, un souper privé avec le chef de la direction et des rencontres individuelles : {both("pioneer")}.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block night">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Inscription</span><h2>Rejoignez-nous à Toronto ou à Montréal</h2>
+      <p>Inscrivez-vous au Metatron Summit 2027 avec votre courriel professionnel ou universitaire. Pour organiser plutôt une démonstration privée, <a href="contact.html">écrivez-nous</a>.</p></div>
+    <div class="actions center"><a class="btn" href="tickets.html">Obtenir des billets</a><a class="btn ghost" href="summit-2027.html">Page du Sommet</a></div>
+  </div>
+</section>
+<Fragment slot="end">
+<SlidesScript />
+</Fragment>
+</Base>

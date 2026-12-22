@@ -1,0 +1,63 @@
+---
+// fr/summit-2027-toronto.html and fr/summit-2027-montreal.html: see ../summit-2027-[city].astro.
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Route from "../../components/Route.astro";
+import SummitTickets from "../../components/SummitTickets.astro";
+import { apiEnabled } from "../../lib/api";
+import { tierViews } from "../../data/tickets";
+import { buildDate, groupText, notYetOnSale, priceOf, salesOpenText, ticketsText } from "../../data/tickets.fr";
+import { jsonLd, organization, SITE, summitEvent } from "../../data/seo";
+import { cityDates, localTier, priceName, weekday } from "../../i18n/format";
+import { cities, currentPrice, event, tiers, type CityId } from "../../../../api/src/tiers";
+
+export const getStaticPaths = () => Object.keys(cities).map(city => ({ params: { city } }));
+
+const id = Astro.params.city as CityId;
+const c = cities[id];
+const other = (Object.keys(cities) as CityId[]).find(x => x !== id)!;
+const now = buildDate();
+const step = currentPrice(tiers.find(t => t.city === id && t.pass === "explorer")!, now)!;
+const path = `summit-2027-${id}.html`;
+const image = `${SITE}assets/og-summit-${id}.jpg`;
+const [day1, day2] = [weekday(c.start, "fr"), weekday(c.end, "fr")];
+const description = `${event.name} à ${c.name}, les ${cityDates(id, "fr", false)} : deux jours sur les centres de données en orbite et la détection des feux de forêt depuis l’espace, avec dix tables rondes, des ateliers, un hackathon et une exposition. ${ticketsText(id)}`;
+---
+<Base title={`Metatron Summit ${c.name} ${c.start.slice(0, 4)} : conférence sur les centres de données spatiaux — ArchangX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
+<script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, summitEvent(id, tierViews(buildDate()).map(t => localTier(t, "fr")), `${SITE}fr/${path}`, image, description))} />
+<div class="wrap page-hero plain">
+  <Crumbs here={c.name} trail={[{ href: "summit-2027.html", label: event.name }]} />
+  <div class="head row"><div><span class="eyebrow">{id === "toronto" ? "YYZ" : "YUL"} · {cityDates(id, "fr")} · en personne</span>
+    <h1>{c.name} : <span class="flame-text">laissez-passer.</span></h1></div><a class="btn ghost" href={`summit-2027-${other}.html`}>Voir plutôt {cities[other].name}</a></div>
+  <Route steps={["Choisir la ville", "Choisir le laissez-passer", "Vos renseignements", "Paiement"]} at={2} />
+</div>
+
+<SummitTickets city={id} />
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Programme</span><h2>Deux jours à {c.name}</h2>
+      <p>Une conférence de deux jours sur les centres de données en orbite et sur la mission de détection des feux qui les met à l’épreuve. {c.venueName ? `${c.venue}.` : `${c.name}, lieu à confirmer.`} Toutes les heures sont locales (heure de l’Est). Voir les <a href="summit-2027.html">dix tables rondes, le hackathon et les ateliers</a>, ou le <a href="exhibitions.html#programme">programme complet</a>.</p></div>
+    <div class="cards">
+      <div class="card"><span class="eyebrow">Jour 1 · {day1}</span><h3>Conférence et exposition</h3><p>Ouverture des portes à 8 h. La conférence d’ouverture présente <a href="technology-stack.html">Metatron, une pile de protocoles pour les centres de données en orbite</a>, en direct sur le <a href="digital-twin.html">jumeau numérique</a>. Suivent dix tables rondes : informatique quantique, météo spatiale, plateformes de données, énergie et chaleur, agents d’IA, orchestration, souveraineté, feux de forêt, approvisionnement et capital de risque.</p></div>
+      <div class="card"><span class="eyebrow">Jour 1 · 19 h</span><h3>Soirée festive</h3><p>Après une séance de clôture sur l’objectif de zéro feu de forêt hors de contrôle d’ici 2030. Les familles sont les bienvenues.</p></div>
+      <div class="card"><span class="eyebrow">Jour 2 · {day2}</span><h3>Hackathon et ateliers</h3><p>Des équipes d’une à cinq personnes dépannent le jumeau numérique ou y créent une application; accueil à 8 h 30. En parallèle, six ateliers décortiquent la pile du centre de données spatial, couche par couche.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Questions</span><h2>Avant de réserver</h2></div>
+    <div class="cards wide">
+      <div class="card"><h3>Où se tient le Sommet à {c.name}?</h3><p>{c.venueName ? `${c.venueName}${c.streetAddress ? `, ${c.streetAddress}` : ""}, ${c.name}.` : `Le lieu à ${c.name} sera annoncé sur cette page.`}</p></div>
+      <div class="card"><h3>Combien coûte un laissez-passer?</h3><p>{notYetOnSale(now) && `${salesOpenText} `}Discovery coûte {priceOf("discovery", id)}, Explorer {priceOf("explorer", id)} et Pioneer {priceOf("pioneer", id)}, taxes en sus.{step.until && ` Ces prix correspondent au tarif « ${priceName(step.name!, "fr").toLowerCase()} » : ils augmenteront plus tard, et chaque laissez-passer ci-dessus indique quand.`}</p></div>
+      <div class="card"><h3>Que comprend un laissez-passer?</h3><p>Tous comprennent les conférences principales et l’exposition le jour 1, ainsi que le hackathon le jour 2. Explorer ajoute les dix tables rondes, les ateliers, le repas du midi et la soirée festive; Pioneer ajoute la réception et le salon VIP, un souper privé avec le chef de la direction et des rencontres individuelles.</p></div>
+      <div class="card"><h3>Qui peut participer?</h3><p>Toute personne ayant une adresse courriel professionnelle ou universitaire. Les adresses personnelles, comme Gmail ou Outlook, ne sont pas acceptées à la réservation.</p></div>
+      <div class="card"><h3>Puis-je réserver pour mon équipe?</h3><p>Oui. Achetez plusieurs laissez-passer à la fois et nommez chaque participant : chacun reçoit son propre billet par courriel.{apiEnabled && ` ${groupText}`}</p></div>
+      <div class="card"><h3>Y a-t-il une autre date?</h3><p>Le même programme est offert à <a href={`summit-2027-${other}.html`}>{cities[other].name}, les {cityDates(other, "fr")}</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+</Base>
