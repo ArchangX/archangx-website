@@ -42,6 +42,8 @@
   color: var(--ink); background: var(--paper);
 }
 * { box-sizing: border-box; }
+/* Astro puts a component's script next to its markup: a rule such as ".idea > :last-child" must never show it as text */
+script { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 120px; overflow-x: clip; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.7 var(--sans);
        -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
