@@ -9,7 +9,7 @@ For whoever continues this work, person or Claude session. Read this first, then
   On sale from 5 January 2027. This replaces every mention below of nine passes, free registration, offers and reduced prices.
 - **Design (2026-12-21):** the "Version G" design (decision D20). Still needed for it: photos, speakers, venues, the founder's
   note, a refund and transfer policy, and a service behind the forms if they should not open an email app.
-- **Stripe:** the sandbox has a product for each of the 14 paid passes, with all 25 prices (2026-12-17), and the codes `TEST20` and `TEST100`. Nothing in live
+- **Stripe (2026-12-21):** the sandbox has the 6 passes with their 18 prices, and the promo codes of the specs; the retired passes are archived. Nothing in live
   mode. The three test tax rates are on for staging (`STRIPE_TAX_RATES`); live mode still needs its own.
 - **Alerts and logs (2026-12-17, D17):** TICKETING.md §8. Slack is on for staging. Production needs its billing account, the setup scripts and `SLACK=on`.
 - **contact@archangx.com** is now the only address shown on the site (2026-12-17). Confirm that it exists and who reads it. The
