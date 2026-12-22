@@ -6,22 +6,24 @@ import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import SummitTickets from "../components/SummitTickets.astro";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, offersText, passesFree, priceOf, tierViews } from "../data/tickets";
+import { buildDate, groupText, notYetOnSale, priceOf, salesOpenText, ticketsText, tierViews } from "../data/tickets";
 import { jsonLd, organization, SITE, summitEvent } from "../data/seo";
-import { cities, event, type CityId } from "../../../api/src/tiers";
+import { cities, currentPrice, event, priceNote, tiers, type CityId } from "../../../api/src/tiers";
 
 export const getStaticPaths = () => Object.keys(cities).map(city => ({ params: { city } }));
 
 const id = Astro.params.city as CityId;
 const c = cities[id];
 const other = (Object.keys(cities) as CityId[]).find(x => x !== id)!;
-const free = passesFree(buildDate()), from = fromPrice(id);
+const now = buildDate();
+const explorer = tiers.find(t => t.city === id && t.pass === "explorer")!;
+const step = priceNote(explorer, now); // "Early bird until 31 March, then ..."
 const path = `summit-2027-${id}.html`;
 const image = `${SITE}assets/og-summit-${id}.jpg`;
 const year = c.dates.slice(-4), days = c.dates.slice(0, -5);
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: event.timezone });
 const [day1, day2] = [weekday(c.start), weekday(c.end)];
-const description = `${event.name} in ${c.name}, ${days}: a two-day conference on data centres in orbit and wildfire detection from space, with ten panels, workshops, a hackathon and an exhibition. ${free ? "Registration is free until 31 December 2026." : `Professional passes from ${from} plus tax.`}`;
+const description = `${event.name} in ${c.name}, ${days}: a two-day conference on data centres in orbit and wildfire detection from space, with ten panels, workshops, a hackathon and an exhibition. ${ticketsText(id)}`;
 ---
 <Base title={`Metatron Summit ${c.name} ${year}: Space Data Centre Conference — ArchangX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
 <script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, summitEvent(id, tierViews(buildDate()), SITE + path, image, description))} />
@@ -30,7 +32,7 @@ const description = `${event.name} in ${c.name}, ${days}: a two-day conference o
   <span class="eyebrow">{c.name} · {c.dates}</span>
   <h1>Metatron Summit <span class="flame-text">{c.name}</span></h1>
   <p>A two-day conference on data centres in orbit and the wildfire mission that proves them: ten panels, a live digital twin demonstration, an exhibition hall, workshops on every layer of the stack and a hackathon with Metatron agents. {c.venue}.</p>
-  <p><a class="btn" href="#register" data-open-register={!apiEnabled && free ? "" : undefined} data-buy={apiEnabled ? "" : undefined}>{free ? "Register" : "Get tickets"}</a></p>
+  <p><a class="btn" href="#register" data-buy={apiEnabled ? "" : undefined}>Get tickets</a></p>
 </div>
 
 <section class="block">
@@ -50,11 +52,10 @@ const description = `${event.name} in ${c.name}, ${days}: a two-day conference o
     <div class="head"><span class="eyebrow">Questions</span><h2>Before you book</h2></div>
     <div class="cards wide">
       <div class="card"><h3>Where is the Summit in {c.name}?</h3><p>{c.venueName ? `${c.venueName}${c.streetAddress ? `, ${c.streetAddress}` : ""}, ${c.name}.` : `The ${c.name} venue will be announced on this page.`}</p></div>
-      <div class="card"><h3>How much is a pass?</h3><p>{free ? `Registration is free until 31 December 2026. From 1 January 2027, Professional passes start at ${from} plus tax.` : `Professional passes start at ${from} plus tax and VIP Executive passes at ${priceOf("vip", id)}; public agencies, startups and researchers pay less. Students pay a deposit of ${priceOf("student", id)}, refunded at check-in. Promo codes for partners are entered on the payment page.`}</p></div>
-      <div class="card"><h3>What does a pass include?</h3><p>Both days: the conference and exhibition, the workshops, the hackathon and the evening celebration.{!free && " The Workshops pass covers the Day 2 workshops only, and the VIP Executive pass adds the CEO dinner, a private demo, 1:1 meetings and the VIP lounge."}</p></div>
-      <div class="card"><h3>Who can attend?</h3><p>Anyone with a work or university email address. Personal addresses, such as Gmail or Outlook, are not accepted when you {free ? "register" : "book"}.</p></div>
-      {!free && <div class="card"><h3>Are there free passes?</h3><p>Investors can apply for a free pass with the VIP programme, and students with a university email can apply to follow online. We review each application. {id === "toronto" ? "Invited officials and wildfire and emergency agencies" : "Invited officials"} also come free: <a href="contact.html">contact us</a>.</p></div>}
-      {!free && <div class="card"><h3>Can I book for my team?</h3><p>Yes. Buy several passes at once and name each attendee: each one gets their own ticket by email.{apiEnabled && ` ${offersText}`}</p></div>}
+      <div class="card"><h3>How much is a pass?</h3><p>{notYetOnSale(now) && `${salesOpenText} `}Discovery is {priceOf("discovery", id)}, Explorer {priceOf("explorer", id)} and Pioneer {priceOf("pioneer", id)}, plus tax.{step && ` These are the ${currentPrice(explorer, now)!.name!.toLowerCase()} prices: they go up later, and each pass below shows when.`}</p></div>
+      <div class="card"><h3>What does a pass include?</h3><p>Every pass includes the Day 1 conference and exhibition and the Day 2 hackathon. Explorer adds the workshops, lunch and the evening celebration; Pioneer adds the CEO dinner, a private demo, 1:1 meetings and the VIP lounge.</p></div>
+      <div class="card"><h3>Who can attend?</h3><p>Anyone with a work or university email address. Personal addresses, such as Gmail or Outlook, are not accepted when you book.</p></div>
+      <div class="card"><h3>Can I book for my team?</h3><p>Yes. Buy several passes at once and name each attendee: each one gets their own ticket by email.{apiEnabled && ` ${groupText}`}</p></div>
       <div class="card"><h3>Is there another date?</h3><p>The same programme is held in <a href={`summit-2027-${other}.html`}>{cities[other].name} on {cities[other].dates}</a>.</p></div>
     </div>
   </div>

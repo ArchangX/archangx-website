@@ -12,6 +12,8 @@ export interface Store {
   saveOrder(order: Order): Promise<void>;
   getOrder(id: string): Promise<Order | null>;
   updateOrder(id: string, patch: Partial<Order>): Promise<void>;
+  /** Orders placed with this promo code, whatever became of them. */
+  ordersWithCode(code: string): Promise<Order[]>;
   findOrderByPaymentIntent(paymentIntentId: string): Promise<Order | null>;
   /**
    * pending -> paid: turns the held seats into sold seats and creates the tickets, numbered per city.

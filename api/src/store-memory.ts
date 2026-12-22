@@ -46,6 +46,8 @@ export class MemoryStore implements Store {
     if (o) Object.assign(o, patch, { updatedAt: now() });
   }
 
+  async ordersWithCode(code: string) { return structuredClone([...this.orders.values()].filter(o => o.promotionCode === code)); }
+
   async findOrderByPaymentIntent(pi: string) {
     return structuredClone([...this.orders.values()].find(o => o.paymentIntentId === pi) ?? null);
   }

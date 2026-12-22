@@ -69,6 +69,10 @@ export class FirestoreStore implements Store {
     await this.orders().doc(id).set({ ...patch, updatedAt: now() }, { merge: true });
   }
 
+  async ordersWithCode(code: string) {
+    return (await this.orders().where("promotionCode", "==", code).get()).docs.map(d => d.data() as Order);
+  }
+
   async findOrderByPaymentIntent(pi: string) {
     const q = await this.orders().where("paymentIntentId", "==", pi).limit(1).get();
     return q.empty ? null : (q.docs[0].data() as Order);

@@ -2,11 +2,10 @@
 // Phase 0 registration form (no tickets API yet): sends each registration by email through FormSubmit.
 // Also collects attendee details after a Stripe Payment Link purchase (summit-2027.html?paid=1#register).
 // Replaced by the TicketPicker island once PUBLIC_API_BASE is set at build time.
-// `free`: registration is still free, so a link to #register opens the form. On the test site nothing is sent.
-const { free } = Astro.props;
+// On the test site nothing is sent.
 const staging = import.meta.env.PUBLIC_STAGING === "1";
 ---
-<dialog id="register-dialog" aria-labelledby="rg-title" data-free={free ? "" : undefined} data-test={staging ? "" : undefined}>
+<dialog id="register-dialog" aria-labelledby="rg-title" data-test={staging ? "" : undefined}>
   <form class="contact" id="register-form" novalidate>
     <div class="dialog-head"><h3 id="rg-title">Register: Metatron Summit 2027</h3>
       <button type="button" class="dialog-close" aria-label="Close" data-close-register>×</button></div>
@@ -39,7 +38,7 @@ const staging = import.meta.env.PUBLIC_STAGING === "1";
 (() => {
   const dlg = document.getElementById("register-dialog"), form = document.getElementById("register-form"),
         msg = document.getElementById("rg-msg"), btn = form.querySelector("button[type=submit]");
-  const personal = /@(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|qq|163|126|zoho|hey|fastmail|tutanota)\.[a-z.]+$/i;
+  const personal = /@(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|qq|163|126|zoho|hey|fastmail|tutanota)\.([a-z]{2,6}|(co|com|net|org)\.[a-z]{2,3})$/i;
   const say = (t, ok) => { msg.textContent = t; msg.className = "form-msg " + (ok ? "ok" : "err"); };
   document.querySelectorAll("[data-open-register]").forEach(b => b.addEventListener("click", e => {
     e.preventDefault(); if (dlg.showModal) dlg.showModal(); else location.href = "mailto:contact@archangx.com?subject=Register%3A%20Metatron%20Summit%202027";
@@ -57,7 +56,7 @@ const staging = import.meta.env.PUBLIC_STAGING === "1";
     document.getElementById("rg-paid").hidden = false;
   }
   const paidReturn = new URLSearchParams(location.search).get("paid") === "1";
-  if (location.hash === "#register" && (paidReturn || "free" in dlg.dataset) && dlg.showModal) dlg.showModal();
+  if (location.hash === "#register" && paidReturn && dlg.showModal) dlg.showModal();
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = form.elements, v = n => f[n].value.trim();

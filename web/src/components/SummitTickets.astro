@@ -3,37 +3,31 @@
 import RegisterDialog from "./RegisterDialog.astro";
 import TicketPicker from "./TicketPicker";
 import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, offersText, passesFree, paymentLink, tierViews } from "../data/tickets";
-import { withBundle, type CityId } from "../../../api/src/tiers";
+import { buildDate, fromPrice, groupText, notYetOnSale, paymentLink, salesOpenText, tierViews } from "../data/tickets";
+import { dayText, type CityId } from "../../../api/src/tiers";
 
 interface Props { city?: CityId }
 const { city } = Astro.props;
 const now = buildDate();
-const free = passesFree(now), from = fromPrice(city);
-const all = tierViews(now);
-const views = (apiEnabled ? withBundle(all) : all).filter(t => t.mode === "free" || t.mode === "paid");
-const shown = views.filter(t => !city || t.city === city);
-const fromDate = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-const priceLabel = (t: (typeof views)[number]) =>
-  t.mode === "free" ? (t.kind === "paid" && t.freeUntil ? `Free until ${fromDate(t.freeUntil)}, then ${t.displayPrice}` : "Free") : t.displayPrice;
+const views = tierViews(now);
+const shown = views.filter(t => t.mode !== "closed" && (!city || t.city === city));
 ---
 <section class="block night" id="register">
   <div class="wrap">
-    <div class="head"><span class="tag">{free ? "Registration" : "Tickets"}</span><h2>{free ? "Register with your work email" : "Passes and registration"}</h2>
-      {free
-        ? <p>Registration is free for everyone until 31 December 2026. Register with a work or university email; personal addresses (Gmail, Outlook, Yahoo and similar) are not accepted. From 1 January 2027, Professional passes start at {from} plus tax, with lower prices for public agencies, startups, researchers and students, and sponsors get exhibition space. We review each registration and confirm by email.</p>
-        : <p>Professional passes start at {from} plus tax, with lower prices for public agencies, startups, researchers and students. Investors and online students apply for a free pass, and we review each application. {apiEnabled && <><b>{offersText}</b> For the reduced prices we check that you qualify after you pay, and refund you in full if you don't. </>}Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Enter promo codes on the payment page; Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>}
+    <div class="head"><span class="tag">Tickets</span><h2>Choose your pass</h2>
+      <p>{notYetOnSale(now) && <><b>{salesOpenText}</b> </>}Passes start at {fromPrice(city)} plus tax, and every pass includes the Day 2 hackathon. {apiEnabled && <><b>{groupText}</b> </>}Buy several at once and name each attendee: each one gets their own ticket by email and a printed badge at the door. Stripe emails the receipt. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p>
     </div>
     {apiEnabled
       ? <TicketPicker client:load initial={views} city={city} />
       : <div class="cards tier-cards">{shown.map(t => (
           <div class="card tier">
-            <span class="tag">{t.cityName} · {t.dates}</span>
+            <span class="tag">{t.popular && "Most popular · "}{t.cityName} · {t.dates}</span>
             <h3>{t.name}</h3>
-            <p class="price">{priceLabel(t)}</p>
-            {t.mode === "paid" && t.priceNote && <p class="save">{t.priceNote}</p>}
+            <p class="price">{t.mode === "free" ? "Free" : t.displayPrice}</p>
+            {t.priceNote && <p class="save">{t.priceNote}</p>}
             <p>{t.summary}</p>
-            {t.mode === "paid"
+            {t.mode === "soon" ? <button class="btn" type="button" disabled>On sale {t.salesStart ? dayText(t.salesStart) : "soon"}</button>
+              : t.mode === "paid"
               ? (paymentLink(t.id, now)
                   ? <a class="btn" href={paymentLink(t.id, now)}>Buy pass</a>
                   : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent("Summit pass: " + t.name)}`}>Contact us to buy</a>)
@@ -43,4 +37,4 @@ const priceLabel = (t: (typeof views)[number]) =>
   </div>
 </section>
 
-{!apiEnabled && <RegisterDialog free={free} />}
+{!apiEnabled && <RegisterDialog />}

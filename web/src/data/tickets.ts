@@ -1,7 +1,7 @@
 // The ticket tiers as the website shows them at build time, from the same file the API sells from
-// (api/src/tiers.json). The page is rebuilt every night, so "free until 31 December" turns into prices on its own.
-import { cities, currentPrice, event, getTier, offers, priceText, saleMode, tiers, tierView, type CityId } from "../../../api/src/tiers";
-import type { TierView } from "../lib/api";
+// (api/src/tiers.json). The page is rebuilt every night, so the price steps and sale dates change on their own.
+import { currentPrice, dayText, event, getTier, groupDiscounts, priceText, saleMode, tiers, tierView, type CityId, type PassId } from "../../../api/src/tiers";
+import { apiEnabled, type TierView } from "../lib/api";
 
 export function tierViews(at = new Date()): TierView[] {
   return tiers.map(t => {
@@ -10,21 +10,31 @@ export function tierViews(at = new Date()): TierView[] {
   });
 }
 
-/** The offers, in words for the pages. They need the tickets API, so pages sold by Payment Link do not mention them. */
-export const offersText = `${offers.group.name}, on VIP Executive, Professional and Workshops passes. Come to both cities and save ${offers.bothCities.percentOff}% on the two Professional passes.`;
+/** The group discount, in words for the pages. It needs the tickets API, so pages sold by Payment Link do not mention it. */
+export const groupText = `Group discount: ${groupDiscounts.map(g => `${g.percentOff}% off ${g.min} or more passes`).join(", ")}, taken off automatically.`;
 
 /** The Payment Link for the price of the day, if there is one. */
 export const paymentLink = (id: string, at = new Date()) => currentPrice(getTier(id)!, at)?.paymentLink;
 
-/** A pass's price on the day, for page text: priceOf("student", "toronto") is "CA$49". */
-export const priceOf = (pass: string, city: CityId, at = buildDate()) => priceText(currentPrice(getTier(`${pass}-${city}`)!, at)!.price);
+/** A pass's price on the day, for page text: priceOf("explorer", "toronto") is "CA$795". */
+export const priceOf = (pass: PassId, city: CityId, at = buildDate()) => priceText(currentPrice(tiers.find(t => t.pass === pass && t.city === city)!, at)!.price);
 
-/** What the Professional pass, the main one, costs on the day: in one city, or in the cheaper one. "CA$495" */
+/** What the cheapest pass costs on the day: in one city, or in both. "CA$195" */
 export const fromPrice = (city?: CityId, at = buildDate()) =>
-  priceText(Math.min(...(city ? [city] : (Object.keys(cities) as CityId[])).map(c => currentPrice(getTier(`pass-${c}`)!, at)!.price)));
+  priceText(Math.min(...tiers.filter(t => t.kind === "paid" && (!city || t.city === city)).map(t => currentPrice(t, at)!.price)));
 
 /** The date the site is built for; BUILD_DATE=2027-01-02 previews another day. */
 export const buildDate = () => (import.meta.env.BUILD_DATE ? new Date(import.meta.env.BUILD_DATE + "T12:00:00-05:00") : new Date());
 
-/** True while passes are still free (until the end of 31 December 2026, Toronto time). */
-export const passesFree = (at = new Date()) => tiers.some(t => t.kind === "paid" && saleMode(t, at) === "free");
+const firstDay = tiers.flatMap(t => t.salesStart ?? []).sort()[0];
+/** "Tickets go on sale on 5 January 2027." */
+export const salesOpenText = firstDay ? `Tickets go on sale on ${dayText(firstDay)} ${firstDay.slice(0, 4)}.` : "";
+
+/** True until the first pass goes on sale. */
+export const notYetOnSale = (at = buildDate()) => tiers.every(t => saleMode(t, at) === "soon");
+
+/** A sentence on tickets for page text and descriptions. */
+export const ticketsText = (city?: CityId, at = buildDate()) => `${notYetOnSale(at) ? `${salesOpenText} ` : ""}Passes start at ${fromPrice(city, at)} plus tax.`;
+
+/** The group discount, where the site can apply it. */
+export const groupNote = apiEnabled ? `${groupText} ` : "";

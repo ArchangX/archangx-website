@@ -1,10 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
-import { apiEnabled } from "../lib/api";
-import { buildDate, fromPrice, offersText, passesFree, priceOf } from "../data/tickets";
-const both = (pass: string) => `${priceOf(pass, "toronto")} in Toronto and ${priceOf(pass, "montreal")} in Montreal`;
-const free = passesFree(buildDate()); // rebuilt every night, so the ticket text changes on its own
+import { fromPrice, groupNote, priceOf, ticketsText } from "../data/tickets";
+import type { PassId } from "../../../api/src/tiers";
+const both = (pass: PassId) => `${priceOf(pass, "toronto")} in Toronto and ${priceOf(pass, "montreal")} in Montreal`;
 ---
 <Base title={"Exhibitions and Live Demonstrations — ArchangX"} description={"Meet ArchangX: live demonstrations of wildfire detection, the space data centre stack and its digital twin. Next: Metatron Summit 2027, Toronto 21–22 June and Montreal 14–15 July."} path="exhibitions.html" nav="exhibitions.html">
 <div class="wrap page-hero">
@@ -20,14 +19,14 @@ const free = passesFree(buildDate()); // rebuilt every night, so the ticket text
       <h2>Metatron Summit 2027: data centres <span class="flame-text">in orbit</span></h2>
       <p>Two days on Metatron, ArchangX's protocol stack for data centres in orbit, and the wildfire mission that proves it: an exhibition and conference, then a hackathon and workshops on the digital twin the next day. The summit runs twice, in Toronto in June and in Montreal in July, with the same programme.</p>
       <p>All panels are hosted and chaired by ArchangX. Each panel has an ArchangX chair who sets the questions; invited speakers are named here as they confirm.</p>
-      {free ? <p><b>Registration is free until 31 December 2026.</b> From 1 January 2027, Professional passes will start at {fromPrice()} plus tax.</p> : <p><b>Passes are on sale:</b> Professional passes from {fromPrice()} plus tax.</p>}
-      <div class="actions"><a class="btn" href="summit-2027.html#register">Register</a><a class="btn ghost" href="#programme">See the programme</a></div>
+      <p>{ticketsText()}</p>
+      <div class="actions"><a class="btn" href="summit-2027.html#register">Get tickets</a><a class="btn ghost" href="#programme">See the programme</a></div>
     </div>
     <dl class="glance">
       <div><dt>Toronto</dt><dd><b>Mon 21 June:</b> exhibition and conference, with the opening keynote, ten panels, fireside conversations and the exhibition hall<br><b>Tue 22 June:</b> hackathon with Metatron agents on the digital twin, on site and online, and workshops on the Metatron stack</dd></div>
       <div><dt>Montreal</dt><dd><b>Wed 14 July:</b> exhibition and conference, same programme<br><b>Thu 15 July:</b> hackathon with Metatron agents on the digital twin, on site and online, and workshops on the Metatron stack</dd></div>
       <div><dt>Where</dt><dd>Toronto and Montreal, venues to be announced</dd></div>
-      <div><dt>Tickets</dt><dd>{free ? "Free to register until 31 December 2026" : `Professional passes from ${fromPrice()} plus tax`}; <a href="#tickets">see prices for each group</a></dd></div>
+      <div><dt>Tickets</dt><dd>From {fromPrice()} plus tax; <a href="#tickets">see the three passes</a></dd></div>
       <div><dt>Contact</dt><dd><a href="mailto:contact@archangx.com">contact@archangx.com</a></dd></div>
     </dl>
   </div>
@@ -176,14 +175,11 @@ const free = passesFree(buildDate()); // rebuilt every night, so the ticket text
 <section class="block" id="tickets">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Tickets</span><h2>Who it's for</h2>
-      <p>{free ? `Registration is free until 31 December 2026. These are the prices from 1 January 2027, plus tax.` : "Prices are plus tax."} {apiEnabled && `${offersText} `}Use a work or university email; personal addresses are not accepted. See <a href="summit-2027.html#register">all passes</a>.</p></div>
+      <p>Prices are plus tax, and every pass includes the Day 2 hackathon. {groupNote}Use a work or university email; personal addresses are not accepted. See <a href="summit-2027.html#register">all passes</a>.</p></div>
     <div class="cards">
-      <div class="card"><span class="tag">From {fromPrice()}</span><h3>Industry and executives</h3><p>The Professional pass is {both("pass")}. The VIP Executive pass, with the CEO dinner, a private demo, 1:1 meetings and the VIP lounge, is {both("vip")}. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p></div>
-      <div class="card"><span class="tag">Free by application</span><h3>Investors</h3><p>Venture capital, family offices, limited partners and corporate venture attend free, with everything in the VIP Executive pass. We review each application.</p></div>
-      <div class="card"><span class="tag">From {priceOf("government", "montreal")}</span><h3>Government and public agencies</h3><p>{both("government")}. Free for invited officials, and in Toronto for wildfire and emergency agencies: <a href="contact.html">contact us</a>.</p></div>
-      <div class="card"><span class="tag">From {priceOf("academic", "montreal")}</span><h3>Startups and researchers</h3><p>Startups under 5 years old with fewer than 50 staff pay {both("startup")}. Academics and researchers pay {both("academic")}, with a poster submission.</p></div>
-      <div class="card"><span class="tag">Free online</span><h3>Students</h3><p>Free online with a university email, including the Day 2 hackathon. In person, students pay a deposit of {both("student")}, refunded at check-in.</p></div>
-      <div class="card"><span class="tag">Day 2 only</span><h3>Workshops</h3><p>The Workshops pass covers the Day 2 workshops on the Metatron stack: {both("workshops")}.</p></div>
+      <div class="card"><span class="tag">Discovery</span><h3>Students and professionals</h3><p>The Day 1 conference and exhibition, and the Day 2 hackathon: {both("discovery")}.</p></div>
+      <div class="card"><span class="tag">Explorer</span><h3>Industry and delegations</h3><p>Both days, with the workshops, lunch and the evening celebration: {both("explorer")}. Sponsors get exhibition space: <a href="contact.html">contact us</a>.</p></div>
+      <div class="card"><span class="tag">Pioneer</span><h3>Executives</h3><p>Everything in the Explorer pass, plus the CEO dinner, a private demo, 1:1 meetings and the VIP lounge: {both("pioneer")}.</p></div>
     </div>
   </div>
 </section>
@@ -192,7 +188,7 @@ const free = passesFree(buildDate()); // rebuilt every night, so the ticket text
   <div class="wrap two">
     <div class="head"><span class="tag">Registration</span><h2>Join us in Toronto or Montreal</h2>
       <p>Register for Metatron Summit 2027 with your work or university email. To arrange a private demonstration instead, <a href="contact.html">contact us</a>.</p></div>
-    <div class="actions center"><a class="btn" href="summit-2027.html#register">Register</a><a class="btn ghost" href="summit-2027.html">Summit page</a></div>
+    <div class="actions center"><a class="btn" href="summit-2027.html#register">Get tickets</a><a class="btn ghost" href="summit-2027.html">Summit page</a></div>
   </div>
 </section>
 <Fragment slot="end">

@@ -67,13 +67,12 @@ export interface OrderItem { tierId: string; quantity: number; product: string }
 
 export interface Order {
   id: string;
-  /** A tier, or the both-cities bundle. */
   tierId: string;
   /** Attendees; each gets one ticket per item. */
   quantity: number;
   /** One per tier. Orders from before the offers have none: see itemsOf. */
   items?: OrderItem[];
-  /** The offer applied, and what it took off before tax, in cents. */
+  /** The group discount applied, and what it took off before tax, in cents. */
   offer?: { name: string; saved: number } | null;
   proof?: string | null;
   status: OrderStatus;
@@ -89,6 +88,7 @@ export interface Order {
   amountTax?: number;
   amountTotal?: number;
   amountRefunded?: number;
+  /** The promo code the buyer used. */
   promotionCode?: string | null;
   createdAt: string;
   updatedAt: string;

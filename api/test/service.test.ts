@@ -7,28 +7,42 @@ import { loadConfig } from "../src/config.js";
 import { AllowlistMailer, LogMailer } from "../src/email/mailer.js";
 import { buildMime } from "../src/email/mime.js";
 import type { Line, Payments } from "../src/payments.js";
+import { isCanadianUniversityEmail, promoRules, type Promo } from "../src/promos.js";
 import { TicketService } from "../src/service.js";
 import { MemoryStore } from "../src/store-memory.js";
 import { ics } from "../src/ticket-media.js";
-import { currentPrice, displayPrice, endOfDay, saleMode, getTier, priceNote, tiers as allTiers } from "../src/tiers.js";
+import { currentPrice, displayPrice, endOfDay, saleMode, getTier, groupPercent, isPersonalEmail, priceNote, tiers as allTiers, type Tier } from "../src/tiers.js";
 import type { PaidInfo } from "../src/types.js";
 
 const SECRET = "whsec_test_secret";
 const stripe = new Stripe("sk_test_dummy");
-const DEC = new Date("2026-12-15T15:00:00Z");   // registration still free
-const FEB = new Date("2027-02-01T15:00:00Z");   // passes are paid
+const DEC = new Date("2026-12-15T15:00:00Z");   // before sales open
+const FEB = new Date("2027-02-01T15:00:00Z");   // early bird
+
+// What is on sale now, then passes of the kinds the API also supports: free by application, reduced price, deposit, online
+const onSale = [...allTiers];
+const extra = (id: string, more: Partial<Tier>): Tier => ({ ...getTier("pass-toronto")!, id, name: id, formerIds: [], staffTickets: false, popular: false,
+  capacity: 40, prices: [{ price: 39500, lookupKey: id }], review: true, proof: "How you qualify", salesEnd: undefined, ...more });
+allTiers.push(extra("test-reduced", {}), extra("test-deposit", { deposit: true }), extra("test-free", { kind: "free", prices: undefined }),
+  extra("test-online", { kind: "free", prices: undefined, online: true, days: ["conference-online", "hackathon-online"] }),
+  extra("test-open", { kind: "free", prices: undefined, review: false, proof: undefined }));
 
 class FakePayments implements Payments {
   stripe = stripe;
-  sessions: { orderId: string; priceId: string; quantity: number; lines: Line[] }[] = [];
+  sessions: { orderId: string; priceId: string; quantity: number; lines: Line[]; promo?: string }[] = [];
+  promos: Record<string, Partial<Promo>> = {};
+  async promo(code: string): Promise<Promo | null> {
+    const p = this.promos[code.toUpperCase()];
+    return p ? { id: "promo_" + code.toUpperCase(), code: code.toUpperCase(), percentOff: null, amountOff: null, products: null, singleUse: false, metadata: {}, ...p } : null;
+  }
   refunds: { pi: string; amount: number }[] = [];
   paid: PaidInfo = { paymentIntentId: "pi_1", receiptUrl: "https://pay.stripe.com/receipts/1",
     amountSubtotal: 499800, amountDiscount: 49980, amountTax: 58474, amountTotal: 508294, promotionCode: "PARTNER10", byProduct: {} };
   async prices(keys: string[]) {
     return new Map(keys.map(k => [k, { id: "price_" + k, product: "prod_" + k, amount: 249900, currency: "cad" }]));
   }
-  async createCheckout(order: { id: string; quantity: number }, lines: Line[]) {
-    this.sessions.push({ orderId: order.id, priceId: lines[0].price.id, quantity: order.quantity, lines });
+  async createCheckout(order: { id: string; quantity: number }, lines: Line[], promo?: Promo | null) {
+    this.sessions.push({ orderId: order.id, priceId: lines[0].price.id, quantity: order.quantity, lines, promo: promo?.id });
     return { id: "cs_" + order.id, url: "https://checkout.stripe.com/c/pay/cs_" + order.id };
   }
   async paidInfo() { return this.paid; }
@@ -71,49 +85,57 @@ function webhook(app: ReturnType<typeof createApp>, type: string, object: Record
 }
 
 describe("tiers", () => {
-  it("free registration ends at midnight Toronto time on 31 December", () => {
+  it("go on sale on 5 January and close after the last day of online sales, Toronto time", () => {
     expect(endOfDay("2026-12-31").toISOString()).toBe("2027-01-01T05:00:00.000Z");
-    const pass = getTier("pass-toronto")!;
-    expect(saleMode(pass, new Date("2027-01-01T04:59:00Z"))).toBe("free");
-    expect(saleMode(pass, new Date("2027-01-01T05:00:00Z"))).toBe("paid");
-    expect(saleMode(pass, new Date("2027-06-21T12:00:00Z"))).toBe("closed");
+    const mode = (id: string, at: string) => saleMode(getTier(id)!, new Date(at));
+    expect(mode("pass-toronto", "2027-01-05T04:59:00Z")).toBe("soon");
+    expect(mode("pass-toronto", "2027-01-05T05:00:00Z")).toBe("paid");
+    expect(mode("pass-toronto", "2027-06-19T03:59:00Z")).toBe("paid");
+    expect(mode("pass-toronto", "2027-06-19T04:00:00Z")).toBe("closed");
+    expect(mode("pass-montreal", "2027-07-13T03:59:00Z")).toBe("paid");
+    expect(mode("pass-montreal", "2027-07-13T04:00:00Z")).toBe("closed");
+  });
+
+  it("refuse personal emails, but not a university's own mail. or live. addresses", () => {
+    for (const e of ["a@gmail.com", "a@yahoo.co.uk", "a@live.ca", "a@mail.com", "a@hotmail.fr"]) expect(isPersonalEmail(e), e).toBe(true);
+    for (const e of ["a@mail.mcgill.ca", "a@live.concordia.ca", "a@mail.ubc.ca", "a@mail.utoronto.ca"]) expect(isPersonalEmail(e), e).toBe(false);
   });
 });
 
-describe("free registration until 31 December", () => {
+describe("free registration", () => {
   let app: ReturnType<typeof createApp>;
-  beforeEach(() => { app = setup(DEC); });
+  beforeEach(() => { app = setup(FEB); });
 
   it("issues a pass at once, with a QR code and a calendar file", async () => {
-    const r = await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ada@uni.ca") });
+    const r = await post(app, "/api/register", { tierId: "test-open", attendee: person("ada@uni.ca") });
     expect(r.status).toBe(201);
     expect(await r.json()).toEqual({ number: "MS27-TOR-000001", status: "approved" });
     const mail = mailer.sent.at(-1)!;
     expect(mail.subject).toContain("Your ticket");
     expect(mail.inline?.[0].cid).toBe("qr");
     expect(mail.attachments?.[0].filename).toMatch(/\.ics$/);
-    expect((await store.inventory("pass-toronto")).sold).toBe(1);
+    expect((await store.inventory("test-open")).sold).toBe(1);
     const [t] = await store.listTickets();
     const qr = await app.request(`/api/ticket/${t.manageToken}/qr.png`);
     expect(qr.headers.get("content-type")).toBe("image/png");
   });
 
-  it("rejects personal emails and duplicates, and refuses checkout while passes are free", async () => {
-    let r = await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ada@gmail.com") });
+  it("rejects personal emails and duplicates, and a paid pass", async () => {
+    let r = await post(app, "/api/register", { tierId: "test-open", attendee: person("ada@gmail.com") });
     expect(r.status).toBe(400);
-    await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ada@uni.ca") });
-    r = await post(app, "/api/register", { tierId: "pass-toronto", attendee: person("ADA@uni.ca") });
+    await post(app, "/api/register", { tierId: "test-open", attendee: person("ada@uni.ca") });
+    r = await post(app, "/api/register", { tierId: "test-open", attendee: person("ADA@uni.ca") });
     expect(r.status).toBe(409);
-    r = await post(app, "/api/checkout", { tierId: "pass-montreal", quantity: 1, buyer: { name: "A", email: "a@co.ca", organization: "Co", phone: "+1 416 555 0100" }, attendees: [person("b@co.ca")] });
+    r = await post(app, "/api/register", { tierId: "pass-montreal", attendee: person("ada@uni.ca") });
     expect(r.status).toBe(400);
   });
 
-  it("only the Professional passes are open, free, until the others go on sale", async () => {
-    const r = await app.request("/api/tiers");
-    const { tiers } = (await r.json()) as { tiers: { id: string; mode: string }[] };
-    expect(tiers).toHaveLength(allTiers.length + 1); // and the both-cities bundle
-    expect(tiers.filter(t => t.mode === "free").map(t => t.id)).toEqual(["pass-toronto", "pass-montreal"]);
-    expect(tiers.filter(t => t.mode !== "free").every(t => t.mode === "soon")).toBe(true);
+  it("nothing is sold before sales open", async () => {
+    app = setup(DEC);
+    const { tiers } = (await (await app.request("/api/tiers")).json()) as { tiers: { mode: string }[] };
+    expect(tiers.every(t => t.mode === "soon")).toBe(true);
+    const r = await post(app, "/api/checkout", { tierId: "pass-montreal", quantity: 1 });
+    expect(r.status).toBe(400);
   });
 
   it("staff can approve a ticket waiting for review", async () => {
@@ -190,17 +212,17 @@ describe("paid checkout", () => {
     expect((await store.inventory("pass-toronto")).held).toBe(3);
   });
 
-  it("keeps tickets of the former early bird tier working as Professional passes", async () => {
+  it("keeps tickets of the former early bird tier working as Explorer passes", async () => {
     await store.createTickets([{ tierId: "early-toronto", city: "toronto", status: "approved", source: "checkout", orderId: null, buyerEmail: null,
       attendee: person("a1@navy.example"), detailsComplete: true, manageToken: "m".repeat(22), checkinCode: "ABCDEFGHJKLM", amountPaid: 69500, currency: "cad" }], 100);
-    expect(await (await app.request(`/api/ticket/${"m".repeat(22)}`)).json()).toMatchObject({ tier: "Professional pass, Toronto", editable: true });
+    expect(await (await app.request(`/api/ticket/${"m".repeat(22)}`)).json()).toMatchObject({ tier: "Explorer pass, Toronto", editable: true });
     expect((await post(app, "/api/checkout", { tierId: "vip-toronto", quantity: 1, buyer, attendees: [person("a1@navy.example")] })).status).toBe(409);
   });
 
   describe("student deposit", () => {
     async function students() {
       payments.paid = { ...payments.paid, amountSubtotal: 9800, amountDiscount: 0, amountTax: 1274, amountTotal: 11074, promotionCode: null };
-      const r = await post(app, "/api/checkout", { tierId: "student-toronto", quantity: 2, buyer, proof: "Uni, CS, 2028", attendees: [person("s1@uni.ca"), person("s2@uni.ca")] });
+      const r = await post(app, "/api/checkout", { tierId: "test-deposit", quantity: 2, buyer, proof: "Uni, CS, 2028", attendees: [person("s1@uni.ca"), person("s2@uni.ca")] });
       const { orderId } = (await r.json()) as { orderId: string };
       await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
       for (const t of await store.ticketsForOrder(orderId)) await post(app, `/api/admin/tickets/${t.id}/approve`, {}, "Bearer staff");
@@ -232,7 +254,7 @@ describe("paid checkout", () => {
   });
 
   describe("reduced prices", () => {
-    const startup = { tierId: "startup-toronto", quantity: 2, buyer, proof: "rocket.example, 2024, 6 people", attendees: [person(buyer.email), person("b@rocket.example")] };
+    const startup = { tierId: "test-reduced", quantity: 2, buyer, proof: "rocket.example, 2024, 6 people", attendees: [person(buyer.email), person("b@rocket.example")] };
     async function bought() {
       payments.paid = { ...payments.paid, amountSubtotal: 79000, amountDiscount: 0, amountTax: 10270, amountTotal: 89270, promotionCode: null };
       const { orderId } = (await (await post(app, "/api/checkout", startup)).json()) as { orderId: string };
@@ -241,9 +263,7 @@ describe("paid checkout", () => {
     }
 
     it("need an answer that shows the buyer qualifies, before payment", async () => {
-      for (const id of ["government", "startup", "academic", "student"].flatMap(p => [`${p}-toronto`, `${p}-montreal`])) {
-        expect((await post(app, "/api/checkout", { ...startup, tierId: id, proof: " " })).status).toBe(400);
-      }
+      expect((await post(app, "/api/checkout", { ...startup, proof: " " })).status).toBe(400);
       expect(payments.sessions).toHaveLength(0);
     });
 
@@ -263,7 +283,7 @@ describe("paid checkout", () => {
       expect(r.status).toBe(200);
       expect(payments.refunds).toEqual([{ pi: "pi_1", amount: b.amountPaid }]);
       expect((await store.getTicket(b.id))?.status).toBe("rejected");
-      expect((await store.inventory("startup-toronto")).sold).toBe(1);
+      expect((await store.inventory("test-reduced")).sold).toBe(1);
       const mail = mailer.sent.at(-1)!;
       expect(mail.subject).toContain("Registration not confirmed");
       expect(mail.text).toMatch(/Founded in 2015[\s\S]*A refund of/);
@@ -271,66 +291,102 @@ describe("paid checkout", () => {
     });
   });
 
-  describe("offers", () => {
+  describe("group discount", () => {
     const people = (n: number) => Array.from({ length: n }, (_, i) => person(`p${i}@navy.example`));
-    const buy = (tierId: string, n: number) => post(app, "/api/checkout", { tierId, quantity: n, buyer, proof: "yes", attendees: people(n) });
-    const lines = () => payments.sessions.at(-1)!.lines.map(l => [l.city, l.quantity, l.amount]);
+    const buy = (n: number, more = {}) => post(app, "/api/checkout", { tierId: "pass-toronto", quantity: n, buyer, attendees: people(n), ...more });
+    const unit = () => payments.sessions.at(-1)!.lines.map(l => [l.quantity, l.amount]);
 
-    it("buy 4, get the 5th free", async () => {
-      await buy("pass-toronto", 4);
-      expect(lines()).toEqual([["toronto", 4, undefined]]);
-      const { orderId } = (await (await buy("pass-toronto", 5)).json()) as { orderId: string };
-      expect(lines()).toEqual([["toronto", 4, undefined], ["toronto", 1, 0]]);
-      expect((await store.getOrder(orderId))?.offer).toEqual({ name: "Buy 4, get the 5th free", saved: 249900 });
-      await buy("vip-toronto", 10);
-      expect(lines()).toEqual([["toronto", 8, undefined], ["toronto", 2, 0]]);
-      await buy("startup-toronto", 5); // not on reduced prices
-      expect(lines()).toEqual([["toronto", 5, undefined]]);
+    it("is 15% from 3 passes, 20% from 5 and 25% from 10", async () => {
+      expect([1, 2, 3, 4, 5, 9, 10, 20].map(groupPercent)).toEqual([0, 0, 15, 15, 20, 20, 25, 25]);
+      await buy(2);
+      expect(unit()).toEqual([[2, undefined]]);
+      const { orderId } = (await (await buy(3)).json()) as { orderId: string };
+      expect(unit()).toEqual([[3, 212415]]);
+      expect((await store.getOrder(orderId))?.offer).toEqual({ name: "Group discount, 15% off", saved: 112455 });
+      await buy(10);
+      expect(unit()).toEqual([[10, 187425]]);
+      expect((await buy(21)).status).toBe(400);
     });
 
-    it("sells both cities together at 20% off, with a ticket and a seat in each", async () => {
-      const { orderId } = (await (await buy("both-cities", 2)).json()) as { orderId: string };
-      expect(lines()).toEqual([["toronto", 2, 199920], ["montreal", 2, 199920]]);
-      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 0, held: 2 });
-      const [tor, mtl] = ["toronto", "montreal"].map(c => `prod_summit2027-professional-early-bird-${c}`);
-      payments.paid = { ...payments.paid, amountDiscount: 0, amountTotal: 911555, promotionCode: null, byProduct: { [tor]: 451819, [mtl]: 459736 } };
-      await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
-      const t = await store.ticketsForOrder(orderId);
-      expect(t.map(x => [x.city, x.status, x.amountPaid])).toEqual([["montreal", "approved", 229868], ["montreal", "approved", 229868],
-        ["toronto", "approved", 225910], ["toronto", "approved", 225909]]);
-      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 2, held: 0 });
-      expect(mailer.sent[0].text).toContain("Both cities, 20% off: you save CA$1,999.20");
-      expect(mailer.sent.filter(m => m.subject.startsWith("Your ticket"))).toHaveLength(4);
-      const s = (await (await app.request("/api/admin/summary", { headers: { Authorization: "Bearer staff" } })).json()) as { offers: unknown };
-      expect(s.offers).toEqual([{ name: "Both cities, 20% off", orders: 1, discount: 199920 }]);
+    it("is used instead of a promo code that saves less, and the other way round", async () => {
+      payments.promos = { TEN: { percentOff: 10 }, HALF: { percentOff: 50 } };
+      expect((await buy(3, { code: "TEN" })).status).toBe(400);
+      expect((await buy(3, { code: "HALF" })).status).toBe(200);
+      expect(unit()).toEqual([[3, undefined]]);
+      expect(payments.sessions.at(-1)!.promo).toBe("promo_HALF");
+    });
+  });
+
+  describe("promo codes", () => {
+    const quote = async (code: string, more: Record<string, unknown> = {}) => {
+      const r = await post(app, "/api/promo", { code, tierId: "pass-toronto", quantity: 1, emails: ["a@navy.example"], ...more });
+      return [r.status, await r.json()] as [number, { error?: string; saved?: number; code?: string }];
+    };
+
+    it("shows what a code saves, and refuses an unknown one", async () => {
+      payments.promos = { SAVE: { percentOff: 10 }, FIXED: { amountOff: 5000 } };
+      expect(await quote("save")).toEqual([200, { code: "SAVE", saved: 24990 }]);
+      expect(await quote("FIXED")).toEqual([200, { code: "FIXED", saved: 5000 }]);
+      expect((await quote("NOPE"))[0]).toBe(400);
     });
 
-    it("holds no seat in either city when one of them is full, and frees both when the checkout expires", async () => {
-      const { orderId } = (await (await buy("both-cities", 1)).json()) as { orderId: string };
+    it("works only between its dates, for its passes and in its city", async () => {
+      payments.promos = { WINDOW: { percentOff: 10, metadata: { from: "2027-02-01", until: "2027-02-03", passes: "explorer, pioneer", city: "toronto" } } };
+      expect((await quote("WINDOW"))[0]).toBe(200);
+      expect((await quote("WINDOW", { tierId: "discovery-toronto" }))[0]).toBe(400);
+      expect((await quote("WINDOW", { tierId: "vip-montreal" }))[0]).toBe(400);
+      clock = new Date("2027-02-01T04:59:00Z");
+      expect((await quote("WINDOW"))[1].error).toContain("starts on 1 February");
+      clock = new Date("2027-02-04T04:59:00Z");
+      expect((await quote("WINDOW"))[0]).toBe(200);
+      clock = new Date("2027-02-04T05:00:00Z");
+      expect((await quote("WINDOW"))[1].error).toContain("expired");
+    });
+
+    it("checks university emails, one pass per order, and the uses in each city", async () => {
+      payments.promos = { STUDY: { percentOff: 50, metadata: { passes: "discovery", emails: "canadian-university", max_per_city: "2", one_pass: "yes" } } };
+      const buy = (email: string, city = "toronto") => post(app, "/api/checkout", { tierId: "discovery-" + city, quantity: 1, buyer, attendees: [person(email)], code: "study" });
+      expect((await buy("a@company.ca")).status).toBe(400);
+      expect((await quote("STUDY", { tierId: "discovery-toronto", quantity: 2, emails: ["a@mcgill.ca", "b@mcgill.ca"] }))[0]).toBe(400);
+      const { orderId } = (await (await buy("a@mail.mcgill.ca")).json()) as { orderId: string };
+      expect(await store.getOrder(orderId)).toMatchObject({ promotionCode: "STUDY", offer: null });
+      expect((await buy("b@utoronto.ca")).status).toBe(200);
+      expect((await buy("c@utoronto.ca")).status).toBe(400);
+      expect((await buy("c@utoronto.ca", "montreal")).status).toBe(200);
       await webhook(app, "checkout.session.expired", { id: "cs_" + orderId, metadata: { orderId } });
-      for (const c of ["toronto", "montreal"]) expect(await store.inventory("pass-" + c)).toEqual({ sold: 0, held: 0 });
-      store.inv.set("pass-montreal", { sold: getTier("pass-montreal")!.capacity, held: 0 });
-      expect((await buy("both-cities", 1)).status).toBe(409);
-      expect((await store.inventory("pass-toronto")).held).toBe(0);
+      expect((await buy("c@utoronto.ca")).status).toBe(200); // an unpaid order gives its use back
     });
 
-    it("refuses the bundle to someone who already has a pass for one of the cities", async () => {
-      await store.createTickets([{ tierId: "vip-montreal", city: "montreal", status: "approved", source: "staff", orderId: null, buyerEmail: null,
-        attendee: person("p0@navy.example"), detailsComplete: true, manageToken: "m".repeat(22), checkinCode: "ABCDEFGHJKLM", amountPaid: 0, currency: "cad" }], 100);
-      expect((await buy("both-cities", 1)).status).toBe(409);
+    it("can be for people who have a pass for the other city", async () => {
+      payments.promos = { NEXT: { percentOff: 15, metadata: { city: "montreal", ticket_for: "toronto" } } };
+      const at = { tierId: "pass-montreal", emails: ["kj@navy.example"] };
+      expect((await quote("NEXT", at))[0]).toBe(400);
+      await post(app, "/api/admin/tickets", { city: "toronto", badgeKind: "attendee", attendee: { name: "K", email: "kj@navy.example" } }, "Bearer staff");
+      expect((await quote("NEXT", at))[0]).toBe(200);
+      expect((await quote("NEXT", { ...at, emails: [] }))[0]).toBe(400);
     });
 
-    it("is listed with the sum of both prices, less 20%, while both cities are on sale", async () => {
-      const get = async () => ((await (await app.request("/api/tiers")).json()) as { tiers: { id: string; mode: string; price: { amount: number } }[] }).tiers.find(t => t.id === "both-cities");
-      expect(await get()).toMatchObject({ mode: "paid", price: { amount: 399840 } });
-      clock = new Date("2027-07-01T15:00:00Z"); // Toronto is over
-      expect(await get()).toMatchObject({ mode: "closed" });
-      expect((await buy("both-cities", 1)).status).toBe(410);
+    it("a single-use code is for one pass", async () => {
+      payments.promos = { "VIP-X": { percentOff: 100, singleUse: true } };
+      expect((await quote("vip-x"))[0]).toBe(200);
+      expect((await quote("vip-x", { quantity: 2 }))[0]).toBe(400);
+    });
+
+    it("a mistake in its conditions blocks the code and is reported", async () => {
+      payments.promos = { TYPO: { percentOff: 90, metadata: { untill: "2027-01-01" } } };
+      expect((await quote("TYPO"))[0]).toBe(502);
+      expect(logs[0]).toMatchObject({ severity: "ERROR", message: expect.stringContaining("untill") });
+      expect(() => promoRules({ metadata: { until: "3 Feb" } } as never)).toThrow();
+    });
+
+    it("knows Canadian university addresses", () => {
+      for (const e of ["a@mcgill.ca", "a@mail.utoronto.ca", "A@UQAM.CA"]) expect(isCanadianUniversityEmail(e), e).toBe(true);
+      for (const e of ["a@company.ca", "a@mit.edu", "a@notmcgill.ca", "a@mcgill.ca.evil.com"]) expect(isCanadianUniversityEmail(e), e).toBe(false);
     });
   });
 
   it("investors apply: staff approve them before the ticket is sent", async () => {
-    const form = { tierId: "investor-toronto", attendee: person("vc@fund.example", { linkedin: "https://www.linkedin.com/in/vc", notes: "Space" }) };
+    const form = { tierId: "test-free", attendee: person("vc@fund.example", { linkedin: "https://www.linkedin.com/in/vc", notes: "Space" }) };
     expect((await post(app, "/api/register", form)).status).toBe(400); // no answer about the fund
     const r = await post(app, "/api/register", { ...form, proof: "Orbit Fund, orbit.example, deep tech" });
     expect(await r.json()).toMatchObject({ status: "pending_review" });
@@ -341,7 +397,7 @@ describe("paid checkout", () => {
   });
 
   it("online students get no QR code and no badge", async () => {
-    await post(app, "/api/register", { tierId: "student-online-toronto", proof: "Uni, CS, 2028", attendee: person("s@uni.ca", { days: ["conference-online"] }) });
+    await post(app, "/api/register", { tierId: "test-online", proof: "Uni, CS, 2028", attendee: person("s@uni.ca", { days: ["conference-online"] }) });
     const [t] = await store.listTickets();
     expect(mailer.sent.at(-1)!.text).not.toContain("QR code");
     expect((await post(app, `/api/admin/tickets/${t.id}/approve`, {}, "Bearer staff")).status).toBe(200);
@@ -454,9 +510,9 @@ describe("email files", () => {
 describe("tickets file", () => {
   it("is consistent", () => {
     const unique = (list: string[]) => expect(new Set(list).size).toBe(list.length);
-    unique(allTiers.flatMap(t => [t.id, ...(t.formerIds ?? [])]));
-    unique(allTiers.flatMap(t => (t.prices ?? []).map(p => p.lookupKey)));
-    for (const t of allTiers) {
+    unique(onSale.flatMap(t => [t.id, ...(t.formerIds ?? [])]));
+    unique(onSale.flatMap(t => (t.prices ?? []).map(p => p.lookupKey)));
+    for (const t of onSale) {
       expect(t.capacity).toBeGreaterThan(0);
       expect(!!t.prices?.length, `${t.id}: paid tiers have prices, free ones none`).toBe(t.kind === "paid");
       const prices = t.prices ?? [];
@@ -467,31 +523,28 @@ describe("tickets file", () => {
       expect(ends).toEqual([...ends].sort());
       if (prices.length > 1) expect(prices.every(p => p.name), `${t.id}: prices are named`).toBe(true);
     }
-    for (const city of new Set(allTiers.map(t => t.city))) {
-      expect(allTiers.filter(t => t.city === city && t.staffTickets), `${city}: one tier for staff tickets`).toHaveLength(1);
+    for (const city of new Set(onSale.map(t => t.city))) {
+      expect(onSale.filter(t => t.city === city && t.staffTickets), `${city}: one tier for staff tickets`).toHaveLength(1);
     }
   });
 
-  it("has the recommended prices of 16 December 2026", () => {
-    const dollars = (city: string) => Object.fromEntries(allTiers.filter(t => t.city === city).map(t => [t.id.replace("-" + city, ""), (t.prices ?? []).map(p => p.price / 100)]));
-    expect(dollars("toronto")).toEqual({ vip: [1795, 2195, 2495], investor: [], pass: [795, 1095, 1295], government: [395], startup: [395, 495],
-      academic: [295], workshops: [395], student: [49], "student-online": [] });
-    expect(dollars("montreal")).toEqual({ vip: [1195, 1345, 1495], investor: [], pass: [495, 695, 795], government: [295], startup: [295, 345],
-      academic: [145, 195], workshops: [245], student: [29], "student-online": [] });
+  it("has the passes, prices and seats of the specs of 21 December 2026", () => {
+    const passes = (city: string) => Object.fromEntries(onSale.filter(t => t.city === city).map(t => [t.pass, [...t.prices!.map(p => p.price / 100), t.capacity]]));
+    expect(passes("toronto")).toEqual({ discovery: [295, 345, 395, 150], explorer: [795, 1095, 1295, 250], pioneer: [1795, 2195, 2495, 100] });
+    expect(passes("montreal")).toEqual({ discovery: [195, 225, 245, 45], explorer: [495, 695, 795, 75], pioneer: [1195, 1345, 1495, 30] });
+    expect(onSale.every(t => (t.days as string[]).includes("hackathon"))).toBe(true);
   });
 
-  it("changes price at midnight Toronto time, and closes when the event starts", () => {
+  it("changes price at midnight Toronto time", () => {
     const vip = getTier("vip-toronto")!, montreal = getTier("pass-montreal")!;
     const name = (t: typeof vip, at: string) => currentPrice(t, new Date(at))!.name;
-    expect(saleMode(vip, new Date("2027-01-01T04:59:00Z"))).toBe("soon");
-    expect(saleMode(vip, new Date("2027-01-01T05:00:00Z"))).toBe("paid");
     expect(name(vip, "2027-04-01T03:59:00Z")).toBe("Early bird"); // summer time by then
     expect(name(vip, "2027-04-01T04:00:00Z")).toBe("Standard");
     expect(name(vip, "2027-06-01T03:59:00Z")).toBe("Standard");
     expect(name(vip, "2027-06-01T04:00:00Z")).toBe("Final");
     expect(name(montreal, "2027-06-30T12:00:00Z")).toBe("Standard");
     expect(name(montreal, "2027-07-01T12:00:00Z")).toBe("Final");
-    expect(saleMode(vip, new Date("2027-06-21T12:00:00Z"))).toBe("closed");
+    expect(saleMode({ ...vip, salesEnd: undefined }, new Date("2027-06-21T12:00:00Z"))).toBe("closed"); // the event has started
   });
 
   it("says what a pass costs now and later", () => {
@@ -500,8 +553,8 @@ describe("tickets file", () => {
     expect(priceNote(vip, FEB)).toBe("Early bird until 31 March, then CA$2,195 until 31 May, then CA$2,495");
     expect(priceNote(vip, new Date("2027-06-05T12:00:00Z"))).toBe("");
     expect(displayPrice({ ...vip, prices: [{ price: 249950, lookupKey: "x" }] })).toBe("CA$2,499.50 + tax");
-    expect(displayPrice(getTier("investor-toronto")!)).toBe("Free");
-    expect(priceNote(getTier("workshops-toronto")!, FEB)).toBe("");
+    expect(displayPrice(getTier("test-free")!)).toBe("Free");
+    expect(priceNote(getTier("test-reduced")!, FEB)).toBe("");
   });
 });
 
@@ -623,19 +676,19 @@ describe("alerts and logs", () => {
 
   it("an application reaches the team by email and Slack", async () => {
     const app = setup(FEB, conf("staging"));
-    await post(app, "/api/register", { tierId: "investor-toronto", proof: "Orbit Fund", attendee: person("vc@fund.example") });
+    await post(app, "/api/register", { tierId: "test-free", proof: "Orbit Fund", attendee: person("vc@fund.example") });
     expect(toTeam()).toHaveLength(1);
-    expect(toTeam()[0].subject).toBe("[staging] New application: Investor pass, Toronto, Ada Lovelace");
+    expect(toTeam()[0].subject).toBe("[staging] New application: test-free, Ada Lovelace");
     expect(toTeam()[0].text).toMatch(/Orbit Fund[\s\S]*admin\.html#applications/);
     expect(slack).toHaveLength(1);
-    expect(slack[0]).toMatchObject({ url: "https://slack/tickets", text: expect.stringMatching(/^\[staging\] :memo: \*New application\*: Investor pass, Toronto/) });
+    expect(slack[0]).toMatchObject({ url: "https://slack/tickets", text: expect.stringMatching(/^\[staging\] :memo: \*New application\*: test-free/) });
     expect(slack[0].text).not.toContain("vc@fund.example"); // contact details stay out of Slack
   });
 
   it("what staff decide reaches the tickets channel; cancelling a confirmed ticket does not", async () => {
     const app = setup(FEB, conf("production"));
-    for (const n of [1, 2]) await post(app, "/api/register", { tierId: "investor-toronto", proof: "Orbit Fund", attendee: person(`vc${n}@fund.example`) });
-    await buy(app, "government-toronto");
+    for (const n of [1, 2]) await post(app, "/api/register", { tierId: "test-free", proof: "Orbit Fund", attendee: person(`vc${n}@fund.example`) });
+    await buy(app, "test-reduced");
     const [a, b, paid] = (await store.listTickets()).sort((x, y) => x.number.localeCompare(y.number));
     slack = [];
     await post(app, `/api/admin/tickets/${a.id}/approve`, {}, "Bearer staff");
@@ -643,20 +696,20 @@ describe("alerts and logs", () => {
     await post(app, `/api/admin/tickets/${paid.id}/cancel`, { reason: "Not public sector" }, "Bearer staff");
     await post(app, `/api/admin/tickets/${a.id}/cancel`, { reason: "Asked to cancel" }, "Bearer staff");
     expect(slack.map(m => m.url)).toEqual(Array(3).fill("https://slack/tickets"));
-    expect(slack[0].text).toBe(`:white_check_mark: *Approved* by ops: Investor pass, Toronto\nAda Lovelace, Analytical Engines Ltd · ${a.number}`);
-    expect(slack[1].text).toBe(`:no_entry: *Rejected* by ops: Investor pass, Toronto\nAda Lovelace, Analytical Engines Ltd · ${b.number}`);
-    expect(slack[2].text).toMatch(/Rejected\* by ops: Government[^\n]*\n.* refunded$/);
+    expect(slack[0].text).toBe(`:white_check_mark: *Approved* by ops: test-free\nAda Lovelace, Analytical Engines Ltd · ${a.number}`);
+    expect(slack[1].text).toBe(`:no_entry: *Rejected* by ops: test-free\nAda Lovelace, Analytical Engines Ltd · ${b.number}`);
+    expect(slack[2].text).toMatch(/Rejected\* by ops: test-reduced[^\n]*\n.* refunded$/);
   });
 
   it("a purchase reaches Slack once; only a reduced price is emailed for review", async () => {
     let app = setup(FEB, conf("production"));
     await buy(app, "pass-toronto");
-    expect(slack.map(m => m.text)).toEqual([expect.stringContaining(":ticket: *New purchase*: 1 × Professional pass, Toronto, CA$5,082.94 with tax")]);
+    expect(slack.map(m => m.text)).toEqual([expect.stringContaining(":ticket: *New purchase*: 1 × Explorer pass, Toronto, CA$5,082.94 with tax")]);
     expect(slack[0].text).toContain("Grace &lt;!channel&gt;"); // nobody can ping the channel through a form
     expect(toTeam()).toHaveLength(0);
     app = setup(FEB, conf("production"));
-    await buy(app, "government-toronto");
-    expect(toTeam().map(m => m.subject)).toEqual(["Reduced price to check: Government and public agency pass, Toronto, Ada Lovelace"]);
+    await buy(app, "test-reduced");
+    expect(toTeam().map(m => m.subject)).toEqual(["Reduced price to check: test-reduced, Ada Lovelace"]);
   });
 
   it("an unexpected error is logged for Error Reporting and told to Slack once an hour, without the ticket link", async () => {

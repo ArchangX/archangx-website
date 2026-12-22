@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { buildDate, fromPrice, passesFree } from "../data/tickets";
-const free = passesFree(buildDate()); // rebuilt every night, so the ticket text changes on its own
+import { ticketsText } from "../data/tickets";
 import { jsonLd, organization, website } from "../data/seo";
 ---
 <Base title={"ArchangX — Space Data Centres, Wildfire AI and Digital Twins"} description={"ArchangX builds orbital data platforms: a space data centre technology stack and its digital twin, with machine-learning wildfire detection on top."} path="" nav="./">
@@ -10,8 +9,8 @@ import { jsonLd, organization, website } from "../data/seo";
   <img class="logo" src="assets/logo-dark.webp" alt="ArchangX logo: green wings around a flame-shaped heart" width="560" height="284">
   <h1>Data centres in orbit, <span class="flame-text">intelligence for a planet under fire</span></h1>
   <p>ArchangX designs orbital data platforms that see wildfires from space, process the data where it is captured, and are proven in a digital twin before anything flies.</p>
-  <a class="announce" href="summit-2027.html"><span class="tag">Toronto 21–22 June · Montreal 14–15 July 2027</span><b>Metatron Summit 2027: data centres in orbit</b><span>Live digital twin, ten panels, workshops and a hackathon with Metatron agents. {free ? `Registration is free until 31 December 2026; from 1 January 2027, Professional passes start at ${fromPrice()} plus tax.` : `Professional passes start at ${fromPrice()} plus tax.`}</span></a>
-  <p><a class="btn" href="summit-2027.html#register">Register for the summit</a></p>
+  <a class="announce" href="summit-2027.html"><span class="tag">Toronto 21–22 June · Montreal 14–15 July 2027</span><b>Metatron Summit 2027: data centres in orbit</b><span>Live digital twin, ten panels, workshops and a hackathon with Metatron agents. {ticketsText()}</span></a>
+  <p><a class="btn" href="summit-2027.html#register">Get Summit tickets</a></p>
 </div>
 
 <section class="block">
