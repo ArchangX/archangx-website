@@ -165,7 +165,7 @@ Two projects, so a test can never touch real attendees and each has its own free
    `/api` forwarding need it even when everything stays within the free quotas.
 2. **Run the setup script** in [Cloud Shell](https://shell.cloud.google.com), signed in as an owner:
    ```bash
-   git clone -b feature/ticketing-astro-stripe https://github.com/ArchangX/archangx-website.git
+   git clone -b staging https://github.com/ArchangX/archangx-website.git
    bash archangx-website/tools/setup_gcp.sh staging      # later: production
    ```
    It creates the project, budget alert, Firestore, service accounts, keyless GitHub sign-in, Stripe webhook, secrets
@@ -199,7 +199,7 @@ Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit
 ## 4. Stripe for Phase 2 (in addition to §2)
 
 - **API key** (Developers → API keys). Staging: the sandbox secret key is fine. Production: a **restricted key** with
-  *Checkout Sessions* write, *Prices* and *Products* read, *Refunds* write, *Payment Links*, *Promotion codes*,
+  *Checkout Sessions* write, *Prices* and *Products* write (for `stripe:sync`; read is enough afterwards), *Refunds* write, *Payment Links*, *Promotion codes*,
   *PaymentIntents* and *Charges* read, and *Webhook Endpoints* write (only for the setup script; remove it afterwards).
   Never commit keys.
 - **Webhook**: the setup script creates it, with the address `https://<project>.web.app/api/stripe/webhook`.
@@ -241,28 +241,31 @@ script prints the first eight.
   Production is also rebuilt every night.
 - Staging shows a "test site" bar on every page and is hidden from search engines.
 
-**Go live (cutover from GitHub Pages to Firebase Hosting)**
-1. Finish §3 and §4 and set the variables, except `HOSTING`.
-2. Set `HOSTING=firebase` and run *Actions → deploy-gcp → Run workflow* on `main`. The old Pages site stays up until
-   the DNS changes. Check `https://archangx-website.web.app` and
-   `https://archangx-website.web.app/api/health`.
-3. **Cloud Scheduler** (reminders):
+**Go live (cutover from GitHub Pages to Firebase Hosting).** The live site does not change until step 6.
+1. In Cloud Shell, as an owner: `bash tools/setup_gcp.sh production`, with the **live** Stripe key. Put the variables it prints
+   in the GitHub environment `production`. Turn on staff sign-in and email (§3).
+2. Stripe, live mode: create the tax rates (§2) and set `STRIPE_TAX_RATES`; then create the passes, from the repository in Cloud Shell:
    ```bash
-   URL=$(gcloud run services describe tickets-api --region=northamerica-northeast1 --format='value(status.url)')
-   gcloud scheduler jobs create http ticket-reminders --location=northamerica-northeast1 --schedule="0 9 * * *" --time-zone=America/Toronto \
-     --uri="$URL/api/tasks/reminders" --http-method=POST --oidc-service-account-email=tickets-scheduler@archangx-website.iam.gserviceaccount.com --oidc-token-audience=tickets-reminders
+   cd api && npm ci
+   export STRIPE_SECRET_KEY=$(gcloud secrets versions access latest --secret=stripe-secret-key --project=archangx-website)
+   npm run stripe:sync -- --live            # lists what it would do
+   npm run stripe:sync -- --write --live
    ```
-4. **Domain**: Firebase console → Hosting → *Add custom domain* `www.archangx.com`. Firebase shows the DNS records to
-   add. At Squarespace (Domains → archangx.com → DNS), **replace only the `www` record**, adding exactly what
-   Firebase shows (and the TXT record it asks for to verify, as a *new* record). **Never change or delete the MX
-   records or the existing TXT records: Google Workspace email depends on them.** The certificate is issued
-   automatically (minutes to a few hours).
-5. From now on, pushes to `main` deploy to Google Cloud and the GitHub Pages workflow stops.
-   In GitHub → Settings → Pages, you can then unpublish the Pages site.
-6. Run `npm run backfill` (§6) to bring in Phase 0 purchases, then deactivate the Payment Links in Stripe and clear
-   `paymentLink` in `tiers.json`.
-7. Live test: one order with a 100% promo code (no card), check the emails, check in the QR at `admin.html`, cancel
-   it. Then check the first real sale.
+   Create the promo codes in the Dashboard (§1).
+3. Slack and the "API is down" email: `bash tools/setup_alerts.sh production`, then `SLACK=on` (§8).
+4. Set the repository variable `HOSTING=firebase`, **then** merge `staging` into `main`. That push deploys to Google Cloud
+   and no longer to GitHub Pages; www still shows the old site. Check `https://archangx-website.web.app` and `/api/health`.
+5. Run `setup_gcp.sh production` again: it creates the daily reminders job and shows the DNS records. At Squarespace, add
+   **only the TXT records** it asks for; run it again until both certificates are `CERT_ACTIVE`.
+6. **Switch**: at Squarespace, replace the `www` record and the four GitHub `A` records of the bare domain with the ones shown. **Never change
+   or delete the MX records or the existing TXT records: Google Workspace email depends on them.** Then set `SITE_URL` to
+   `https://www.archangx.com` and run *Actions → deploy-gcp* on `main`.
+7. Live test: one order with a 100% promo code (no card; possible once passes are on sale), check the emails, check in the QR
+   at `admin.html`, cancel it. Then check the first real sale. If Payment Links were used, run `npm run backfill` (§6),
+   deactivate them in Stripe and clear `paymentLink` in `tiers.json`.
+8. After a day or two without problems, unpublish GitHub Pages (Settings → Pages). Never before the DNS has moved.
+9. **Making the repository private comes last, and needs the GitHub Team plan.** On the Free plan, a private repository loses its
+   environments, which hold the deploy settings of staging and production, and its Pages site is unpublished at once.
 
 **Roll back.** Site: `npx firebase-tools hosting:rollback` (or Firebase console → Hosting → release history →
 Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the previous revision. Code: `git revert
