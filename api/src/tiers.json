@@ -55,7 +55,7 @@
         { "name": "Standard", "price": 34500, "until": "2027-05-31", "lookupKey": "summit2027-discovery-standard-toronto" },
         { "name": "Final", "price": 39500, "lookupKey": "summit2027-discovery-final-toronto" }
       ],
-      "salesStart": "2027-01-05",
+      "salesStart": "2026-12-24",
       "salesEnd": "2027-06-18",
       "capacity": 150,
       "maxPerOrder": 20,
@@ -117,7 +117,7 @@
         { "name": "Standard", "price": 22500, "until": "2027-06-30", "lookupKey": "summit2027-discovery-standard-montreal" },
         { "name": "Final", "price": 24500, "lookupKey": "summit2027-discovery-final-montreal" }
       ],
-      "salesStart": "2027-01-05",
+      "salesStart": "2026-12-24",
       "salesEnd": "2027-07-12",
       "capacity": 45,
       "maxPerOrder": 20,
