@@ -21,11 +21,10 @@ git history of this file.
 2. **Before 5 January:** create the promo codes in live Stripe (TICKETING.md §1).
 3. **On 5 January:** check that the nightly rebuild opened the sales, then one small real order per city (the same section, 3).
 4. Remove what the live Stripe key no longer needs: *Webhook Endpoints* to none, *Products* and *Prices* to read (TICKETING.md §4).
-5. Set `updated` in `web/src/pages/privacy.astro` and its French twin to the real date: the live page says 1 January 2027.
-6. Add the live site to Google Search Console and Bing Webmaster Tools (SEO.md). It needs the user's accounts.
-7. Put the texts of `docs/events/` with the new prices on Luma, without paid ticket types there: link to the site.
-8. Before each event: after the badge deadline, print the badges (TICKETING.md §6), and bookmark `admin.html#checkin` on the door laptop.
-9. When convenient: remove what GitHub Pages left (`deploy.yml`, `web/public/CNAME`, `web/public/.nojekyll`).
+5. Add the live site to Google Search Console and Bing Webmaster Tools (SEO.md). It needs the user's accounts.
+6. Put the texts of `docs/events/` with the new prices on Luma, without paid ticket types there: link to the site.
+7. Before each event: after the badge deadline, print the badges (TICKETING.md §6), and bookmark `admin.html#checkin` on the door laptop.
+8. When convenient: remove what GitHub Pages left (`deploy.yml`, `web/public/CNAME`, `web/public/.nojekyll`).
 
 ## Decisions taken with the user
 
