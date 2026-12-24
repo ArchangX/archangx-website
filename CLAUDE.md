@@ -2,22 +2,22 @@
 
 Guidance for Claude Code (and people) working in this repository.
 
-> **Work in progress (December 2026):** Summit ticketing and the move to Astro/Google Cloud are on branch
-> `feature/ticketing-astro-stripe`. Status, open decisions and the remaining steps: `docs/HANDOFF.md`.
+> **Status (24 December 2026):** the site and the tickets API run on Google Cloud since 23 December 2026; passes go on sale on
+> 5 January 2027. Open decisions and the remaining steps: `docs/HANDOFF.md`.
 
 ## What this is
 The ArchangX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
 file, plus a small tickets API (`api/`, Node/TypeScript on Cloud Run, Firestore, Stripe) for Summit ticket sales.
-**Every push to `main` goes live in a few minutes**: on GitHub Pages until the cutover to Google Cloud (repository
-variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `docs/TICKETING.md` (decisions D12, D13).
+**Every push to `main` goes live in a few minutes**, on Firebase Hosting (the site) and Cloud Run (the API), in Google Cloud
+project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets: `docs/TICKETING.md` (decisions D12, D13).
 
 ## Layout
 - `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
   `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
   `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
-  Phase 0 form; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
+  registration form shown only in a build without the API; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
-  `assets/`, `data/fdi-map.json`, `CNAME` and `.nojekyll`. Build output: `web/dist/` (not committed).
+  `assets/`, `data/fdi-map.json`, and `CNAME` and `.nojekyll` (left from GitHub Pages). Build output: `web/dist/` (not committed).
 - French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only).
   Shared texts (nav, forms, error messages): `web/src/i18n/`, and the `fr` fields in `web/src/data/`. Decision D21.
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
@@ -35,9 +35,10 @@ variable `HOSTING=firebase`), then on Firebase Hosting + Cloud Run. Tickets: `do
   Slack webhooks and the "API is down" email. Errors, logs and messages: `docs/TICKETING.md` §8, `api/src/alerts.ts`;
   `tools/slack_deploy.sh` (CI only) reports deploys to Slack; `tools/version.sh` gives the version shown at the bottom
   right of every page.
-- `.github/workflows/deploy.yml`: GitHub Pages (until `HOSTING=firebase`): builds, checks, fingerprints, publishes
-  `web/dist`; also nightly. `.github/workflows/deploy-gcp.yml`: tests every PR and push, checks the branch rule,
-  and deploys `staging` (with `STAGING=on`) or `main` (with `HOSTING=firebase`) to Cloud Run and Firebase Hosting (`firebase.json`, `firestore.rules`).
+- `.github/workflows/deploy-gcp.yml`: tests every PR and push, checks the branch rule, and deploys `staging` or `main` to
+  Cloud Run and Firebase Hosting (`firebase.json`, `firestore.rules`); rebuilds production every night. The repository variables
+  `STAGING=on` and `HOSTING=firebase` switch these deploys on: keep both. `.github/workflows/deploy.yml` is the old GitHub Pages
+  deploy; `HOSTING=firebase` keeps it off.
 - `docs/`: ARCHITECTURE, DEPLOYMENT (DNS/HTTPS), OPERATIONS (update, roll back, troubleshoot), TICKETING (Stripe,
   Google Cloud setup, deploy, ticket operations), DECISIONS (design records), and `docs/events/` (event material,
   e.g. the Luma pack for Summit 2027).
@@ -51,7 +52,7 @@ and decision D8 (Guardian Aurora is conceptual and non-operational; readiness la
 
 ## Commands
 ```bash
-cd web && npm ci && npm run dev         # preview at http://localhost:4321 (Phase 0: no API)
+cd web && npm ci && npm run dev         # preview at http://localhost:4321 (no API: registration form, no ticket sales)
 cd web && npm run build                 # build web/dist; BUILD_DATE=2027-01-02 previews a later day
 cd web && npm test                      # the digital twin's orbit checks (web/src/twin)
 python tools/check_site.py              # checks web/dist: must report 0 problems before pushing
@@ -80,8 +81,9 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
 - Styles go in `web/public/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
   `eyebrow`, `two`, `idea`, `offer`, ...) rather than adding inline styles. The design is dark ("Version G", decision D20);
   `cream` makes a section light. Fonts are self-hosted in `web/public/assets/`.
-- No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Phase 0 Summit
-  registration form (`RegisterDialog.astro`) POSTs to FormSubmit (`formsubmit.co`) and rejects personal email domains;
+- No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Summit
+  registration form of a build without the API (`RegisterDialog.astro`, not on the live site) POSTs to FormSubmit
+  (`formsubmit.co`) and rejects personal email domains;
   payment happens on Stripe's own pages (a redirect, no Stripe script on ours); `admin.html` (staff only) uses
   Firebase Auth. React islands are bundled and self-hosted. The contact form only opens a `mailto:` link.
 - Never commit Stripe keys, `.env` files or service account keys. Secrets live in Secret Manager; GitHub uses
@@ -101,12 +103,12 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
 ## Publishing and rollback
 - **Branches: feature → staging → main, always by pull request.** Work on `feature/...`, merge into `staging`, test on
   the staging site, then merge `staging` into `main`. Never push to `staging` or `main` directly.
-- Push to `main` = deploy to production. Push to `staging` = deploy to staging (Google Cloud project
-  `archangx-staging`, Stripe sandbox), once the repository variable `STAGING=on` is set.
-- Roll back with `git revert <commit> && git push`. After the cutover, also `npx firebase-tools hosting:rollback`
-  (site) and Cloud Run revisions (API); see `docs/TICKETING.md`.
-- Domain DNS is at Squarespace (`www` CNAME to `archangx.github.io`); don't touch MX/TXT records, as Google
-  Workspace email depends on them. See `docs/DEPLOYMENT.md`.
+- Push to `main` = deploy to production (Google Cloud project `archangx-website`, live Stripe). Push to `staging` = deploy to
+  staging (project `archangx-staging`, Stripe sandbox).
+- Roll back at once in the Firebase console (site) and with Cloud Run revisions (API), then revert the commit through the usual
+  pull requests: `docs/OPERATIONS.md`.
+- Domain DNS is at Squarespace (`www` CNAME to `archangx-website.web.app`, bare domain A `199.36.158.100`); don't touch
+  MX/TXT records, as Google Workspace email depends on them. See `docs/DEPLOYMENT.md`.
 
 ## History
 The earlier FastAPI/GKE microservice version lives in git history (tag `pipeline-v1`); it's not used any more.

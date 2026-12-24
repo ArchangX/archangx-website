@@ -1,8 +1,7 @@
 # archangx.com
 
 The ArchangX website: an Astro site built to static pages, and a small tickets API for Metatron Summit 2027
-(Stripe, Cloud Run, Firestore). Published by GitHub Actions on every push: to GitHub Pages until the move to Google
-Cloud, then to Firebase Hosting. No third-party scripts or fonts on the public pages.
+(Stripe, Cloud Run, Firestore). Published by GitHub Actions to Firebase Hosting and Cloud Run on every push. No third-party scripts or fonts on the public pages.
 
 | Page | File |
 |---|---|
@@ -39,7 +38,7 @@ Documentation: [architecture and diagrams](docs/ARCHITECTURE.md) · [deployment,
 | Part | What it uses | Where |
 |---|---|---|
 | Website | Astro, built to static HTML with one CSS file; React islands for buying tickets, the ticket page and admin | `web/` |
-| Hosting | Firebase Hosting; it sends `/api/**` to the API. Production stays on GitHub Pages until the cutover | `firebase.json` |
+| Hosting | Firebase Hosting; it sends `/api/**` to the API | `firebase.json` |
 | Backend | Tickets API: Node 22, TypeScript and Hono, in a Docker container on Cloud Run (`tickets-api`, Montreal region `northamerica-northeast1`) | `api/` |
 | Database | Firestore: orders, tickets, attendees, seat counts, check-ins | `api/src/store-firestore.ts`, `firestore.rules` |
 | Payments | Stripe Checkout (a redirect to Stripe's pages) and Stripe webhooks; passes and prices only in `tiers.json` | `api/src/payments.ts`, `api/src/tiers.json` |
@@ -57,7 +56,7 @@ Documentation: [architecture and diagrams](docs/ARCHITECTURE.md) · [deployment,
 | Site | https://staging.archangx.com | https://www.archangx.com |
 | Google Cloud project | `archangx-staging` | `archangx-website` |
 | Stripe | Sandbox | Live |
-| Deploys when | Repository variable `STAGING=on` | `HOSTING=firebase` (until then: GitHub Pages, no tickets API) |
+| Deploys when | Repository variable `STAGING=on` | Repository variable `HOSTING=firebase` |
 
 Details: [architecture](docs/ARCHITECTURE.md), [tickets, Google Cloud and logs](docs/TICKETING.md) (§8 for errors and logs).
 
@@ -78,7 +77,7 @@ accepted only from `staging`.
 |---|---|
 | Any pull request | `deploy-gcp.yml` tests: API type check and tests, FDI map check, site build, `astro check`, digital-twin tests, link check. No deploy |
 | Push to `staging` | Tests, then deploy to staging: API image to Artifact Registry and Cloud Run, site and Firestore rules to Firebase Hosting, then a check that the site, its version and `/api/health` answer and that search engines are kept out |
-| Push to `main` | Today: `deploy.yml` builds and checks the site and publishes it to GitHub Pages. After the cutover: the same steps as staging, to production |
+| Push to `main` | The same steps as staging, to production |
 | Every night | Production is rebuilt so that date-dependent text stays current (site only) |
 | Every deploy | A message in Slack `#deployments` with the version (for the nightly rebuild, only if it fails) |
 
@@ -87,11 +86,10 @@ GitHub signs in to Google Cloud with Workload Identity Federation (no stored key
 as it was. Roll back: [docs/OPERATIONS.md](docs/OPERATIONS.md) and [docs/TICKETING.md](docs/TICKETING.md).
 
 ## Domain
-`web/public/CNAME` holds `www.archangx.com`. DNS stays at Squarespace: `www` is a CNAME to `archangx.github.io`,
-and the bare `archangx.com` forwards to `https://www.archangx.com`. HTTPS is issued by GitHub automatically.
+DNS stays at Squarespace: `www` is a CNAME to `archangx-website.web.app`, and the bare `archangx.com` redirects to
+`https://www.archangx.com`. Firebase issues and renews the HTTPS certificates. Records: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Cost
-US$0 on GitHub Pages. On Google Cloud with the tickets API: about US$0-5 a month within the free quotas, plus
-Stripe's fees per sale.
+About US$0-5 a month on Google Cloud within the free quotas, plus Stripe's fees per sale.
 
 Earlier versions (microservice pipeline on GKE, Cloud Run setup) are in the git history; the pipeline is tagged `pipeline-v1`.
