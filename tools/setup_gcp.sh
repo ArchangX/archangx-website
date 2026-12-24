@@ -187,16 +187,47 @@ app=""
 while [ -z "$app" ]; do app=$(google GET "$fb/webApps" | json '(d.get("apps") or [{}])[0].get("appId","")'); [ -n "$app" ] || sleep 3; done
 web=$(google GET "$fb/webApps/$app/config")
 
-if [ "$ENVIRONMENT" = staging ]; then
-  step "Address $DOMAIN"
-  google POST "$hosting/$PROJECT/customDomains?customDomainId=$DOMAIN" '{}' >/dev/null
-  sleep 10
-  dns=$(google GET "$hosting/$PROJECT/customDomains/$DOMAIN" | python3 -c '
+# connect DOMAIN BODY: adds the address to the site if it is missing, then prints its DNS records
+connect() {
+  local answer
+  answer=$(google GET "$hosting/$PROJECT/customDomains/$1")
+  if [ "$(json '"name" in d' <<<"$answer")" != True ]; then
+    answer=$(google POST "$hosting/$PROJECT/customDomains?customDomainId=$1" "$2")
+    [ "$(json '"error" in d' <<<"$answer")" != True ] || { echo "  $1: Firebase refused: $(json 'd["error"]["message"]' <<<"$answer")"; return 0; }
+    sleep 15
+    answer=$(google GET "$hosting/$PROJECT/customDomains/$1")
+  fi
+  python3 -c '
 import json, sys
 d = json.load(sys.stdin)
-for group in d.get("requiredDnsUpdates", {}).get("desired", []):
-    for r in group.get("records", []):
-        print("  %-6s %s  ->  %s" % (r.get("type"), r.get("domainName"), r.get("rdata")))') || dns=""
+cert = d.get("cert", {})
+print("  %s: host %s, ownership %s, certificate %s" % (sys.argv[1], d.get("hostState"), d.get("ownershipState"), cert.get("state")))
+seen = set()
+for updates in (cert.get("verification", {}).get("dns", {}), d.get("requiredDnsUpdates", {})):
+    for kind in ("desired", "discovered"):
+        for group in updates.get(kind, []):
+            for r in group.get("records", []):
+                line = (r.get("requiredAction") or "NONE", r.get("type"), r.get("domainName"), r.get("rdata"))
+                if line[0] == "NONE" or line in seen: continue
+                seen.add(line)
+                print("    %-6s %-5s %s  ->  %s" % line)
+if not seen: print("    no DNS change to make now")' "$1" <<<"$answer"
+}
+step "Address $DOMAIN"
+dns=$(connect "$DOMAIN" '{}')
+# the bare domain only redirects to www
+[ "$ENVIRONMENT" = staging ] || dns+=$'\n'$(connect "${DOMAIN#www.}" "{\"redirectTarget\":\"$DOMAIN\"}")
+
+if [ -z "$PAGES" ]; then
+  step "Daily reminders (Cloud Scheduler)"
+  url=$(gcloud run services describe tickets-api --region="$REGION" --format='value(status.url)' 2>/dev/null) || url=""
+  if [ -z "$url" ]; then note "the API is not deployed yet: run this script again after the first deploy"
+  elif gcloud scheduler jobs describe ticket-reminders --location="$REGION" >/dev/null 2>&1; then note "already there"
+  else
+    gcloud scheduler jobs create http ticket-reminders --location="$REGION" --schedule="0 9 * * *" --time-zone=America/Toronto \
+      --uri="$url/api/tasks/reminders" --http-method=POST --oidc-service-account-email="$SCHEDULER" \
+      --oidc-token-audience=tickets-reminders >/dev/null
+  fi
 fi
 
 step "Done. GitHub environment '$ENVIRONMENT': variables (none is secret)"
@@ -208,11 +239,14 @@ SITE_URL=https://$PROJECT.web.app
 FIREBASE_API_KEY=$(json 'd["apiKey"]' <<<"$web")
 FIREBASE_AUTH_DOMAIN=$(json 'd["authDomain"]' <<<"$web")
 VARS
-if [ -n "$PAGES" ]; then echo "PAGES_ONLY=on"; else printf 'RUNTIME_SA=%s\nSCHEDULER_SA=%s\n' "$RUNTIME" "$SCHEDULER"; fi
-if [ "$ENVIRONMENT" = staging ]; then
-  step "DNS at Squarespace: add this, and change nothing else"
-  echo "${dns:-  Not ready yet: see https://console.firebase.google.com/project/$PROJECT/hosting/sites}"
+if [ -n "$PAGES" ]; then echo "PAGES_ONLY=on"; else printf 'RUNTIME_SA=%s\nSCHEDULER_SA=%s\nTASKS_AUDIENCE=tickets-reminders\n' "$RUNTIME" "$SCHEDULER"; fi
+step "DNS at Squarespace. Never touch the MX records or the other TXT records: email depends on them"
+echo "$dns"
+if [ "$ENVIRONMENT" = production ]; then
+  note "The live site moves with these records, so in this order: 1. add only the TXT records; 2. run this script again until"
+  note "the certificates are CERT_ACTIVE and the new site is checked on https://$PROJECT.web.app; 3. then change the A, AAAA and CNAME records."
 fi
+note "Also: https://console.firebase.google.com/project/$PROJECT/hosting/sites"
 [ -z "$PAGES" ] || exit 0
 step "One step by hand: staff sign-in"
 echo "  https://console.firebase.google.com/project/$PROJECT/authentication > Get started > Google > Enable"
