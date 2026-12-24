@@ -1,76 +1,68 @@
 # Deployment: how www.archangx.com is set up
 
-> This describes the GitHub Pages hosting used until the cutover to Google Cloud. The Firebase Hosting and Cloud Run
-> setup, the DNS change for the cutover and the rollback to GitHub Pages are in [TICKETING.md](TICKETING.md), section 5.
+The site has run on Firebase Hosting, and the tickets API on Cloud Run, since 23 December 2026 (decisions D13 and D22). Before
+that it was on GitHub Pages, which is switched off. The setup of the Google Cloud projects, the GitHub variables and the deploy
+itself are in [TICKETING.md](TICKETING.md), sections 3 to 5; this page covers the address and HTTPS.
 
-Everything below has been done once; this page records it so it can be checked or rebuilt.
+## 1. Where it runs
 
-## 1. GitHub repository and Pages
+| | Production | Staging |
+|---|---|---|
+| Address | https://www.archangx.com | https://staging.archangx.com |
+| Google Cloud and Firebase project | `archangx-website` | `archangx-staging` |
+| Address without our DNS | https://archangx-website.web.app | https://archangx-staging.web.app |
+| Deployed by | push to `main`, and every night | push to `staging` |
+| Workflow | `.github/workflows/deploy-gcp.yml` | the same |
+| Switched on by (repository variables) | `HOSTING=firebase` | `STAGING=on` |
 
-| Setting | Value |
-|---|---|
-| Repository | https://github.com/ArchangX/archangx-website (public; Pages is free for public repos) |
-| Pages source | **GitHub Actions** (Settings → Pages → Build and deployment) |
-| Custom domain | `www.archangx.com` (also in `web/public/CNAME`) |
-| Enforce HTTPS | on (certificate issued 2026-10-27) |
-| Workflow | `.github/workflows/deploy.yml`, runs on every push to `main` and on demand (Actions → deploy → Run workflow) |
+**Keep `HOSTING=firebase`.** Without it, production deploys stop and the old GitHub Pages workflow (`deploy.yml`) starts running and
+fails, because Pages is switched off.
 
 ## 2. DNS at Squarespace
 
-Squarespace → Domains → archangx.com → DNS → DNS Settings.
-
-1. The **Squarespace Defaults** preset (A records to 198.185.159.x / 198.49.23.x, `www` CNAME to
-   `ext-sq.squarespace.com`, and an `HTTPS` record) was **deleted**; it pointed at the expired Squarespace site.
-2. **Custom records** now hold:
+Squarespace → Domains → archangx.com → DNS → DNS Settings. Squarespace emails a code to the account's owner before a change.
 
 | Type | Name | Data | Purpose |
 |---|---|---|---|
-| CNAME | `www` | `archangx.github.io` | the website |
-| A | `@` | `185.199.108.153` | bare domain → GitHub Pages |
-| A | `@` | `185.199.109.153` | 〃 |
-| A | `@` | `185.199.110.153` | 〃 |
-| A | `@` | `185.199.111.153` | 〃 |
+| CNAME | `www` | `archangx-website.web.app` | the website |
+| A | `@` | `199.36.158.100` | bare domain → Firebase, which redirects to `www` |
+| CNAME | `staging` | `archangx-staging.web.app` | the test site |
+| TXT | `@` | `hosting-site=archangx-website` | proves to Firebase that the bare domain is ours, **do not remove** |
+| TXT | `_acme-challenge.www`, `_acme-challenge` | codes from Firebase | issued the first certificates, before the DNS moved |
 | MX | `@` | `smtp.google.com` (priority 1) | Google Workspace email, **do not remove** |
 | TXT | `@` | `v=spf1 include:_spf.google.com ~all` | email sender policy, **do not remove** |
 | TXT | `google._domainkey` | `v=DKIM1; ...` | email signing, **do not remove** |
-| TXT | `_github-pages-challenge-ArchShahin` | verification code from GitHub | proves the domain is ours on GitHub, **do not remove** |
+| TXT | `_github-pages-challenge-archangx`, `_github-pages-challenge-archshahin` | codes from GitHub | stop anyone else from publishing a GitHub Pages site under our domain: keep them |
 
 The **Squarespace Domain Connect** preset (`_domainconnect`) can stay; it does not affect the site.
 
-## 3. HTTPS certificate
+## 3. HTTPS certificates
 
-GitHub Pages requests a Let's Encrypt certificate for `www.archangx.com` and `archangx.com` after DNS points to
-GitHub. Usually 15-60 minutes.
+Firebase issues and renews the certificates of `www.archangx.com` and `archangx.com` by itself, as long as the records above
+point to it. To see the state of both: Firebase console → Hosting → *Custom domains*, or run
+`bash tools/setup_gcp.sh production` again in Cloud Shell: it changes nothing that is already set up, and prints the state and
+any DNS record that is missing.
 
-**What happened on first setup (2026-10-26/27).** The certificate stayed at "authorization created" for about
-18 hours. First the old Squarespace A records (4-hour TTL) were still cached; after they expired, the request
-stayed stuck even though the Pages health check showed both domains valid and `is_https_eligible: true`.
-What got it issued: verify the domain at **account** level (github.com/settings/pages → Add a domain → TXT
-record `_github-pages-challenge-ArchShahin` in Squarespace → Verify), then remove and re-add the custom domain
-once. The certificate was approved within a few hours of that re-add (issued 2026-10-27, expires 2027-01-25;
-GitHub renews it automatically). Keep the verification TXT record: it also stops anyone else claiming the domain.
-Lessons: verify the domain before pointing DNS at GitHub, and lower the TTL a few hours before changing records.
-Don't remove and re-add repeatedly; each reset restarts the wait and can hit Let's Encrypt rate limits.
+**What we learned from the move (23 December 2026)**
+- Lower the TTL of a record at least one *old* TTL before changing it. `www` had a TTL of one day.
+- Firebase did not serve `www` until it saw only the new CNAME. Old DNS answers in Google's cache held that up for about 15
+  minutes, with "Site Not Found" for visitors who already had the new address. Clearing `www.archangx.com` at
+  https://dns.google/cache (types `CNAME` and `A`) fixed it.
+- A "Site Not Found" page can stay in Firebase's cache after that: deploy again to clear it.
 
-Check the state:
-```bash
-gh api repos/ArchangX/archangx-website/pages --jq '{cert: .https_certificate.state, https_enforced}'
-```
-`approved` (or `issued`) is done; then enable **Enforce HTTPS** (Settings → Pages, or
-`gh api -X PUT repos/ArchangX/archangx-website/pages -F https_enforced=true`).
-
-## 4. Rebuilding from scratch
-
-1. Create a public repo, push this project, Settings → Pages → Source: GitHub Actions.
-2. Set the custom domain `www.archangx.com`.
-3. Apply the DNS records in section 2.
-4. Push (or run the workflow), wait for the certificate, enable Enforce HTTPS.
-
-## 5. Verification
+## 4. Verification
 
 ```bash
-nslookup -type=CNAME www.archangx.com nsb1.squarespacedns.com    # -> archangx.github.io
+nslookup -type=CNAME www.archangx.com nsb1.squarespacedns.com    # -> archangx-website.web.app
+nslookup -type=A archangx.com nsb1.squarespacedns.com            # -> 199.36.158.100
 curl -sI https://www.archangx.com | head -1                       # -> HTTP/2 200
-curl -sI http://archangx.com | grep -i location                   # -> https://www.archangx.com/
-(cd web && npm ci && npm run build) && python tools/check_site.py   # -> 0 problems
+curl -s https://www.archangx.com/api/health                       # -> {"ok":true,"version":"..."}
+curl -sI https://archangx.com | grep -i location                  # -> https://www.archangx.com/
 ```
+
+## 5. Going back to GitHub Pages
+
+Not needed for a bad release: roll that back in Firebase and Cloud Run ([OPERATIONS.md](OPERATIONS.md)). GitHub Pages can't sell
+tickets, because it has no API. If Google Cloud had to be left altogether: Settings → Pages → Source *GitHub Actions*, custom domain
+`www.archangx.com`; delete the variable `HOSTING`; run Actions → deploy; then point `www` to `archangx.github.io` and the bare
+domain to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. A new certificate can take hours.

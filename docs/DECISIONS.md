@@ -245,3 +245,15 @@ A buyer on a French page gets Stripe's page in French and comes back to `/fr/`. 
 images and the admin page are still English. Values sent to the API stay in English, so staff lists are the same for all.
 Firebase's `trailingSlash: false` was removed: `/fr` must become `/fr/` for its relative links to work.
 **Revisit when.** Ticket emails are translated, or a third language is added.
+
+## D22. Production on Google Cloud; GitHub Pages switched off (2026-12-23)
+
+**Context.** Passes go on sale on 5 January 2027 and need the API. D13 had chosen Firebase Hosting; staging had proved it.
+**Decision.** `staging` replaced `main`, and production runs in its own Google Cloud project, `archangx-website`, with its own
+database, logs, secrets and live Stripe account, set up by the same script as staging and on the same billing account. `www` and
+the bare domain moved to Firebase Hosting on 23 December 2026, and GitHub Pages was unpublished the same evening. The repository
+stays public.
+**Why.** One way of deploying for both environments, and nothing a test does can reach real buyers. The repository stays public
+because GitHub's Free plan does not give private repositories the environments that hold the deploy settings.
+**Trade-off.** The old site is no longer a fallback: a bad release is rolled back in Firebase and Cloud Run.
+**Revisit when.** The repository has to be private: move to GitHub Team first, or rework the deploy to do without environments.
