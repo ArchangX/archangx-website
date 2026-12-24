@@ -115,41 +115,25 @@ details, and saves them as a *pending* order before it opens Stripe. An unfinish
 
 **Tax.** Admission to an event is taxed where the event takes place: 13% HST for Toronto; 5% GST + 9.975% QST for
 Montreal. The API therefore applies fixed Stripe Tax Rates per city (`STRIPE_TAX_RATES`), not Stripe Tax, which
-uses the buyer's address. **Confirm the GST/HST and QST registrations, rates and receipt wording with the
-accountant before 1 January.**
+uses the buyer's address. The rates were confirmed in December 2026. A rate can't be edited in Stripe: to change one, create a new
+rate and put its id in `STRIPE_TAX_RATES`.
 
-## 2. Phase 0, for 1 January 2027: Stripe Payment Links (no backend)
+## 2. Stripe account settings
 
-The site still runs on GitHub Pages. The Summit page shows the passes, "On sale 5 January" until then; after that they link to a
-Stripe Payment Link. The page is rebuilt every night, so it switches on its own (preview: `BUILD_DATE=2027-01-06 npm run build`
-in `web/`). Payment Links know neither the group discount nor the conditions on promo codes, so the pages do not mention groups.
+Done in the sandbox and in the live account (December 2026); here to check them or set up another account.
 
-1. **Stripe account**: create it at dashboard.stripe.com (Canada, CAD), complete business verification and add the
-   bank account for payouts. Start today: verification can take days.
-2. **Settings → Business**: legal name, address, support email `contact@archangx.com`. **Settings → Customer
-   emails**: turn on *Successful payments* and *Refunds* (this is the buyer's receipt). Add the GST/HST and QST
-   numbers to the receipt if the accountant asks for them (Settings → Business → Tax details).
-3. **Tax Rates** (Product catalogue → Tax rates, or *More → Tax rates*): `HST ON 13%`, `GST 5%`, `QST 9.975%`,
-   **exclusive**, jurisdiction Ontario / Canada / Quebec. Note their ids (`txr_…`).
-4. **Products and prices**: `npm run stripe:sync` creates them from `tiers.json` (§1, "Change tickets or prices").
-5. **Promo codes** (Product catalogue → Coupons → New): percentage or amount off, *Apply to specific products*,
-   then *Add promotion code*: the code customers type (e.g. `PARTNER20`), with expiry, maximum redemptions and
-   first-time-customer limits as needed.
-6. **Payment Links** (Payment Links → New), one per product: quantity adjustable (1–10); *Allow promotion codes*;
-   *Collect tax*: pick the tax rate(s) for that city; *Collect customers' addresses* (billing); *Require phone
-   number*; custom fields with keys `organization` (Organization) and
-   `jobtitle` (Job title); *Limit the number of payments* to the capacity; after payment, redirect to
-   `https://www.archangx.com/summit-2027.html?paid=1#register` (the form opens to collect each attendee's details,
-   including the name on their badge). Leave *Create an invoice* off: the receipt is enough.
-7. Put each link's URL in `paymentLink` of its tier in `api/src/tiers.json`, merge, and the page shows **Buy
-   pass**. (Without a link the button reads "Contact us to buy".)
-8. **Test**: switch to a Stripe *sandbox*, buy with card `4242 4242 4242 4242` and a 100% promo code, check the
-   receipt, tax line and redirect. Stripe does not allow test purchases with real cards in live mode: place one
-   live order with a 100% promo code (no card), then check the first real sale.
+1. **Settings → Business**: legal name, address, support email `contact@archangx.com` (not checked yet in the live account). **Settings → Customer
+   emails**: turn on *Successful payments* and *Refunds* (this is the buyer's receipt).
+2. **Tax Rates** (Product catalogue → Tax rates): `HST` 13% (Ontario), `GST` 5% (Canada), `QST` 9.975% (Quebec), all
+   **exclusive**. Their ids (`txr_…`) go in `STRIPE_TAX_RATES` (§4).
+3. **Products and prices**: `npm run stripe:sync` creates them from `tiers.json` (§1, "Change tickets or prices").
+4. **Promo codes** (Product catalogue → Coupons → New): percentage or amount off, *Apply to specific products*,
+   then *Add promotion code*, with expiry and maximum redemptions. Our own conditions go in its metadata (§1).
 
-Sales are visible in the Stripe Dashboard (Payments, Payment Links, Coupons). Attendee details arrive by email
-from FormSubmit, as today. When Phase 2 goes live, `npm run backfill` (§6) imports every Payment Link purchase into
-Firestore and emails those buyers their QR tickets.
+Stripe does not allow test purchases with real cards in live mode; how we check production: §5, "Test an order".
+
+**Stripe Payment Links** were the plan in case the API was not ready (*Phase 0*). They were not needed. A build without the API
+(`PUBLIC_API_BASE` empty) still shows the registration form, and a tier's `paymentLink` if it has one.
 
 ## 3. Google Cloud setup (one time per environment)
 
@@ -196,7 +180,7 @@ Change a secret: `gcloud secrets versions add stripe-secret-key --data-file=-`, 
 
 Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit.
 
-## 4. Stripe for Phase 2 (in addition to §2)
+## 4. Stripe for the API (in addition to §2)
 
 - **API key** (Developers → API keys). Staging: the sandbox secret key is fine. Production: a **restricted key** with
   *Checkout Sessions* write, *Prices* and *Products* write (for `stripe:sync`; read is enough afterwards), *Refunds* write, *Payment Links*, *Promotion codes*,
@@ -212,8 +196,8 @@ Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit
 **Branches: feature → staging → main, always by pull request.** A check fails any pull request into `main` that does
 not come from `staging`.
 
-**Switches** (GitHub → Settings → Secrets and variables → Actions → Variables): `STAGING=on` starts staging
-deploys; `HOSTING=firebase` starts production deploys on Google Cloud, **only at cutover** (below).
+**Switches** (GitHub → Settings → Secrets and variables → Actions → Variables): `STAGING=on` for staging deploys and
+`HOSTING=firebase` for production deploys. Both are on; keep them.
 
 **Variables of each GitHub environment** (Settings → Environments → `staging` / `production`; none is secret). The setup
 script prints the first eight.
@@ -234,43 +218,41 @@ script prints the first eight.
 | `SHEET_ID`, `ADMIN_EMAILS` | optional; `ADMIN_EMAILS` adds staff outside @archangx.com |
 
 **What the workflows do.**
-- `deploy.yml` (GitHub Pages) runs on every push to `main` and nightly while `HOSTING` is not `firebase`. It
-  builds the site without an API, so the site is Phase 0.
 - `deploy-gcp.yml` tests every pull request and every push to `staging` or `main`, then deploys that branch's
   environment if its switch is on: the API to Cloud Run, the site and Firestore rules to Firebase Hosting.
   Production is also rebuilt every night.
+- `deploy.yml` is the old GitHub Pages deploy. It is skipped while `HOSTING=firebase`.
 - Staging shows a "test site" bar on every page and is hidden from search engines.
 
-**Go live (cutover from GitHub Pages to Firebase Hosting).** The live site does not change until step 6.
-1. In Cloud Shell, as an owner: `bash tools/setup_gcp.sh production`, with the **live** Stripe key. Put the variables it prints
-   in the GitHub environment `production`. Turn on staff sign-in and email (§3).
-2. Stripe, live mode: create the tax rates (§2) and set `STRIPE_TAX_RATES`; then create the passes, from the repository in Cloud Shell:
-   ```bash
-   cd api && npm ci
-   export STRIPE_SECRET_KEY=$(gcloud secrets versions access latest --secret=stripe-secret-key --project=archangx-website)
-   npm run stripe:sync -- --live            # lists what it would do
-   npm run stripe:sync -- --write --live
-   ```
-   Create the promo codes in the Dashboard (§1).
-3. Slack and the "API is down" email: `bash tools/setup_alerts.sh production`, then `SLACK=on` (§8).
-4. Set the repository variable `HOSTING=firebase`, **then** merge `staging` into `main`. That push deploys to Google Cloud
-   and no longer to GitHub Pages; www still shows the old site. Check `https://archangx-website.web.app` and `/api/health`.
-5. Run `setup_gcp.sh production` again: it creates the daily reminders job and shows the DNS records. At Squarespace, add
-   **only the TXT records** it asks for; run it again until both certificates are `CERT_ACTIVE`.
-6. **Switch**: at Squarespace, replace the `www` record and the four GitHub `A` records of the bare domain with the ones shown. **Never change
-   or delete the MX records or the existing TXT records: Google Workspace email depends on them.** Then set `SITE_URL` to
-   `https://www.archangx.com` and run *Actions → deploy-gcp* on `main`.
-7. Live test: one order with a 100% promo code (no card; possible once passes are on sale), check the emails, check in the QR
-   at `admin.html`, cancel it. Then check the first real sale. If Payment Links were used, run `npm run backfill` (§6),
-   deactivate them in Stripe and clear `paymentLink` in `tiers.json`.
-8. After a day or two without problems, unpublish GitHub Pages (Settings → Pages). Never before the DNS has moved.
-9. **Making the repository private comes last, and needs the GitHub Team plan.** On the Free plan, a private repository loses its
-   environments, which hold the deploy settings of staging and production, and its Pages site is unpublished at once.
+**Production went live on 23 December 2026** (decision D22): live Stripe key, passes, tax rates, emails, reminders and Slack are set
+up, and `www.archangx.com` points to Firebase. DNS and certificates: [DEPLOYMENT.md](DEPLOYMENT.md).
 
-**Roll back.** Site: `npx firebase-tools hosting:rollback` (or Firebase console → Hosting → release history →
-Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the previous revision. Code: `git revert
-<commit> && git push`. Back to GitHub Pages entirely: unset `HOSTING` and point `www` back to
-`archangx.github.io` (docs/DEPLOYMENT.md).
+**Test an order.** With a live Stripe key the API ignores `TEST_NOW`, so production sells nothing before 5 January 2027.
+
+*1. On staging, any day: the whole purchase, with no real money.* Staging pretends it is 6 January 2027.
+1. https://staging.archangx.com → Tickets → a city → a pass. Use an @archangx.com address, for the buyer and the attendee: staging
+   emails no one else.
+2. Pay with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC. **Never a real card.**
+3. Check: the tax line on Stripe's page (13% HST for Toronto; 5% GST and 9.975% QST for Montréal); the order confirmation and the
+   ticket email with its QR code; the ticket page it links to; the message in `#staging-alerts`; the order in
+   https://staging.archangx.com/admin.html.
+4. In `admin.html`: check the ticket in, then buy a second one and cancel it with a refund.
+
+*2. In production, before 5 January: everything except payment.* Sign in at https://www.archangx.com/admin.html → Tickets → *Add
+speaker or staff ticket*, for yourself, with the email box ticked. Check that the email arrives and its link opens the ticket, then
+cancel the ticket: that frees the seat. This tests staff sign-in, the database and Gmail, but not Stripe.
+
+*3. In production, from 5 January: one small real order per city.* A 100% code asks for no card, so it does not test the payment.
+1. In live Stripe, create a coupon of **99% off** and one promotion code for it: hard to guess, *maximum redemptions* 2, expiry a
+   few days later, metadata `passes` = `discovery` and `one_pass` = `yes`. Never write the code in this repository.
+2. Buy one Discovery pass for each city with a real card. At the early-bird prices: Toronto CA$2.95 + 13% = about CA$3.33;
+   Montréal CA$1.95 + 5% + 9.975% = about CA$2.24.
+3. Check the same things as on staging, plus Stripe's receipt, the message in `#summit-tickets`, and the payment in the live Stripe
+   Dashboard with its webhook delivered (Developers → Webhooks).
+4. In `admin.html`, cancel both tickets with a refund, and check the refund in Stripe. Stripe keeps its fee.
+5. Turn the promotion code off in Stripe.
+
+**Roll back.** Site and API: [OPERATIONS.md](OPERATIONS.md), "Roll back".
 
 ## 6. Operations
 
@@ -289,7 +271,6 @@ Roll back). API: Cloud Run → tickets-api → Revisions → route 100% to the p
 | Read the data as tables | `admin.html` → Export CSV, or the staff Sheet; raw data in the Google Cloud console → Firestore |
 | Export attendees | `admin.html` → Export CSV (also the staff Sheet) |
 | Door check-in | `admin.html` → Check-in → choose the city → *Scan QR codes* (Chrome on Android or desktop), or type the check-in code printed under the QR |
-| Phase 0 import | `cd api && npm run backfill` (dry run), then `npm run backfill -- --write`; needs the same env as the service (`.env` with `STORE=firestore`, live restricted key, `EMAIL_MODE=gmail`) and `gcloud auth application-default login` |
 | Errors and logs | §8. Stripe → Developers → Webhooks → event deliveries (retry from there) |
 
 **Local development.** Demo mode, with no accounts: see [HANDOFF.md](HANDOFF.md), "Run it locally". It uses
