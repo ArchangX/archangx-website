@@ -1,0 +1,23 @@
+---
+// The diagram slideshow of exhibitions.html, in both languages.
+---
+<script is:inline>
+// Diagram slideshow: the track is a scroll-snap strip (swipe, trackpad and arrow keys work on their own);
+// this wires up the previous/next buttons and dots and keeps them in step with the scroll position.
+(() => {
+  const root = document.querySelector(".slides");
+  if (!root) return;
+  const track = root.querySelector(".slides-track"), slides = [...track.children],
+        dots = [...root.querySelectorAll(".slides-dots button")], nav = root.querySelector(".slides-nav");
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = () => slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 1;
+  const index = () => Math.round(track.scrollLeft / step());
+  const go = i => track.scrollTo({ left: ((i + slides.length) % slides.length) * step(), behavior: smooth ? "smooth" : "auto" });
+  const sync = () => { const i = index(); dots.forEach((d, n) => d.setAttribute("aria-current", n === i)); };
+  root.querySelector("[data-prev]").addEventListener("click", () => go(index() - 1));
+  root.querySelector("[data-next]").addEventListener("click", () => go(index() + 1));
+  dots.forEach((d, n) => d.addEventListener("click", () => go(n)));
+  track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+  nav.hidden = false; root.classList.add("ready"); sync();
+})();
+</script>

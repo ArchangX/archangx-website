@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import MailForm from "../components/MailForm.astro";
+import Route from "../components/Route.astro";
+import { bothCities, cad, montreal, oneOffs, packages } from "../data/sponsors";
+import { seats } from "../data/passes";
+---
+<Base title={"Sponsor and Exhibit: Metatron Summit 2027 — ArchangX"} description={"Sponsor packages for Metatron Summit 2027 in Toronto and Montréal: booths, passes, stage time and one-off sponsorships, with everything listed."} path="sponsor.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="sponsor.html">
+<div class="wrap page-hero tall gold">
+  <Crumbs here="Sponsor and exhibit" />
+  <h1>Put your brand where <span class="flame-text">space, AI and industry meet.</span></h1>
+  <p>Meet space agencies, satellite operators, primes, defence, universities and the developers building the next apps for orbit. Up to {seats("toronto")} guests in Toronto and {seats("montreal")} in Montréal.</p>
+  <div class="actions"><a class="btn" href="#reserve">Reserve a package</a></div>
+</div>
+
+<section class="block night">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">How it works</span><h2>From interest to your booth in four steps</h2></div>
+    <Route steps={["Pick a package", "Reserve your package", "Call with Parjam", "Onboarding kit"]} label="Sponsor steps" />
+  </div>
+</section>
+
+<section class="block night" id="packages">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Packages</span><h2>Three packages. Each includes everything in the one before it.</h2></div>
+    <p class="rule-line"><span class="eyebrow">One rule for both cities</span><span>Montréal is half the Toronto price.</span><span>Sponsoring both cities? 15% off the total.</span></p>
+    <div class="offers">{packages.map(p => <div class:list={["offer", { best: p.best }]}>
+      <div class="line">{p.best && <span class="tag">Recommended</span>}<span class="eyebrow">{p.spots}</span></div>
+      <h3>{p.name}</h3>
+      <div class="price"><b>{cad(p.toronto)}</b><span>Toronto</span></div>
+      <p class="later">Montréal {cad(montreal(p.toronto))} · both cities {cad(bothCities(p.toronto))}</p>
+      <a class:list={["btn", { ghost: !p.best }]} href="#reserve" data-package={p.name}>Reserve {p.name.split(" ")[0]}</a>
+      <span class="plus">{p.plus}</span>
+      <ul class="ticks">{p.features.map(f => <li>{f}</li>)}</ul></div>)}</div>
+    <p class="under">CAD, plus tax. Sponsors never control panel content. A deposit secures your package.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">One-off sponsorships</span><h2>Two moments to own</h2></div>
+    <div class="cards wide">{oneOffs.map(o => <div class="card"><span class="eyebrow">One-off · Toronto / Montréal</span><h3>{o.name}</h3><p>{cad(o.toronto)} / {cad(montreal(o.toronto))} · {o.text}</p></div>)}</div>
+  </div>
+</section>
+
+<section class="block night" id="reserve">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Step 2 of 4</span><h2>Reserve your package</h2><p>Parjam, our partnerships lead, replies within 2 business days with the agreement and invoice.</p></div>
+    <MailForm id="sponsor-form" subject="Sponsor" button="Send">
+      <input type="hidden" name="topic" value="Sponsor Metatron Summit 2027">
+      <label>Company<input name="org" required autocomplete="organization"></label>
+      <label>Your name<input name="name" required autocomplete="name"></label>
+      <label>Package<select name="package">{[...packages, ...oneOffs].map(p => <option selected={"best" in p && p.best}>{p.name}</option>)}</select></label>
+      <label>City<select name="city"><option>Toronto</option><option>Montréal</option><option>Both cities</option></select></label>
+      <label class="full">Anything we should know (optional)<textarea name="notes"></textarea></label>
+    </MailForm>
+  </div>
+</section>
+<script is:inline>
+document.querySelectorAll("[data-package]").forEach(a => a.addEventListener("click", () => { document.querySelector("#sponsor-form [name=package]").value = a.dataset.package; }));
+</script>
+</Base>

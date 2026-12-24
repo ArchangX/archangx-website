@@ -1,0 +1,19 @@
+---
+// An attendee's own ticket, in French (see ../ticket.astro). The language link keeps the ticket's secret #token.
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import TicketView from "../../components/TicketView";
+import { apiEnabled } from "../../lib/api";
+---
+<Base title="Votre billet — Metatron Summit 2027" description="Votre billet pour le Metatron Summit 2027, votre code QR et vos renseignements." path="ticket.html" noindex>
+<div class="wrap page-hero">
+  <Crumbs here="Votre billet" trail={[{ href: "summit-2027.html", label: "Metatron Summit 2027" }]} />
+  <span class="eyebrow">Metatron Summit 2027</span>
+  <h1>Votre billet</h1>
+</div>
+<section class="block">
+  <div class="wrap narrow">
+    {apiEnabled ? <TicketView client:load lang="fr" /> : <div class="notice"><b>Billets</b><p>Les billets en ligne ne sont pas encore offerts. Des questions? <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p></div>}
+  </div>
+</section>
+</Base>

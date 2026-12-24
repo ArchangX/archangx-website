@@ -1,0 +1,14 @@
+---
+// "Frequently asked": one <details> per question. Answers may contain HTML; they are our own text.
+import { langOf } from "../i18n/lang";
+import { translator } from "../i18n/ui";
+const tr = translator(langOf(Astro.url));
+interface Props { items: { q: string; a: string }[]; eyebrow?: string; title?: string }
+const { items, eyebrow = tr("Questions"), title = tr("Frequently asked") } = Astro.props;
+---
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">{eyebrow}</span><h2>{title}</h2></div>
+    <div class="faq">{items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+  </div>
+</section>

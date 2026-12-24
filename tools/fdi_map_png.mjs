@@ -2,10 +2,11 @@
 //
 //   node tools/fdi_map_png.mjs
 //
-// writes  site/assets/fdi-map-post.png  2400 x 3000 (a 1200 x 1500 layout at 2x), for LinkedIn and other posts
-//         site/assets/fdi-map-og.png    1200 x 630, the page's og:image (link previews crop to about 1.91:1)
+// writes  web/public/assets/fdi-map-post.png  2400 x 3000 (a 1200 x 1500 layout at 2x), for LinkedIn and other posts
+//         web/public/assets/fdi-map-og.png    1200 x 630, the page's og:image (link previews crop to about 1.91:1)
 //
-// Run it after  python tools/fdi_map.py  so the images show the same data as the page. No npm packages: it uses
+// Run it after  python tools/fdi_map.py  and  npm run build  (in web/), so the images show the same data as the page:
+// it serves the built site from web/dist. No npm packages: it uses
 // Node 22+ built-ins (http, fetch, WebSocket) and a Chromium browser already on the machine (Edge or Chrome).
 // Set BROWSER=/path/to/chrome if it is not found. The browser runs headless with a throwaway profile.
 
@@ -18,7 +19,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = path.join(ROOT, "site");
+const SITE = path.join(ROOT, "web", "dist");        // the built site, served to the browser
+const ASSETS = path.join(ROOT, "web", "public", "assets"); // where the images are written (copied into dist on build)
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
   ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webp": "image/webp" };
 const BROWSERS = [process.env.BROWSER,
@@ -136,9 +138,9 @@ async function main() {
       if (!r.result?.result?.value) throw new Error("fdi-map.html has no map: run  python tools/fdi_map.py  first.");
       await sleep(500);
       const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: L.width, height: L.height, scale: 1 } });
-      const out = path.join(SITE, "assets", L.file);
+      const out = path.join(ASSETS, L.file);
       await writeFile(out, Buffer.from(shot.result.data, "base64"));
-      console.log(`wrote site/assets/${L.file}  ${L.width * L.scale} x ${L.height * L.scale}  ${Math.round((await stat(out)).size / 1024)} KB`);
+      console.log(`wrote web/public/assets/${L.file}  ${L.width * L.scale} x ${L.height * L.scale}  ${Math.round((await stat(out)).size / 1024)} KB`);
       await send("Page.close").catch(() => {}); close();
     }
   } finally {

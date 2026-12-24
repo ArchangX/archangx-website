@@ -1,0 +1,42 @@
+---
+// The passes section of the Summit pages: both cities (summit-2027.html), or one city's.
+import PassCard from "./PassCard";
+import RegisterDialog from "./RegisterDialog.astro";
+import TicketPicker from "./TicketPicker";
+import { apiEnabled } from "../lib/api";
+import { buildDate, notYetOnSale, paymentLink, priceStepsText, salesOpenText, tierViews } from "../data/tickets";
+import { cities, groupDiscounts, type CityId } from "../../../api/src/tiers";
+import * as french from "../data/tickets.fr";
+import { cityDates, day, localTier } from "../i18n/format";
+import { langOf } from "../i18n/lang";
+import { translator } from "../i18n/ui";
+
+interface Props { city?: CityId }
+const { city } = Astro.props;
+const lang = langOf(Astro.url), tr = translator(lang);
+const openText = lang === "fr" ? french.salesOpenText : salesOpenText;
+const now = buildDate();
+const views = tierViews(now);
+const shown = (id: CityId) => views.filter(t => t.mode !== "closed" && t.city === id);
+const tax = lang === "fr" ? { toronto: "TVH de 13 %", montreal: "TPS et TVQ", both: "taxes" } : { toronto: "13% HST", montreal: "GST and QST", both: "tax" };
+---
+<section class="block night" id="register">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">{tr("Passes")}</span><h2>{tr("Choose your pass")}</h2>
+      {notYetOnSale(now) && <p><b>{openText}</b></p>}</div>
+    <div class="above"><span class="eyebrow">{lang === "fr" ? french.priceStepsText(city) : priceStepsText(city)}</span><span class="eyebrow green">{tr("Every pass includes the Day 2 hackathon")}</span></div>
+    {apiEnabled
+      ? <TicketPicker client:load initial={views} city={city} lang={lang} />
+      : (city ? [city] : Object.keys(cities) as CityId[]).map(id => <>
+          {!city && <h3 class="offers-city">{cities[id].name} · {cityDates(id, lang)}</h3>}
+          <div class="offers">{shown(id).map(t => <PassCard tier={t} lang={lang}>
+            {t.mode === "soon" ? <button class="btn ghost" type="button" disabled>{t.salesStart ? tr("On sale {day}", { day: day(t.salesStart, lang) }) : tr("On sale soon")}</button>
+              : paymentLink(t.id, now) ? <a class="btn" href={paymentLink(t.id, now)}>{tr("Buy pass")}</a>
+              : <a class="btn" href={`mailto:contact@archangx.com?subject=${encodeURIComponent((lang === "fr" ? "Sommet : " : "Summit pass: ") + localTier(t, lang).name)}`}>{tr("Contact us to buy")}</a>}
+          </PassCard>)}</div></>)}
+    {apiEnabled && <div class="groups">{groupDiscounts.map(g => <div><b>{g.percentOff}{lang === "fr" ? " %" : "%"}</b><span>{tr("off for {n} passes or more", { n: g.min })}</span></div>)}</div>}
+    <p class="under">{tr("Prices in CAD, plus {tax}.", { tax: tax[city ?? "both"] })} {apiEnabled && `${tr("Group discounts apply automatically, no form needed.")} `}{tr("Name each attendee when you book: each one gets their own ticket by email.")}</p>
+  </div>
+</section>
+
+{!apiEnabled && <RegisterDialog />}

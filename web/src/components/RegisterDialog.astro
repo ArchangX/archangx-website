@@ -1,0 +1,103 @@
+---
+// Phase 0 registration form (no tickets API yet): sends each registration by email through FormSubmit.
+// Also collects attendee details after a Stripe Payment Link purchase (summit-2027.html?paid=1#register).
+// Replaced by the TicketPicker island once PUBLIC_API_BASE is set at build time.
+// On the test site nothing is sent. What we receive (option values) is in English in both languages.
+import { cityDates } from "../i18n/format";
+import { langOf } from "../i18n/lang";
+import { translator } from "../i18n/ui";
+const lang = langOf(Astro.url), tr = translator(lang);
+// what the script says
+const say = Object.fromEntries((["Please fill in or correct: ", "Please fill in every required field.", "Please use your work or university email; personal addresses are not accepted.",
+  "Please enter a LinkedIn link (https://www.linkedin.com/in/…) or leave it empty.", "Please choose at least one day.", "Test site: the form is filled in correctly. Nothing was sent.",
+  "Sending…", "Thank you! Your registration was received. We will confirm by email.", "Sorry, it could not be sent. Please email contact@archangx.com instead."] as const).map(k => [k, tr(k)]));
+const when = (toronto: number, montreal: number) => lang === "fr" ? `(Toronto, ${toronto} juin · Montréal, ${montreal} juillet)` : `(Toronto ${toronto} June · Montréal ${montreal} July)`;
+const staging = import.meta.env.PUBLIC_STAGING === "1";
+---
+<dialog id="register-dialog" aria-labelledby="rg-title" data-test={staging ? "" : undefined}>
+  <form class="contact" id="register-form" novalidate>
+    <div class="dialog-head"><h3 id="rg-title">{tr("Register: Metatron Summit 2027")}</h3>
+      <button type="button" class="dialog-close" aria-label={tr("Close")} data-close-register>×</button></div>
+    <label for="rg-name">{tr("Full name")}<input id="rg-name" name="name" required autocomplete="name"></label>
+    <label for="rg-email">{tr("Work or university email")}<input id="rg-email" name="email" type="email" required autocomplete="email"></label>
+    <label for="rg-org">{tr("Organization")}<input id="rg-org" name="organization" required autocomplete="organization"></label>
+    <label for="rg-role">{tr("Job title or role")}<input id="rg-role" name="role" required autocomplete="organization-title"></label>
+    <label for="rg-phone">{tr("Phone number")}<input id="rg-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +.\(\)\/\-]{7,25}" title={tr("Digits, spaces and + ( ) - . / only")} placeholder="+1 514 555 0123"></label>
+    <label for="rg-city">{tr("City")}<select id="rg-city" name="city" required><option value="">{tr("Choose a city")}</option><option value="Toronto">Toronto, {cityDates("toronto", lang, false)}</option><option value="Montréal">Montréal, {cityDates("montreal", lang, false)}</option></select></label>
+    <label for="rg-badge">{tr("Name on your badge (optional)")}<input id="rg-badge" name="badge_name" maxlength="30" placeholder={tr("e.g. Liz")}></label>
+    <label for="rg-linkedin">{tr("LinkedIn profile (optional)")}<input id="rg-linkedin" name="linkedin" type="url" autocomplete="url" placeholder="https://www.linkedin.com/in/your-name"></label>
+    <fieldset><legend>{tr("Days you will attend")}</legend>
+      <label class="check"><input type="checkbox" name="days" value="Day 1 conference"> {tr("Day 1 conference")} {when(21, 14)}</label>
+      <label class="check"><input type="checkbox" name="days" value="Day 2 hackathon on site"> {tr("Day 2 hackathon, on site")} {when(22, 15)}</label>
+      <label class="check"><input type="checkbox" name="days" value="Day 2 workshops"> {tr("Day 2 workshops")} {when(22, 15)}</label>
+    </fieldset>
+    <label for="rg-evening">{tr("Evening celebration")}
+      <select id="rg-evening" name="evening"><option value="No">{tr("No")}</option><option value="Yes">{tr("Yes")}</option><option value="Yes, with family">{tr("Yes, with family")}</option></select></label>
+    <label for="rg-notes">{tr("Interests, accessibility or dietary needs (optional)")}<textarea id="rg-notes" name="notes"></textarea></label>
+    <input type="hidden" name="pass">
+    <input type="hidden" name="paid" value="no">
+    <p class="notice" id="rg-paid" hidden><b>{tr("Payment received")}</b><span>{tr("Thank you. Stripe has emailed your receipt. Please fill in this form once for each attendee, using the same buyer email in the notes.")}</span></p>
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="form-msg" id="rg-msg" role="status"></p>
+    <button class="btn" type="submit">{tr("Submit")}</button>
+    <p class="muted" style="font-size:14px">{tr("Your details are sent to ArchangX by email (via FormSubmit) and used only for this event. See the")} <a href="privacy.html">{tr("privacy policy")}</a>.</p>
+  </form>
+</dialog>
+<script is:inline define:vars={{ texts: say }}>
+(() => {
+  const dlg = document.getElementById("register-dialog"), form = document.getElementById("register-form"),
+        msg = document.getElementById("rg-msg"), btn = form.querySelector("button[type=submit]");
+  const personal = /@(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|qq|163|126|zoho|hey|fastmail|tutanota)\.([a-z]{2,6}|(co|com|net|org)\.[a-z]{2,3})$/i;
+  const say = (t, ok) => { msg.textContent = t; msg.className = "form-msg " + (ok ? "ok" : "err"); };
+  document.querySelectorAll("[data-open-register]").forEach(b => b.addEventListener("click", e => {
+    e.preventDefault(); if (dlg.showModal) dlg.showModal(); else location.href = "mailto:contact@archangx.com?subject=Register%3A%20Metatron%20Summit%202027";
+  }));
+  dlg.querySelector("[data-close-register]").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  // the pass and city of the card that was clicked
+  document.querySelectorAll("[data-pass]").forEach(b => b.addEventListener("click", () => {
+    form.elements.pass.value = b.dataset.pass || "";
+    if (b.dataset.city) form.elements.city.value = b.dataset.city;
+  }));
+  // back from a Stripe Payment Link: collect the attendees' details
+  if (new URLSearchParams(location.search).get("paid") === "1") {
+    form.elements.paid.value = "yes";
+    document.getElementById("rg-paid").hidden = false;
+  }
+  const paidReturn = new URLSearchParams(location.search).get("paid") === "1";
+  if (location.hash === "#register" && paidReturn && dlg.showModal) dlg.showModal();
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = form.elements, v = n => f[n].value.trim();
+    const days = [...form.querySelectorAll("input[name=days]:checked")].map(c => c.value);
+    // "linkedin.com/in/name" without https:// would fail the url check with a confusing message
+    if (v("linkedin") && !/^https?:\/\//i.test(v("linkedin"))) f.linkedin.value = "https://" + v("linkedin");
+    if (!form.checkValidity()) {
+      const bad = [...f].find(el => el.willValidate && !el.validity.valid);
+      const name = bad && bad.closest("label") ? bad.closest("label").firstChild.textContent.trim() : "";
+      say(name ? texts["Please fill in or correct: "] + name + "." : texts["Please fill in every required field."], false); form.reportValidity(); return;
+    }
+    if (personal.test(v("email"))) { say(texts["Please use your work or university email; personal addresses are not accepted."], false); f.email.focus(); return; }
+    if (v("linkedin") && !/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(v("linkedin"))) { say(texts["Please enter a LinkedIn link (https://www.linkedin.com/in/…) or leave it empty."], false); f.linkedin.focus(); return; }
+    if (!days.length) { say(texts["Please choose at least one day."], false); return; }
+    if (v("_honey")) return;
+    if ("test" in dlg.dataset) { say(texts["Test site: the form is filled in correctly. Nothing was sent."], true); return; }
+    btn.disabled = true; say(texts["Sending…"], true);
+    try {
+      // not shown to visitors. FormSubmit delivers to an address only after someone there clicks its confirmation email:
+      // activate contact@archangx.com before changing it here, or registrations are lost
+      const r = await fetch("https://formsubmit.co/ajax/shahin.vakilinia@archangx.com", {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ _subject: (v("paid") === "yes" ? "Paid pass details" : "Registration") + ": Metatron Summit 2027 " + v("city") + " — " + v("name") + " (" + v("organization") + ")",
+          _template: "table", _replyto: v("email"), pass: v("pass") || "—", paid: v("paid"), city: v("city"), name: v("name"), email: v("email"), organization: v("organization"),
+          role: v("role"), badge_name: v("badge_name") || "—", phone: v("phone"), linkedin: v("linkedin") || "—", days: days.join("; "), evening: v("evening"), notes: v("notes") || "—" })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === "false") throw new Error(j.message || r.status);
+      form.reset(); if (new URLSearchParams(location.search).get("paid") === "1") form.elements.paid.value = "yes"; say(texts["Thank you! Your registration was received. We will confirm by email."], true);
+    } catch (err) {
+      say(texts["Sorry, it could not be sent. Please email contact@archangx.com instead."], false);
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>

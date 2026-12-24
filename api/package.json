@@ -1,0 +1,32 @@
+{
+  "name": "archangx-tickets-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "stripe:sync": "node --env-file-if-exists=.env --import tsx src/scripts/stripe-sync.ts",
+    "backfill": "node --env-file-if-exists=.env --import tsx src/scripts/backfill-payment-links.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "firebase-admin": "^14.7.0",
+    "google-auth-library": "^11.4.1",
+    "hono": "^5.0.3",
+    "qrcode": "^1.5.4",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

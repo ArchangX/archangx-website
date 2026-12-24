@@ -1,0 +1,37 @@
+---
+// The first step to a pass: the city. Each city's page (summit-2027-<city>.html) has its passes.
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import MailForm from "../../components/MailForm.astro";
+import Route from "../../components/Route.astro";
+import { currentPrice, tiers, cities, type CityId } from "../../../../api/src/tiers";
+import { buildDate, fromPrice, groupNote, notYetOnSale, salesOpenText, ticketsText } from "../../data/tickets.fr";
+import { seats } from "../../data/passes";
+import { cityDates, day, priceName } from "../../i18n/format";
+const step = (id: CityId) => { const p = currentPrice(tiers.find(t => t.city === id)!, buildDate())!; return p.until ? ` · ${priceName(p.name!, "fr").toLowerCase()} jusqu’au ${day(p.until, "fr")}` : ""; };
+const label = { toronto: "YYZ · Édition phare", montreal: "YUL · Étudiants et recherche" };
+---
+<Base title={"Billets : Metatron Summit 2027 à Toronto et à Montréal — ArchangX"} description={`Laissez-passer pour le Metatron Summit 2027, en personne à Toronto (21 et 22 juin) et à Montréal (14 et 15 juillet). ${ticketsText()}`} path="tickets.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="summit-2027.html">
+<div class="wrap page-hero plain">
+  <Crumbs here="Billets" trail={[{ href: "summit-2027.html", label: "Metatron Summit 2027" }]} />
+  <h1>Choisissez votre <span class="flame-text">ville.</span></h1>
+  <p>Le Sommet se vit sur place : en personne seulement, avec le même programme dans les deux villes. Choisissez-en une, puis l’un des trois laissez-passer.{notYetOnSale() && <> <b>{salesOpenText}</b></>}</p>
+  <Route steps={["Choisir la ville", "Choisir le laissez-passer", "Vos renseignements", "Paiement"]} />
+  <div class="cities big">{(Object.keys(cities) as CityId[]).map(id => <a class="city" href={`summit-2027-${id}.html#register`}>
+    <span class="eyebrow">{label[id]} · {seats(id)} places</span><span class="place">{cities[id].name}</span><span class="date">{cityDates(id, "fr")}</span>
+    <span>3 laissez-passer · à partir de {fromPrice(id)}{step(id)}</span><span class="btn">Choisir {cities[id].name}</span></a>)}</div>
+  <p class="small">{groupNote}Paiement sécurisé par carte, sur la page de Stripe.</p>
+</div>
+
+<section class="block" id="requests">
+  <div class="wrap idea">
+    <div><span class="eyebrow">Demandes particulières</span><h2>Un besoin que les laissez-passer ne couvrent pas?</h2><p>Médias, conférenciers, accessibilité ou autre : écrivez-nous et notre équipe vous répondra dans un délai de 2 jours ouvrables.</p></div>
+    <MailForm id="request-form" subject="Demande pour le Sommet" button="Envoyer ma demande">
+      <label>Nom complet<input name="name" required autocomplete="name"></label>
+      <label>Organisation ou média<input name="org" autocomplete="organization"></label>
+      <label class="full">Ma demande concerne<select name="topic"><option>Médias</option><option>Prise de parole</option><option>Accessibilité</option><option value="Demande pour le Sommet">Autre chose</option></select></label>
+      <label class="full">Dites-nous-en plus<textarea name="message" required></textarea></label>
+    </MailForm>
+  </div>
+</section>
+</Base>

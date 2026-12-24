@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import MailForm from "../components/MailForm.astro";
+const topics = [
+  ["Sponsorship", "Packages, booths, hackathon prizes · goes to Parjam"],
+  ["Partnership or pilot", "Agencies, operators, research, apps on Metatron Guardian · goes to Shahin"],
+  ["Developers and hackathon", "Building an app for Metatron Guardian"],
+  ["Press", "Interviews and media passes · goes to Gabrielle"],
+  ["Passes", "Tickets, receipts, name changes · goes to Ali"],
+];
+---
+<Base title={"Contact — ArchangX"} description={"Contact ArchangX about sponsorship, partnerships and pilots, the hackathon, press and Summit passes."} path="contact.html" nav="contact.html">
+<div class="wrap page-hero">
+  <Crumbs here="Contact" />
+  <h1>Talk to <span class="flame-text">a real person.</span></h1>
+  <p>Pick a topic and your message goes to the right teammate. We reply within 2 business days.</p>
+</div>
+<section class="block night">
+  <div class="wrap idea">
+    <fieldset class="topics"><legend class="eyebrow">1 · Your topic</legend>
+      {topics.map(([name, text], i) => <label><input type="radio" name="topic" form="contact-form" value={name} checked={i === 0}><span><b>{name}</b><small>{text}</small></span></label>)}</fieldset>
+    <MailForm id="contact-form" subject="Message" button="Open in my email app">
+      <span class="eyebrow">2 · Your message</span>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Organisation<input name="org" autocomplete="organization"></label>
+      <label class="full">Message<textarea name="message" required></textarea></label>
+    </MailForm>
+  </div>
+</section>
+</Base>

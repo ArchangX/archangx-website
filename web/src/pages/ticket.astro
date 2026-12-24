@@ -1,0 +1,19 @@
+---
+// An attendee's own ticket: opened from the link in their email (ticket.html#<token>). Not in the nav; not indexed.
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import TicketView from "../components/TicketView";
+import { apiEnabled } from "../lib/api";
+---
+<Base title="Your ticket — Metatron Summit 2027" description="Your Metatron Summit 2027 ticket, QR code and details." path="ticket.html" noindex>
+<div class="wrap page-hero">
+  <Crumbs here="Your ticket" trail={[{ href: "summit-2027.html", label: "Metatron Summit 2027" }]} />
+  <span class="eyebrow">Metatron Summit 2027</span>
+  <h1>Your ticket</h1>
+</div>
+<section class="block">
+  <div class="wrap narrow">
+    {apiEnabled ? <TicketView client:load /> : <div class="notice"><b>Tickets</b><p>Online tickets are not available yet. Questions: <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p></div>}
+  </div>
+</section>
+</Base>

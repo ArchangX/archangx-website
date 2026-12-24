@@ -4,3 +4,8 @@ __pycache__/
 .env
 archangx-pipeline/
 archangx-pipeline.zip
+node_modules/
+web/dist/
+web/.astro/
+api/dist/
+.firebase/

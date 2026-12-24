@@ -12,7 +12,7 @@ No invitee is named as a speaker; add names only after each one confirms.
 | End | Tue 22 June 2027, 18:00 (America/Toronto). Hackathon 08:30-18:00 |
 | Location | Toronto, Ontario. Venue to be announced (choose "Location TBD") |
 | Visibility | Private until the venue and keynote are confirmed, then Public |
-| Tickets | Free for everyone who registers by 31 December 2026. From 1 January 2027, Summit passes start at CA$2,499. Free: Canadian Space Agency, Telesat and MDA Space staff (official email; this continues in 2027), students worldwide (online) and the hackathon. Sponsors get exhibition space |
+| Tickets | On sale from 5 January 2027: Discovery (students and professionals), Explorer (industry and delegations) and Pioneer (executives), from CA$295 plus tax in Toronto and CA$195 in Montréal; every pass includes the Day 2 hackathon. Prices: api/src/tiers.json, decision D19. Sponsors get exhibition space. **Passes are sold only on www.archangx.com (Stripe), not on Luma**: turn off registration on Luma and link to https://www.archangx.com/summit-2027.html#register (decisions D12 and D14, docs/TICKETING.md) |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
 | Hosts | ArchangX (calendar), Shahin Vakilinia |
@@ -52,7 +52,7 @@ Teams work on the Metatron space data centre digital twin together with Metatron
 
 **Workshops.** Six workshops alongside the hackathon, each on one part of the Metatron stack, worked through on the digital twin: orbit, structures, power and heat; compute, storage and network hardware; links, protocols and platform; data platform; AI, agents and applications; and the seven planes that cut across every layer (security, sovereignty, regulation, risk, the digital twin, operations and governance). Times, rooms and hosts to be announced.
 
-**Registration.** Registration is free until 31 December 2026. From 1 January 2027, Summit passes will start at CA$2,499. Given the number of registrations we are receiving, places are limited and each registration is reviewed, so we warmly encourage you to register early. Thank you for your interest; we look forward to welcoming you. Register with your work or university email. Free for Canadian Space Agency, Telesat and MDA Space staff (this continues in 2027), for students worldwide (online) and for the hackathon; sponsors get exhibition space. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
+**Tickets.** Passes go on sale on 5 January 2027 at www.archangx.com: Discovery for students and professionals, Explorer for industry and delegations, Pioneer for executives. They start at CA$295 plus tax in Toronto and CA$195 in Montréal, and every pass includes the Day 2 hackathon. Places are limited. Use your work or university email. Registrations from personal addresses (Gmail, Outlook, Yahoo and similar) are not approved. Speakers and partners will be announced as they confirm.
 
 Questions: contact@archangx.com · www.archangx.com
 
@@ -62,7 +62,7 @@ Luma already asks for name and email. Add these:
 
 1. **Organization** (short text, required)
 2. **Job title or role** (short text, required)
-3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 hackathon online · Day 2 workshops
+3. **Which days will you attend?** (multiple choice, required): Day 1 conference · Day 2 hackathon on site · Day 2 workshops
 4. **Topics you care about most** (checkboxes, optional): Quantum · Risk and space weather · Data platforms · Power and hardware · Agentic AI · Orchestration · Sovereignty, 6G and telecom · Wildfire detection
 5. **Are you interested in exhibiting, sponsoring or presenting a poster?** (checkboxes, optional): Exhibit · Sponsor · Poster · None
 6. **Joining the evening celebration?** (multiple choice, optional): Yes · Yes, with family (number of guests) · No

@@ -1,0 +1,104 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Faq from "../../components/Faq.astro";
+import SummitTickets from "../../components/SummitTickets.astro";
+import { apiEnabled } from "../../lib/api";
+import { groupText, ticketsText } from "../../data/tickets.fr";
+import { seats } from "../../data/passes";
+import { cityDates } from "../../i18n/format";
+import { cities, type CityId } from "../../../../api/src/tiers";
+
+const description = "Metatron Summit 2027, à Toronto les 21 et 22 juin et à Montréal les 14 et 15 juillet : centres de données en orbite, démonstration en direct du jumeau numérique, dix tables rondes, ateliers et hackathon avec les agents Metatron. " + ticketsText();
+const label = { toronto: "YYZ · Édition phare", montreal: "YUL · Étudiants et recherche" };
+---
+<Base title={"Metatron Summit 2027 : conférence sur les centres de données spatiaux — ArchangX"} description={description} path="summit-2027.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" ogDescription={"À Toronto les 21 et 22 juin et à Montréal les 14 et 15 juillet 2027 : centres de données en orbite, le jumeau numérique Metatron en direct, dix tables rondes, ateliers et hackathon avec les agents Metatron."} nav="summit-2027.html">
+<div class="wrap page-hero tall ember">
+  <Crumbs here="Metatron Summit 2027" />
+  <h1>Des centres de données <span class="flame-text">en orbite.</span></h1>
+  <p>Deux jours avec des agences spatiales, la défense, des exploitants, des scientifiques, des ingénieurs et des étudiants. Voyez Guardian Uriel détecter un feu de forêt en direct dans le jumeau numérique, puis créez votre propre application pour Metatron Guardian au hackathon.</p>
+  <div class="cities">{(Object.keys(cities) as CityId[]).map(id => <div class="city"><span class="eyebrow">{label[id]} · {seats(id)} places</span><span class="place">{cities[id].name}</span><span class="date">{cityDates(id, "fr")}</span>
+    <span>Jour 1 · Conférence et exposition<br>Jour 2 · Hackathon et ateliers<br>Lieu à confirmer</span><a class="btn" href={`summit-2027-${id}.html#register`}>Réserver pour {cities[id].name}</a></div>)}</div>
+</div>
+
+<section class="block">
+  <div class="wrap idea">
+    <div><span class="eyebrow">À propos du Sommet</span><h2>Le rendez-vous canadien de l’informatique en orbite</h2></div>
+    <div><p>Le Metatron Summit réunit les personnes qui mettront des centres de données en orbite : agences spatiales, exploitants de satellites, défense et services d’urgence, universités, et les développeurs qui écriront les applications.</p>
+      <p>Le jour 1 est consacré à la conférence : dix tables rondes, la détection en direct d’un feu de forêt par Guardian Uriel dans le jumeau numérique, et un hall d’exposition. Le jour 2 appartient aux créateurs : le hackathon Metatron Guardian et six ateliers pratiques.</p>
+      <p><a href="summit-2027-toronto.html">Toronto</a> (21 et 22 juin 2027) est l’édition phare. <a href="summit-2027-montreal.html">Montréal</a> (14 et 15 juillet 2027) est une édition plus petite, axée sur les étudiants et la recherche. Le programme est le même.</p></div>
+  </div>
+</section>
+
+<section class="block night" id="programme">
+  <div class="wrap">
+    <div class="head row"><div><span class="eyebrow">Jour 1 · même programme dans les deux villes</span><h2>Dix tables rondes</h2>
+      <p>Ouverture des portes à 8 h, pauses à 11 h 10 et à 15 h 10, repas du midi à 12 h 50. Toutes les heures sont à l’heure de l’Est. Les conférenciers sont annoncés à mesure qu’ils confirment leur présence.</p></div>
+      <a class="btn ghost" href="exhibitions.html#programme">Programme complet</a></div>
+    <div class="rows">
+      <div><span class="eyebrow">8 h 45</span><div><h3>Bienvenue et reconnaissance du territoire</h3><p>Par une personne autochtone, chef de file de l’intendance du feu, au sujet des communautés qui vivent en première ligne des feux de forêt. À Toronto, le 21 juin est la Journée nationale des peuples autochtones.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">9 h</span><div><h3>Conférence d’ouverture · Metatron, une pile de protocoles pour les centres de données en orbite</h3><p>En direct sur le <a href="digital-twin.html">jumeau numérique</a> : un feu se déclare, le satellite le détecte, une alerte de 149 octets atteint le sol en environ une minute et demie, et les agents expliquent chaque étape.</p></div><span class="eyebrow">Shahin Vakilinia, ArchAngX</span></div>
+      <div><span class="eyebrow">9 h 45</span><div><h3>1 · Des qubits en orbite</h3><p>Là où l’informatique quantique aide les centres de données spatiaux, et là où les solveurs classiques l’emportent déjà. La cryptographie post-quantique sur du matériel dont les clés ne pourront jamais être remplacées, et la distribution quantique de clés par liaisons optiques entre satellites.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">10 h 30</span><div><h3>2 · De la météo spatiale à la souveraineté</h3><p>Le registre des risques d’un centre de données orbital : tempêtes géomagnétiques, rayonnement et corruption silencieuse des données, débris, lancement, et résidence des données lors d’un réacheminement en pleine tempête. Modélisation des pertes, assurance, et qui paie.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">11 h 25</span><div><h3>3 · Les plateformes de données en orbite</h3><p>De Kafka au lakehouse quand le réseau ne fonctionne pas : diffusion d’événements en continu, passerelles tolérantes aux délais, tables de lakehouse, catalogues, mise en cache, gouvernance et traçabilité.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">12 h 10</span><div><h3>4 · Énergie, chaleur et silicium</h3><p>GPU et TPU tolérants au rayonnement, courant continu à haute tension et conversion à semi-conducteurs, tampons thermiques et radiateurs, terminaux optiques, et ce que les centres de données d’IA terrestres peuvent apprendre à l’espace.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">13 h 45</span><div><h3>5 · Macro-agents et compétences</h3><p>Comment quelques personnes peuvent exploiter des centaines de satellites grâce à une IA agentique qui observe et recommande sans jamais commander, et comment la vérification systématique s’applique aux agents eux-mêmes.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">14 h 30</span><div><h3>6 · Après Kubernetes</h3><p>Orchestrer des grappes qui perdent le contact pendant une heure : WebAssembly, unikernels, Kubernetes en périphérie, ordonnancement tenant compte des délais et de l’énergie, et GitOps sans plan de contrôle accessible.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">15 h 25</span><div><h3>7 · Souveraineté de l’IA, 6G et réseaux auto-organisés</h3><p>Qui contrôle les données, les modèles et les réseaux quand le calcul passe en orbite : cœurs de réseau souverains au sol, 6G non terrestre, réseaux autoréparateurs, et le plan de connectivité de Metatron, canadien d’abord, à commencer par la Saskatchewan.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">16 h 10</span><div><h3>8 · Le feu, de la foudre à la guerre</h3><p>Détection embarquée des feux de forêt, alerte précoce dans le Nord et indice mondial des feux visant zéro feu hors de contrôle. Un feu que l’on voit ne peut pas être caché.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">16 h 55</span><div><h3>9 · Approvisionnement : aérospatiale et centres de données au Canada</h3><p>Comment les agences, les maîtres d’œuvre, les exploitants et les jeunes entreprises achètent et vendent de la capacité spatiale et de centre de données au Canada. Approvisionnement souverain, qualification des fournisseurs de matériel de qualité spatiale, Politique des retombées industrielles et technologiques (RIT), et comment les centres de données canadiens peuvent devenir clients du calcul en orbite. Ce qu’il faut à une jeune entreprise canadienne pour décrocher son premier contrat public ou de maître d’œuvre.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">17 h 40</span><div><h3>10 · Le capital de risque en aérospatiale</h3><p>Ce que la prochaine vague d’entreprises spatiales canadiennes attend des investisseurs. Le 30 novembre 2026, Kepler Communications, de Toronto, a conclu une série D de 615 millions de dollars canadiens menée par Georgian, avec la participation de la Banque de l’infrastructure du Canada, d’Exportation et développement Canada et de la Banque de développement du Canada. Ce que cette ronde signifie pour le secteur : ce que recherchent les investisseurs, comment les capitaux publics et privés travaillent ensemble, et comment les fondateurs peuvent bâtir au Canada et croître à l’échelle mondiale. Pour le contexte : notre <a href="fdi-map.html">carte des IDE</a>, qui montre qui, à l’étranger, soutient l’espace, les technologies de défense et l’IA du Canada.</p></div><span class="eyebrow">À confirmer</span></div>
+      <div><span class="eyebrow">18 h 20</span><div><h3>Clôture · Zéro feu de forêt hors de contrôle d’ici 2030</h3><p>Suivie de la soirée festive à 19 h. Les familles sont les bienvenues.</p></div><span class="eyebrow">ArchAngX</span></div>
+    </div>
+    <div class="cards" style="margin-top:48px">
+      <div class="card"><span class="eyebrow">Toute la journée</span><h3>Hall d’exposition</h3><p>Le jumeau numérique en direct, les kiosques des partenaires et une séance d’affiches pour les articles de recherche et les travaux d’étudiants.</p></div>
+      <div class="card"><span class="eyebrow">12 h 50 · 15 h 10</span><h3>Causeries</h3><p>Des séances plus courtes avec un partenaire de l’industrie chacune, au repas du midi et à la pause de l’après-midi. Détails à venir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block scene gold" id="hackathon">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Jour 2 · Hackathon Metatron Guardian · pour ingénieurs et développeurs</span><h2 class="big">Créez la prochaine application <span class="flame-text">pour l’orbite.</span></h2>
+      <p>Metatron Guardian est une boutique d’applications pour l’orbite, et c’est au hackathon que naissent les prochaines. Des équipes d’une à cinq personnes, sur place à Toronto ou à Montréal, ont accès au jumeau numérique, aux agents d’IA de Metatron et à nos ingénieurs, avec une séance d’information avant l’événement. Le hackathon est compris dans tous les laissez-passer du Sommet.</p></div>
+    <div class="cards">
+      <div class="card"><span class="eyebrow">Volet 1</span><h3>Créer une application</h3><p>Créez une nouvelle application pour Metatron Guardian : inondations, glaces, méthane, cultures ou votre propre idée. Mettez-la à l’essai dans le jumeau numérique.</p></div>
+      <div class="card"><span class="eyebrow">Volet 2</span><h3>Dépanner</h3><p>Trouvez et corrigez les pannes injectées dans le jumeau numérique : liaisons perdues, surchauffe, chutes de puissance. Les agents recommandent; les personnes décident.</p></div>
+      <div class="card"><span class="eyebrow">Volet 3</span><h3>Améliorer Uriel</h3><p>Rendez Guardian Uriel plus rapide ou plus précis sur des scènes de feu du jumeau numérique.</p></div>
+    </div>
+    <div class="trio small" style="margin-block:48px">
+      <div><span class="eyebrow">8 h 30</span><b>Accueil, puis lancement à 9 h</b></div>
+      <div><span class="eyebrow">9 h 30</span><b>Début du hackathon · six ateliers en parallèle</b></div>
+      <div><span class="eyebrow">16 h</span><b>Fin des dépôts · démonstrations à 16 h 15</b></div>
+      <div><span class="eyebrow">17 h 30</span><b>Évaluation et prix, à annoncer</b></div>
+    </div>
+    <p>Pour qui : développeurs de logiciels, ingénieurs en IA et en apprentissage automatique, scientifiques des données, ingénieurs en aérospatiale et en systèmes, et étudiants.</p>
+    <div class="actions" style="margin-top:24px"><a class="btn" href="tickets.html">Réserver ma place</a><a class="btn ghost" href="contact.html">Une question sur le hackathon?</a></div>
+  </div>
+</section>
+
+<section class="block" id="workshops">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Jour 2 · Toronto, mardi 22 juin · Montréal, jeudi 15 juillet</span><h2>Ateliers : la pile Metatron, couche par couche</h2>
+      <p>Six ateliers en parallèle du hackathon. Chacun prend une partie de la <a href="technology-stack.html">pile Metatron</a>, de l’orbite et de l’énergie jusqu’aux données, à l’IA et aux agents, et l’explore sur le jumeau numérique. Pour les équipes du hackathon et pour toute personne qui veut aller plus loin que les tables rondes. Heures, salles et animateurs à annoncer.</p></div>
+    <div class="cards wide">
+      <div class="card"><span class="eyebrow">Atelier 1 · L01–L05</span><h3>Orbite, structures, énergie et chaleur</h3><p>La base physique : le site et l’environnement orbital, les structures et les bâtis, la conversion et la distribution de l’énergie, sa production et son stockage, et le refroidissement. <a href="technology-stack.html#band1">Les couches</a>.</p></div>
+      <div class="card"><span class="eyebrow">Atelier 2 · L06–L08</span><h3>Matériel de calcul, de stockage et de réseau</h3><p>Le matériel à l’intérieur du centre de données : le calcul, le stockage et la matrice réseau qui les relie. <a href="technology-stack.html#band3">Les couches</a>.</p></div>
+      <div class="card"><span class="eyebrow">Atelier 3 · L09–L13</span><h3>Liaisons, protocoles et plateforme</h3><p>Comment les satellites se connectent et exécutent des logiciels : radio, liaisons optiques et spectre; protocoles, routage et transport; micrologiciels, systèmes d’exploitation et virtualisation; services de plateforme; observabilité et exploitation. <a href="technology-stack.html#band4">Les couches</a>.</p></div>
+      <div class="card"><span class="eyebrow">Atelier 4 · L14–L16</span><h3>Plateforme de données</h3><p>Ingestion et diffusion en continu; stockage, lakehouse et mise en cache; gouvernance, catalogue et qualité des données. <a href="technology-stack.html#band5">Les couches</a>.</p></div>
+      <div class="card"><span class="eyebrow">Atelier 5 · L17–L21</span><h3>IA, agents et applications</h3><p>Modèles d’IA et perception, MLOps et cycle de vie des modèles, IA agentique et assurance, API et intégration, et les applications que les gens utilisent. <a href="technology-stack.html#band6">Les couches</a>.</p></div>
+      <div class="card"><span class="eyebrow">Atelier 6 · Toutes les couches</span><h3>Les sept plans</h3><p>Ce qui traverse toutes les couches : sécurité et vérification systématique, souveraineté et gouvernance des données, réglementation et conformité, risque et résilience, jumeau numérique et simulation, exploitation des missions et des services, et gouvernance du programme et de l’ingénierie. <a href="technology-stack.html#planes">Les plans</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<SummitTickets />
+
+<Faq eyebrow="Bon à savoir" items={[
+  { q: "Qui devrait participer au Metatron Summit?", a: "Les agences spatiales, les exploitants de satellites, la défense et les services d’urgence, les universités, ainsi que les ingénieurs et développeurs qui veulent créer des applications pour l’orbite. Le Sommet se tient en personne seulement." },
+  { q: "Y a-t-il un tarif étudiant?", a: "Oui. Choisissez le laissez-passer Discovery et utilisez le code STUDENT avec votre courriel d’une université canadienne pour obtenir 50 % de rabais, dans la limite des utilisations offertes." },
+  { q: "Peut-on participer en ligne?", a: "Non. Le Metatron Summit se tient en personne seulement, à Toronto et à Montréal." },
+  ...(apiEnabled ? [{ q: "Offrez-vous des tarifs de groupe?", a: groupText }] : []),
+  { q: "Je représente un média, je suis conférencier ou j’ai une demande particulière. Que faire?", a: 'Utilisez le <a href="tickets.html#requests">formulaire de demandes particulières</a> et notre équipe vous répondra dans un délai de 2 jours ouvrables.' },
+]} />
+</Base>

@@ -1,0 +1,197 @@
+{
+  "_readme": "The only place to change what is sold for Metatron Summit 2027. Read by the tickets API, the website and the Stripe sync. To add, remove or reprice a ticket: edit `tiers`, then run `npm run stripe:sync` in api/ (docs/TICKETING.md, 'Change tickets or prices'). pass: the pass type, the same in every city; promo codes name it. prices: in order; `price` in cents, before tax; `until`: last day of that price, Toronto time; `lookupKey`: the Stripe Price that is charged. salesStart, salesEnd: whole days, Toronto time, last day included. popular: marked on the site. formerIds: ids of older tiers whose tickets now count as this pass. staffTickets: tickets that staff create for this city (speakers, sponsors, press) count against this tier's seats. cities: when a venue is confirmed, update `venue` and add `venueName` and `streetAddress` (search engines show them). groupDiscounts: percent off every pass in an order of at least `min` passes; never added to a promo code. Optional, not used now: review (staff approve each ticket), proof (what buyers must tell us, with review), deposit (refunded at check-in), online (no badge or door check-in), kind `free` (by application). This file is public and is sent to browsers: never put promo codes here. Never change the id or lookupKey of a tier that has been sold; the ids `pass-` (Explorer) and `vip-` (Pioneer) are older names. Passes, prices, seats and dates: ticketing specs of 2026-12-21.",
+  "event": {
+    "id": "ms27",
+    "code": "MS27",
+    "name": "Metatron Summit 2027",
+    "timezone": "America/Toronto",
+    "currency": "cad",
+    "contactEmail": "contact@archangx.com",
+    "badgeDeadlineDays": 14
+  },
+  "cities": {
+    "toronto": {
+      "code": "TOR",
+      "name": "Toronto",
+      "region": "ON",
+      "dates": "21–22 June 2027",
+      "start": "2027-06-21T08:00:00-04:00",
+      "end": "2027-06-22T18:00:00-04:00",
+      "venue": "Toronto, Ontario (venue to be announced)"
+    },
+    "montreal": {
+      "code": "MTL",
+      "name": "Montréal",
+      "region": "QC",
+      "dates": "14–15 July 2027",
+      "start": "2027-07-14T08:00:00-04:00",
+      "end": "2027-07-15T18:00:00-04:00",
+      "venue": "Montréal, Quebec (venue to be announced)"
+    }
+  },
+  "days": {
+    "conference": "Day 1 conference",
+    "hackathon": "Day 2 hackathon on site",
+    "workshops": "Day 2 workshops",
+    "conference-online": "Day 1 conference online",
+    "hackathon-online": "Day 2 hackathon online"
+  },
+  "groupDiscounts": [
+    { "min": 3, "percentOff": 15 },
+    { "min": 5, "percentOff": 20 },
+    { "min": 10, "percentOff": 25 }
+  ],
+  "tiers": [
+    {
+      "id": "discovery-toronto",
+      "pass": "discovery",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Discovery pass, Toronto",
+      "summary": "For students and professionals: the keynotes, exhibition hall and live wildfire demo on Day 1, and the hackathon on Day 2.",
+      "formerIds": ["academic-toronto", "student-toronto", "student-online-toronto", "workshops-toronto"],
+      "prices": [
+        { "name": "Early bird", "price": 29500, "until": "2027-03-31", "lookupKey": "summit2027-discovery-early-bird-toronto" },
+        { "name": "Standard", "price": 34500, "until": "2027-05-31", "lookupKey": "summit2027-discovery-standard-toronto" },
+        { "name": "Final", "price": 39500, "lookupKey": "summit2027-discovery-final-toronto" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-06-18",
+      "capacity": 150,
+      "maxPerOrder": 20,
+      "review": false,
+      "days": ["conference", "hackathon"]
+    },
+    {
+      "id": "pass-toronto",
+      "pass": "explorer",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Explorer pass, Toronto",
+      "summary": "For industry and delegations: opening keynote, ten panels and the exhibition on Day 1, workshops and hackathon on Day 2, lunch and the evening celebration.",
+      "formerIds": ["early-toronto", "government-toronto", "startup-toronto"],
+      "prices": [
+        { "name": "Early bird", "price": 79500, "until": "2027-03-31", "lookupKey": "summit2027-professional-early-bird-toronto" },
+        { "name": "Standard", "price": 109500, "until": "2027-05-31", "lookupKey": "summit2027-professional-standard-toronto" },
+        { "name": "Final", "price": 129500, "lookupKey": "summit2027-professional-final-toronto" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-06-18",
+      "capacity": 250,
+      "maxPerOrder": 20,
+      "review": false,
+      "popular": true,
+      "staffTickets": true,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "vip-toronto",
+      "pass": "pioneer",
+      "city": "toronto",
+      "kind": "paid",
+      "name": "Pioneer pass, Toronto",
+      "summary": "For executives: everything in the Explorer pass, plus the VIP reception and lounge, a private dinner with the CEO, and 1:1 meetings.",
+      "formerIds": ["investor-toronto"],
+      "prices": [
+        { "name": "Early bird", "price": 179500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-toronto" },
+        { "name": "Standard", "price": 219500, "until": "2027-05-31", "lookupKey": "summit2027-vip-standard-toronto" },
+        { "name": "Final", "price": 249500, "lookupKey": "summit2027-vip-final-toronto" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-06-18",
+      "capacity": 100,
+      "maxPerOrder": 20,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "discovery-montreal",
+      "pass": "discovery",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Discovery pass, Montréal",
+      "summary": "For students and professionals: the keynotes, exhibition hall and live wildfire demo on Day 1, and the hackathon on Day 2.",
+      "formerIds": ["academic-montreal", "student-montreal", "student-online-montreal", "workshops-montreal"],
+      "prices": [
+        { "name": "Early bird", "price": 19500, "until": "2027-03-31", "lookupKey": "summit2027-discovery-early-bird-montreal" },
+        { "name": "Standard", "price": 22500, "until": "2027-06-30", "lookupKey": "summit2027-discovery-standard-montreal" },
+        { "name": "Final", "price": 24500, "lookupKey": "summit2027-discovery-final-montreal" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-07-12",
+      "capacity": 45,
+      "maxPerOrder": 20,
+      "review": false,
+      "days": ["conference", "hackathon"]
+    },
+    {
+      "id": "pass-montreal",
+      "pass": "explorer",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Explorer pass, Montréal",
+      "summary": "For industry and delegations: opening keynote, ten panels and the exhibition on Day 1, workshops and hackathon on Day 2, lunch and the evening celebration.",
+      "formerIds": ["early-montreal", "government-montreal", "startup-montreal"],
+      "prices": [
+        { "name": "Early bird", "price": 49500, "until": "2027-03-31", "lookupKey": "summit2027-professional-early-bird-montreal" },
+        { "name": "Standard", "price": 69500, "until": "2027-06-30", "lookupKey": "summit2027-professional-standard-montreal" },
+        { "name": "Final", "price": 79500, "lookupKey": "summit2027-professional-final-montreal" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-07-12",
+      "capacity": 75,
+      "maxPerOrder": 20,
+      "review": false,
+      "popular": true,
+      "staffTickets": true,
+      "days": ["conference", "workshops", "hackathon"]
+    },
+    {
+      "id": "vip-montreal",
+      "pass": "pioneer",
+      "city": "montreal",
+      "kind": "paid",
+      "name": "Pioneer pass, Montréal",
+      "summary": "For executives: everything in the Explorer pass, plus the VIP reception and lounge, a private dinner with the CEO, and 1:1 meetings.",
+      "formerIds": ["investor-montreal"],
+      "prices": [
+        { "name": "Early bird", "price": 119500, "until": "2027-03-31", "lookupKey": "summit2027-vip-early-bird-montreal" },
+        { "name": "Standard", "price": 134500, "until": "2027-06-30", "lookupKey": "summit2027-vip-standard-montreal" },
+        { "name": "Final", "price": 149500, "lookupKey": "summit2027-vip-final-montreal" }
+      ],
+      "salesStart": "2027-01-05",
+      "salesEnd": "2027-07-12",
+      "capacity": 30,
+      "maxPerOrder": 20,
+      "review": false,
+      "days": ["conference", "workshops", "hackathon"]
+    }
+  ],
+  "personalEmailDomains": [
+    "gmail",
+    "googlemail",
+    "outlook",
+    "hotmail",
+    "live",
+    "msn",
+    "yahoo",
+    "ymail",
+    "icloud",
+    "me",
+    "mac",
+    "aol",
+    "proton",
+    "protonmail",
+    "pm",
+    "gmx",
+    "mail",
+    "yandex",
+    "qq",
+    "163",
+    "126",
+    "zoho",
+    "hey",
+    "fastmail",
+    "tutanota"
+  ]
+}

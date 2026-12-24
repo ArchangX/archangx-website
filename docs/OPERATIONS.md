@@ -4,25 +4,26 @@
 
 | To change | Edit | Notes |
 |---|---|---|
-| Text on a page | `site/<page>.html` | each page is self-contained HTML |
-| Navigation or footer | the `<header class="site">` / `<footer class="site">` block in **every** page | keep them identical |
-| Colours, spacing, layout | `site/assets/style.css` | shared by all pages |
-| Logos and icons | `site/assets/` | keep the same file names, or update the references |
-| Contact email | `contact.html`: the mailto link and the form script | search the pages for `@archangx.com` |
-| Add a page | copy an existing page, change its content and `<title>`, add it to the nav in every page | the checker catches broken links |
+| Text on a page | `web/src/pages/<page>.astro` | HTML inside the shared layout; write `{` and `}` in text as `{"{"}` |
+| Navigation or footer | `web/src/data/nav.ts` (links) and `web/src/layouts/Base.astro` (markup) | once, for every page |
+| Ticket tiers, capacities, prices shown, sale dates | `api/src/tiers.json` | the charged price is the Stripe Price; see TICKETING.md |
+| Colours, spacing, layout | `web/public/assets/style.css` | shared by all pages |
+| Logos and icons | `web/public/assets/` | keep the same file names, or update the references |
+| Contact email | search `web/src` for `contact@archangx.com` | the registration form's hidden destination (`RegisterDialog.astro`) must first be activated with FormSubmit |
+| Add a page | copy an existing `.astro` page, set its `<Base>` props, add it to `nav.ts` | the checker catches broken links |
 
 Preview before publishing:
 ```bash
-cd site && python -m http.server 8000     # open http://localhost:8000
-python tools/check_site.py                # must report 0 problems
+cd web && npm ci && npm run dev           # open http://localhost:4321
+cd web && npm run build && cd .. && python tools/check_site.py   # must report 0 problems
 ```
 
 ## Publish
 
 ```bash
-git add site/ && git commit -m "Update <what>" && git push
+git add web/ api/ && git commit -m "Update <what>" && git push
 ```
-GitHub Actions publishes in 1-2 minutes. Watch it in the repo's **Actions** tab; a red run means the checker found a
+GitHub Actions builds and publishes in 2-3 minutes. Watch it in the repo's **Actions** tab; a red run means the checker found a
 problem and the live site was **not** changed.
 
 ## Roll back
@@ -44,7 +45,12 @@ The previous version is live again in 1-2 minutes.
 | "Your connection isn't private" | certificate not issued yet, or expired | see DEPLOYMENT.md section 3 |
 | Site shows "Website Expired" | DNS points back at Squarespace | check the DNS records in DEPLOYMENT.md section 2 |
 | 404 "Site not found" from GitHub | custom domain removed in repo settings | Settings → Pages → custom domain `www.archangx.com` |
+| Something fails on the ticket pages | an error in the API or the page | Error Reporting and the logs: [TICKETING.md](TICKETING.md), section 8 |
 | Email stopped working | MX/TXT records changed | restore the Google Workspace records (DEPLOYMENT.md section 2) |
+
+## Tickets
+
+Approvals, refunds, promo codes, check-in and the Google Cloud deploy: [TICKETING.md](TICKETING.md), section 6.
 
 ## Regular checks
 

@@ -17,7 +17,7 @@ GitHub-to-GCP delivery pipeline live in the Space Data Centre repository and are
 | Guardian Aurora | Arctic Early Warning (conceptual research module). Tagline: *The Northern Light of Eternal Vigil.* Line: *Vigilance beyond the northern horizon.* |
 | Unifying statement | *From the first spark upon the Earth to the distant horizons of the Arctic sky, Metatron Guardian envisions a future where celestial intelligence serves awareness, protection, and the preservation of life.* |
 
-Colours (tokens in `site/assets/style.css`): deep navy and midnight blue for space (the existing `--night` band and the
+Colours (tokens in `web/public/assets/style.css`): deep navy and midnight blue for space (the existing `--night` band and the
 Earth gradient), celestial gold `--gold`, Uriel amber `--uriel`, Aurora polar blue `--polar` and aurora green
 `--aurora-green`. The symbolism is stated as a posture (a constant watch), never as a technological capability.
 
@@ -25,10 +25,10 @@ Earth gradient), celestial gold `--gold`, Uriel amber `--uriel`, Aurora polar bl
 
 | Page | File | Role |
 |---|---|---|
-| Metatron Guardian | `site/guardian.html` | Landing page: identity, mission statement, two product cards, shared platform, digital twin demos, readiness, partnership |
-| Guardian Uriel | `site/wildfire.html` | Wildfire intelligence product (URL kept from the former "ML Wildfire Detection" page) |
-| Guardian Aurora | `site/guardian-aurora.html` | Conceptual, non-operational research module |
-| Digital Twin | `site/digital-twin.html#guardian` | The two selectable demonstrations |
+| Metatron Guardian | `web/src/pages/guardian.astro` | Landing page: identity, mission statement, two product cards, shared platform, digital twin demos, readiness, partnership |
+| Guardian Uriel | `web/src/pages/wildfire.astro` | Wildfire intelligence product (URL kept from the former "ML Wildfire Detection" page) |
+| Guardian Aurora | `web/src/pages/guardian-aurora.astro` | Conceptual, non-operational research module |
+| Digital Twin | `web/src/pages/digital-twin.astro#guardian` | The two selectable demonstrations |
 
 ## Product hierarchy
 

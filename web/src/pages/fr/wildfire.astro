@@ -1,0 +1,92 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/Crumbs.astro";
+---
+<Base title={"Guardian Uriel : la détection des feux de forêt depuis l’orbite — ArchangX"} description={"Guardian Uriel, une intelligence céleste qui protège la vie sur Terre : détection des départs de feux de forêt et alerte précoce par IA depuis l’orbite. Détection thermique fondée sur la physique, vérification par IA embarquée, notation de la confiance, alertes géolocalisées et signées."} path="wildfire.html" nav="solutions.html" ogImage="https://www.archangx.com/assets/og-wildfire.jpg" ogTitle={"Guardian Uriel — L’intelligence qui voit la première étincelle"} ogDescription={"Détection des départs de feux de forêt et alerte précoce par IA depuis l’orbite : détection thermique fondée sur la physique, vérification par IA embarquée, alertes géolocalisées et signées."}>
+<div class="wrap page-hero">
+  <Crumbs here="Guardian Uriel" trail={[{ href: "guardian.html", label: "Metatron Guardian" }]} />
+  <span class="eyebrow">Metatron Guardian · Renseignement sur les feux de forêt</span>
+  <h1>Guardian Uriel : l’intelligence qui <span class="flame-text">voit la première étincelle</span></h1>
+  <p>Une intelligence céleste qui protège la vie sur Terre. Les constellations d’observation de la Terre captent bien plus que ce qu’on peut envoyer au sol. Guardian Uriel détecte les départs de feux de forêt là où les données sont captées : ce qui redescend est une alerte géolocalisée et signée en quelques minutes, et non une image brute des heures plus tard.</p>
+</div>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">La chaîne de détection</span><h2>Du photon à l’intervention</h2>
+      <p>Huit étapes, du capteur aux personnes qui agissent. Les cinq premières se déroulent à bord du satellite ou dans le centre de données orbital.</p></div>
+    <div class="flow stages" aria-label="Chaîne de détection de Guardian Uriel">
+      <span>Capteurs satellitaires thermiques et multispectraux</span><i>→</i><span>Étalonnage radiométrique et masquage de qualité</span><i>→</i>
+      <span>Détection de candidats thermiques fondée sur la physique</span><i>→</i><span>Vérification par IA embarquée compacte</span><i>→</i>
+      <span>Notation de la confiance et de l’incertitude</span><i>→</i><span>Production d’événements géolocalisés</span><i>→</i>
+      <span>Transmission prioritaire et sécurisée des alertes</span><i>→</i><span>Tableau de bord au sol et archives des événements</span>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="cards">
+      <div class="card product uriel"><span class="tag">Détecter</span><h3>Détection fondée sur la physique</h3><p>La physique thermique trouve les candidats et un modèle compact les vérifie, ce qui rend les détections explicables et robustes face aux nuages, aux reflets du soleil et aux surfaces naturellement chaudes. Si le modèle est indisponible ou jugé non fiable, la voie purement physique continue de produire des événements.</p></div>
+      <div class="card product uriel"><span class="tag">Calculer</span><h3>Traitement embarqué et orbital</h3><p>La détection s’exécute sur l’ordinateur de bord du satellite et dans le centre de données orbital, ce qui réduit le délai entre la première signature de chaleur et l’alerte au sol.</p></div>
+      <div class="card product uriel"><span class="tag">Signaler</span><h3>Événements géolocalisés avec degré de confiance</h3><p>Le résultat est un événement de feu avec une position, un degré de confiance et une incertitude, signé à la source : prêt à réorienter des satellites et à joindre les intervenants.</p></div>
+      <div class="card product uriel"><span class="tag">Intervenir</span><h3>Pensé pour la gestion des urgences</h3><p>Conçu autour de véritables processus d’urgence : transmission prioritaire des alertes, tableau de bord au sol, archives des événements et intégration avec les organismes qui donnent suite aux alertes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Données et fonctions</span><h2>Ce qu’utilise Uriel</h2>
+      <p>La chaîne est conçue pour les bandes thermiques qui voient le feu, avec des bandes de contexte facultatives et des indicateurs de qualité explicites, pour que chaque événement précise à quel point on peut s’y fier.</p></div>
+    <ul class="ticks">
+      <li>Données thermiques en infrarouge moyen et lointain (MWIR et LWIR)</li>
+      <li>Contexte facultatif en infrarouge à ondes courtes (SWIR) et en lumière visible</li>
+      <li>Indicateurs de nuages et de qualité des capteurs joints à chaque événement</li>
+      <li>Repli sur la physique seule lorsque le modèle d’IA ne peut pas être utilisé</li>
+      <li>Corrélation temporelle des détections répétées d’un même feu</li>
+      <li>Estimation de la puissance radiative du feu</li>
+      <li>Provenance signée des événements, du satellite aux archives</li>
+      <li>Mode de démonstration synthétique, toujours désigné comme tel</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="readiness">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">État d’avancement</span><h2>Réalisé, prototype ou objectif de recherche</h2>
+      <p>Aucune validation en vol n’a eu lieu. Les performances de détection ne seront publiées qu’avec des preuves vérifiées.</p>
+      <div class="legend"><span class="tag designed">Conçu</span> consigné dans la recherche <span class="tag proto">Prototype</span> fonctionne dans le jumeau numérique avec des données synthétiques <span class="tag research">Objectif de recherche</span> pas encore réalisé</div></div>
+    <div class="cards">
+      <div class="card"><span class="tag designed">Conçu</span><h3>Détection et notation des candidats thermiques</h3><p>Détection fondée sur la physique, étalonnage et masquage de qualité, issus de la recherche sur la détection des feux de forêt et la notation thermique.</p></div>
+      <div class="card"><span class="tag designed">Conçu</span><h3>Provenance signée et transmission prioritaire</h3><p>Signature des événements, intégrité et transmission par priorité, issues des travaux sur la cybersécurité et la résilience.</p></div>
+      <div class="card"><span class="tag proto">Prototype</span><h3>Parcours de l’événement de bout en bout</h3><p>Un feu se déclare, le satellite le détecte et une alerte de 149 octets atteint le sol en environ une minute et demie, dans le jumeau numérique.</p></div>
+      <div class="card"><span class="tag proto">Prototype</span><h3>Mode de démonstration synthétique</h3><p>La carte de la Terre avec détections simulées et indicateurs de confiance et de gravité.</p></div>
+      <div class="card"><span class="tag research">Objectif de recherche</span><h3>Vérification compacte par IA embarquée</h3><p>Un modèle assez petit pour fonctionner sur du matériel de périphérie tolérant au rayonnement, avec un contrôle statistique de fidélité.</p></div>
+      <div class="card"><span class="tag research">Objectif de recherche</span><h3>Puissance radiative du feu et corrélation temporelle</h3><p>La PRF à partir des luminances mesurées par le satellite, et le regroupement des détections répétées en un seul feu qui évolue.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Pourquoi en orbite</span><h2>Moins de données à descendre, des réponses plus rapides</h2>
+      <p>C’est la capacité de la liaison descendante, et non les capteurs, qui limite la vitesse à laquelle un feu est vu. Le traitement en périphérie envoie d’abord la réponse, puis les preuves.</p></div>
+    <ul class="ticks">
+      <li>Détection là où l’image est captée</li><li>Seuls les événements et les preuves sont transmis au sol</li>
+      <li>Signatures de chaleur confirmées par la physique thermique, et pas seulement par des motifs</li><li>Chaque événement peut déclencher d’autres observations de la même zone</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block night">
+  <div class="wrap two">
+    <div class="head"><span class="eyebrow">Le nom</span><h2>Nommé d’après Uriel</h2>
+      <p>Uriel est l’archange de la lumière, de la sagesse et du feu. Le nom énonce l’intention : voir, comprendre et avertir. Ce qui voit, c’est la physique thermique, vérifiée par un modèle compact et signée avant de quitter le satellite.</p></div>
+    <div class="head"><span class="eyebrow">Démonstration</span><h2>À voir dans le jumeau numérique</h2>
+      <p>La <a href="digital-twin.html#guardian">démonstration de Guardian Uriel</a> montre des détections simulées sur une carte de la Terre, leur degré de confiance et leur gravité, et le parcours de l’événement du satellite au sol. Vous pouvez aussi <a href="contact.html">réserver une démonstration en direct</a>.</p></div>
+  </div>
+</section>
+
+<section class="block"><div class="wrap"><div class="connected"><span class="eyebrow">Liens</span>
+  <span>Guardian Uriel est le premier produit de <a href="guardian.html">Metatron Guardian</a>. Il <a href="technology-stack.html">fonctionne sur</a> la pile technologique, que le <a href="digital-twin.html">jumeau numérique</a> modélise de bout en bout.</span></div></div></section>
+</Base>

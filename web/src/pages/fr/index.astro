@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import Globe from "../../components/Globe.astro";
+import { fromPrice, notYetOnSale, salesOpenText } from "../../data/tickets.fr";
+import { seats } from "../../data/passes";
+import { jsonLd, organization, website } from "../../data/seo";
+import { cityDates } from "../../i18n/format";
+import { cities } from "../../../../api/src/tiers";
+---
+<Base title={"ArchangX — Metatron Guardian, la plateforme des applications en orbite"} description={"Metatron Guardian est une plateforme canadienne pour les applications spatiales. La première, Guardian Uriel, est conçue pour repérer les feux de forêt depuis l’orbite et alerter le sol en quelques minutes."} path="" nav="./">
+<script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, { ...website, url: website.url + "fr/", "@id": website["@id"] + "-fr", inLanguage: "fr-CA" })} />
+<section class="home-hero">
+  <div class="wrap">
+    <div class="say">
+      <span class="eyebrow">Metatron Guardian · Conçu au Canada</span>
+      <h1>Un gardien<br>en <span class="flame-text">orbite.</span></h1>
+      <p>Metatron Guardian est une plateforme pour les applications qui fonctionnent dans l’espace. La première, <strong>Guardian Uriel</strong>, est conçue pour repérer les feux de forêt depuis l’orbite et alerter le sol en quelques minutes.</p>
+      <div class="actions"><a class="btn" href="solutions.html">Découvrir la plateforme</a><a class="btn ghost" href="how-it-works.html">Comment ça marche</a></div>
+    </div>
+    <Globe />
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap two level">
+    <div class="head"><span class="eyebrow">La plateforme</span><h2 class="big">Une plateforme.<br>Plusieurs missions.</h2>
+      <p>Voyez Metatron Guardian comme une <strong>boutique d’applications pour l’orbite</strong>. La plateforme fournit ce dont chaque mission a besoin : données satellitaires, puissance de calcul dans l’espace, modèles d’IA et alertes dignes de confiance. Chaque application s’en sert pour résoudre un problème précis.</p>
+      <p>La détection des feux de forêt est notre première application, pas la seule. La même plateforme peut surveiller les inondations, les glaces de l’Arctique, les fuites de méthane ou les cultures. Les développeurs pourront créer ces applications avec nous, dès le hackathon du Sommet.</p>
+      <div class="actions"><a class="btn ghost" href="solutions.html">En savoir plus</a></div></div>
+    <div class="strata">
+      <div><span class="eyebrow">Applications</span><div><b>Uriel · Aurora · la vôtre</b><p>Chaque application remplit une mission et fonctionne aux côtés des autres.</p></div></div>
+      <div class="on"><span class="eyebrow">Plateforme</span><div><b>Metatron Guardian</b><p>La boutique d’applications : arrivée des données, IA, alertes signées, séparation sûre entre les applications.</p></div></div>
+      <div><span class="eyebrow">Infrastructure</span><div><b>Centre de données spatial Metatron</b><p>Des ordinateurs en orbite qui traitent les données là où elles sont captées.</p></div></div>
+      <div><span class="eyebrow">Banc d’essai</span><div><b>Jumeau numérique</b><p>Chaque application est mise à l’essai au sol avant de voler.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block scene ember deep">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Application 01 · Guardian Uriel</span><h2 class="big">La détection des feux <span class="flame-text">depuis l’orbite</span></h2>
+      <p>Uriel cherche la chaleur d’un nouveau feu, la confirme grâce à l’IA embarquée à bord du satellite et envoie aux intervenants une courte alerte signée : où, avec quelle certitude, avec quelle gravité. Aujourd’hui, l’application fonctionne comme prototype dans notre jumeau numérique.</p>
+      <div class="actions"><a class="btn ghost" href="wildfire.html">En savoir plus</a></div></div>
+  </div>
+</section>
+
+<section class="block scene gold">
+  <div class="wrap">
+    <div class="head row"><div><span class="eyebrow">Metatron Summit 2027 · en personne</span><h2 class="big">Venez voir. <span class="flame-text">Venez bâtir.</span></h2>
+      <p>Deux jours, deux villes. Dix tables rondes, la démonstration en direct d’Uriel et, le jour 2, un hackathon où ingénieurs et développeurs créent les prochaines applications de Metatron Guardian.{notYetOnSale() && ` ${salesOpenText}`}</p></div>
+      <a class="btn ghost" href="summit-2027.html">Découvrir le Sommet</a></div>
+    <div class="cities">
+      <a class="city" href="summit-2027-toronto.html"><span class="eyebrow">YYZ · Édition phare · {seats("toronto")} places</span><span class="place">{cities.toronto.name}</span><span class="date">{cityDates("toronto", "fr")}</span><span>3 laissez-passer, à partir de {fromPrice("toronto")} · voir →</span></a>
+      <a class="city" href="summit-2027-montreal.html"><span class="eyebrow">YUL · {seats("montreal")} places</span><span class="place">{cities.montreal.name}</span><span class="date">{cityDates("montreal", "fr")}</span><span>3 laissez-passer, à partir de {fromPrice("montreal")} · voir →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block night">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Explorer le site</span><h2>Tout ArchAngX, une page à la fois</h2></div>
+    <div class="explore">
+      <a href="how-it-works.html"><span class="pic" style="--at:14% 22%;--zoom:330%"></span><span class="eyebrow">Comment ça marche</span><h3>De la première étincelle à l’alerte signée</h3><span>Comment un centre de données orbital transforme des images brutes en alerte fiable.</span><span class="btn ghost">Lire la suite</span></a>
+      <a href="solutions.html"><span class="pic"></span><span class="eyebrow">Solutions</span><h3>Metatron Guardian et ses applications</h3><span>La plateforme, Guardian Uriel, Guardian Aurora et le jumeau numérique.</span><span class="btn ghost">Lire la suite</span></a>
+      <a href="summit-2027.html"><span class="pic" style="--at:22% 34%;--zoom:520%;--glow:var(--gold-glow)"></span><span class="eyebrow">Sommet 2027</span><h3>Toronto en juin, Montréal en juillet</h3><span>Dix tables rondes, un jumeau numérique en direct et le hackathon des développeurs.</span><span class="btn ghost">Lire la suite</span></a>
+      <a href="sponsor.html"><span class="pic" style="--at:50% 30%;--zoom:240%;--glow:var(--ember)"></span><span class="eyebrow">Commandites</span><h3>Votre marque au cœur de l’événement</h3><span>Trois forfaits de commandite pour Toronto et Montréal, avec tous les détails.</span><span class="btn ghost">Lire la suite</span></a>
+      <a href="about.html"><span class="pic logo"><img src="../assets/logo-dark.webp" alt="" width="300" height="152" loading="lazy"></span><span class="eyebrow">À propos</span><h3>Les gens derrière le gardien</h3><span>Notre mission, le nom et le logo, et l’équipe.</span><span class="btn ghost">Lire la suite</span></a>
+    </div>
+  </div>
+</section>
+</Base>
