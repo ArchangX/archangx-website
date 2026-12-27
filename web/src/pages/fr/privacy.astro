@@ -2,8 +2,9 @@
 import Base from "../../layouts/Base.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import { apiEnabled } from "../../lib/api";
+import { GTM_ID } from "../../lib/statistics";
 // Says the same as ../privacy.astro: change both together, with the same date.
-const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&nbsp;2026";
+const updated = GTM_ID ? "27&nbsp;décembre&nbsp;2026" : apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&nbsp;2026";
 ---
 <Base title={"Politique de confidentialité — ArchAngX"} description={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels provenant de son site Web, des inscriptions aux événements, de la vente de billets et des formulaires LinkedIn, et comment exercer vos droits."} path="privacy.html" ogDescription={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels, et comment exercer vos droits."}>
 <div class="wrap page-hero">
@@ -15,7 +16,9 @@ const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&n
 <section class="block">
   <div class="wrap legal">
     <div class="notice"><b>En bref</b>
-      <p>Ce site Web ne dépose aucun témoin (cookie) et n’utilise aucun outil d’analyse ni de suivi. Nous recueillons des
+      <p>{GTM_ID
+        ? "Ce site Web compte les visites avec les témoins (cookies) de Google Analytics seulement si vous les acceptez, et ne contient aucune publicité. Autrement, nous recueillons des"
+        : "Ce site Web ne dépose aucun témoin (cookie) et n’utilise aucun outil d’analyse ni de suivi. Nous recueillons des"}
       renseignements personnels seulement lorsque vous vous inscrivez à un événement, achetez un billet, remplissez l’un de nos
       formulaires sur LinkedIn ou une autre plateforme d’événements, ou nous écrivez. Nous les utilisons pour vous répondre et
       pour organiser nos événements. Nous ne les vendons pas.</p></div>
@@ -31,11 +34,15 @@ const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&n
     <section aria-labelledby="what">
       <h2 id="what">2. Ce que nous recueillons et pourquoi</h2>
       <h3>Visite de ce site Web</h3>
-      <p>Nous n’utilisons ni témoins, ni outils d’analyse, ni balises publicitaires, ni pixels de suivi, ni polices ou scripts
-      d’autres entreprises, et nous ne recevons aucune information sur les personnes qui visitent le site.
+      <p>{GTM_ID
+        ? "Nous n’utilisons ni balises publicitaires ni polices d’autres entreprises. À moins que vous acceptiez les statistiques de visite (voir ci-dessous), nous n’utilisons ni témoins ni outils d’analyse, ne chargeons aucun script d’autres entreprises et ne recevons aucune information sur les personnes qui visitent le site."
+        : "Nous n’utilisons ni témoins, ni outils d’analyse, ni balises publicitaires, ni pixels de suivi, ni polices ou scripts d’autres entreprises, et nous ne recevons aucune information sur les personnes qui visitent le site."}
       {apiEnabled
         ? <Fragment>Le site est hébergé sur Google Cloud (Firebase Hosting); comme tout hébergeur Web, Google consigne des données techniques, comme votre adresse IP, dans les journaux de ses serveurs pour exploiter et sécuriser le service, et nous n’utilisons ces journaux que pour assurer le fonctionnement et la sécurité du service. Si un problème survient sur une page, votre navigateur nous envoie le message d’erreur, la page et la version de votre navigateur, afin que nous puissions le corriger; nous supprimons ces rapports après 30 jours. Voir la <a href="https://policies.google.com/privacy">politique de confidentialité de Google</a>.</Fragment>
         : <Fragment>Le site est hébergé sur GitHub Pages; comme tout hébergeur Web, GitHub consigne des données techniques, comme votre adresse IP, dans les journaux de ses serveurs pour exploiter et sécuriser le service. Nous n’avons pas accès à ces journaux. Voir la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a> (en anglais).</Fragment>}</p>
+
+      {GTM_ID && <Fragment><h3>Statistiques de visite, seulement si vous acceptez</h3>
+      <p>À votre première visite, nous vous demandons si nous pouvons la compter. Si vous acceptez, votre navigateur charge Google Tag Manager et Google Analytics, qui déposent des témoins (comme _ga, conservé jusqu’à deux ans) et indiquent à Google les pages que vous consultez, la façon dont vous êtes arrivé sur le site, votre navigateur et votre type d’appareil, ainsi que votre emplacement approximatif, déterminé à partir de votre adresse IP. Nous utilisons ces données uniquement pour savoir quelles pages sont utiles et améliorer le site, et non à des fins publicitaires. Si vous refusez, rien de tout cela n’est chargé. Nous ne chargeons jamais ces outils sur les pages de billets. Votre réponse est conservée dans votre navigateur, et vous pouvez la modifier en tout temps avec « Choix des témoins » au bas de la page : un refus supprime ces témoins.</p></Fragment>}
 
       <h3>Inscription à un événement sur ce site Web</h3>
       <p>Le formulaire d’inscription au Metatron Summit 2027 demande votre nom complet, votre courriel professionnel ou
@@ -93,7 +100,7 @@ const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&n
       personnels qu’aux destinataires suivants :</p>
       <ul>
         {apiEnabled
-          ? <li>les fournisseurs qui exploitent ces services pour nous : Google (Google Cloud pour l’hébergement du site Web et notre système de billetterie, et Google Workspace pour le courriel et les documents), Stripe (paiements), Slack (messages qui avisent notre équipe d’une nouvelle commande ou demande : nom, titre, organisation, laissez-passer et montant), et LinkedIn ou les plateformes d’événements lorsque vous utilisez leurs formulaires;</li>
+          ? <li>les fournisseurs qui exploitent ces services pour nous : Google (Google Cloud pour l’hébergement du site Web et notre système de billetterie, et Google Workspace pour le courriel et les documents{GTM_ID && "; Google Tag Manager et Google Analytics pour les statistiques de visite, si vous les acceptez"}), Stripe (paiements), Slack (messages qui avisent notre équipe d’une nouvelle commande ou demande : nom, titre, organisation, laissez-passer et montant), et LinkedIn ou les plateformes d’événements lorsque vous utilisez leurs formulaires;</li>
           : <li>les fournisseurs qui exploitent ces services pour nous : GitHub (hébergement du site Web), FormSubmit (transmission des formulaires), Stripe (paiements), Google Workspace (courriel et documents), et LinkedIn ou les plateformes d’événements lorsque vous utilisez leurs formulaires;</li>}
         <li>le lieu d’un événement ou un traiteur, uniquement ce qui est nécessaire pour vos besoins alimentaires ou
           d’accessibilité et pour l’accès au lieu;</li>
@@ -116,6 +123,7 @@ const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&n
           12 mois après l’événement, sauf si vous avez accepté de recevoir des nouvelles d’événements futurs (votre nom et votre
           courriel sont alors conservés jusqu’au retrait de votre consentement).</li>
         <li>Dossiers de paiement et de commande : conservés aussi longtemps que l’exige la loi fiscale canadienne, actuellement six ans.</li>
+        {GTM_ID && <li>Statistiques de visite : conservées dans Google Analytics pendant 14 mois au plus.</li>}
         <li>Courriels et demandes par formulaire : conservés aussi longtemps que nécessaire pour vous répondre et pour nos dossiers d’entreprise.</li>
       </ul>
     </section>

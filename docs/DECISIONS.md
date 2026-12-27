@@ -259,3 +259,16 @@ stays public.
 because GitHub's Free plan does not give private repositories the environments that hold the deploy settings.
 **Trade-off.** The old site is no longer a fallback: a bad release is rolled back in Firebase and Cloud Run.
 **Revisit when.** The repository has to be private: move to GitHub Team first, or rework the deploy to do without environments.
+
+## D23. Visit statistics with Google Tag Manager, only with consent (2026-12-27)
+
+**Decision.** An exception to D4: the live site loads Google Tag Manager, container `GTM-N34CSDGX`, once the visitor accepts in a
+banner (`web/src/components/CookieBanner.astro`). Accept and Decline look the same; "Cookie choices" in the footer changes the
+answer, and declining deletes the Google Analytics cookies. Consent mode allows statistics and denies advertising.
+**Why.** To know which pages are useful. Quebec's Law 25 expects tracking to be off until the visitor agrees.
+**Limits.** `PUBLIC_GTM_ID` is set for `main` only (`deploy-gcp.yml`), so staging and local builds have no banner. It never loads on
+`ticket.html`, `admin.html` or the "not found" page, nor on the address a buyer returns to from Stripe, which holds the order number:
+so purchases are not measured.
+**Trade-off.** Whoever can publish in the container can run scripts on the live site without a pull request: keep that access small.
+The privacy policy covers Google Analytics only, kept 14 months at most: any other tag needs a new policy text first.
+**Revisit when.** Advertising tags or purchase tracking are wanted.
