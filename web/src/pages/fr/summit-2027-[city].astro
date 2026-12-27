@@ -23,7 +23,7 @@ const image = `${SITE}assets/og-summit-${id}.jpg`;
 const [day1, day2] = [weekday(c.start, "fr"), weekday(c.end, "fr")];
 const description = `${event.name} à ${c.name}, les ${cityDates(id, "fr", false)} : deux jours sur les centres de données en orbite et la détection des feux de forêt depuis l’espace, avec dix tables rondes, des ateliers, un hackathon et une exposition. ${ticketsText(id)}`;
 ---
-<Base title={`Metatron Summit ${c.name} ${c.start.slice(0, 4)} : conférence sur les centres de données spatiaux — ArchangX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
+<Base title={`Metatron Summit ${c.name} ${c.start.slice(0, 4)} : conférence sur les centres de données spatiaux — ArchAngX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
 <script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, summitEvent(id, tierViews(buildDate()).map(t => localTier(t, "fr")), `${SITE}fr/${path}`, image, description))} />
 <div class="wrap page-hero plain">
   <Crumbs here={c.name} trail={[{ href: "summit-2027.html", label: event.name }]} />

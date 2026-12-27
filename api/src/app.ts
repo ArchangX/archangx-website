@@ -107,7 +107,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
   // ---- staff ----
   const staff = async (c: Context) => {
     const who = await verifier.staff(c.req.header("authorization"));
-    if (!who) throw new HttpError(403, "Sign in with an ArchangX Google account.");
+    if (!who) throw new HttpError(403, "Sign in with an ArchAngX Google account.");
     return who;
   };
   app.get("/api/admin/me", async c => c.json({ email: await staff(c) }));
@@ -162,7 +162,7 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
       return c.html(`<!doctype html><meta name="viewport" content="width=device-width"><title>Demo checkout</title>
 <body style="font:16px system-ui;max-width:460px;margin:40px auto;padding:0 16px">
 <p style="background:#fff3cd;padding:10px;border-radius:8px">Local demo: this page stands in for Stripe Checkout. No card, no money.</p>
-<h2>Pay ArchangX</h2><table style="width:100%">
+<h2>Pay ArchAngX</h2><table style="width:100%">
 <tr><td>Subtotal</td><td align=right>${cad(q.amountSubtotal)}</td></tr>
 <tr><td>Discount ${q.promotionCode ?? ""}</td><td align=right>-${cad(q.amountDiscount)}</td></tr>
 <tr><td>Tax</td><td align=right>${cad(q.amountTax)}</td></tr><tr><th align=left>Total</th><th align=right>${cad(q.amountTotal)}</th></tr></table>

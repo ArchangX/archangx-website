@@ -1,4 +1,4 @@
-// admin.html: staff page. Google sign-in through Firebase Auth (ArchangX accounts only; the API checks again),
+// admin.html: staff page. Google sign-in through Firebase Auth (ArchAngX accounts only; the API checks again),
 // then: applications to review, sales overview, the ticket list (cancel and refund, resend, badge type, CSV export, speaker and staff tickets),
 // badge printing (4 × 3 in, a Letter sheet of 6 or one per label) and door check-in with a badge printed on arrival.
 import { initializeApp } from "firebase/app";
@@ -60,7 +60,7 @@ function SignedIn() {
   if (!user) {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ hd: "archangx.com", prompt: "select_account" });
-    return <p><button className="btn" type="button" onClick={() => signInWithPopup(auth, provider).catch(e => alert(e.message))}>Sign in with your ArchangX Google account</button></p>;
+    return <p><button className="btn" type="button" onClick={() => signInWithPopup(auth, provider).catch(e => alert(e.message))}>Sign in with your ArchAngX Google account</button></p>;
   }
   return <Staff email={user.email ?? ""} token={token} onSignOut={() => signOut(auth)} />;
 }

@@ -15,14 +15,14 @@ No invitee is named as a speaker; add names only after each one confirms.
 | Tickets | On sale from 5 January 2027: Discovery (students and professionals), Explorer (industry and delegations) and Pioneer (executives), from CA$295 plus tax in Toronto and CA$195 in Montréal; every pass includes the Day 2 hackathon. Prices: api/src/tiers.json, decision D19. Sponsors get exhibition space. **Passes are sold only on www.archangx.com (Stripe), not on Luma**: turn off registration on Luma and link to https://www.archangx.com/summit-2027.html#register (decisions D12 and D14, docs/TICKETING.md) |
 | Require approval | **On.** Approve only work or university email addresses (see "Screening" below) |
 | Capacity | Set once the venue is known; turn on the waitlist |
-| Hosts | ArchangX (calendar), Shahin Vakilinia |
-| Cover image | the digital twin screenshot or the ArchangX logo-dark on navy |
+| Hosts | ArchAngX (calendar), Shahin Vakilinia |
+| Cover image | the digital twin screenshot or the ArchAngX logo-dark on navy |
 
 ## Description (paste into "Description")
 
 **Two days on the stack that puts data centres in orbit, and the wildfire mission that proves it.**
 
-Metatron is ArchangX's protocol stack for data centres in orbit: onboard compute, delay-tolerant data platforms, agentic operations and secure links to the ground. Its first application is wildfire detection for Canada and the world.
+Metatron is ArchAngX's protocol stack for data centres in orbit: onboard compute, delay-tolerant data platforms, agentic operations and secure links to the ground. Its first application is wildfire detection for Canada and the world.
 
 We open with a welcome and land acknowledgement from an Indigenous fire-stewardship leader. First Nations communities live on the front line of wildfire.
 
@@ -30,7 +30,7 @@ We open with a welcome and land acknowledgement from an Indigenous fire-stewards
 
 - 08:00 Registration and coffee; exhibition hall opens
 - 08:45 Welcome and land acknowledgement
-- 09:00 Opening keynote: *Metatron, a protocol stack for data centres in orbit*, by Shahin Vakilinia (ArchangX). Live on the digital twin: a fire ignites, the satellite detects it, a 149-byte alert reaches the ground in about 90 seconds, and AI agents explain every step.
+- 09:00 Opening keynote: *Metatron, a protocol stack for data centres in orbit*, by Shahin Vakilinia (ArchAngX). Live on the digital twin: a fire ignites, the satellite detects it, a 149-byte alert reaches the ground in about 90 seconds, and AI agents explain every step.
 - 09:45 Panel 1 · **Qubits in Orbit**: where quantum computing helps space data centres and where it doesn't; post-quantum cryptography and quantum key distribution between satellites
 - 10:30 Panel 2 · **From Space Weather to Sovereignty**: risk and resilience for orbital data centres, from geomagnetic storms and radiation to debris, insurance and data residency
 - 11:25 Panel 3 · **Data Platforms in Orbit**: from Kafka to the lakehouse when the network keeps disconnecting

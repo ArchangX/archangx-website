@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 const nb = "\u00a0";
 
 // Only staff see these (admin.html, which is in English).
-const STAFF = ["Sign in with an ArchangX Google account.", "Only a ticket waiting for review can be approved.", "Only active tickets can be resent.",
+const STAFF = ["Sign in with an ArchAngX Google account.", "Only a ticket waiting for review can be approved.", "Only active tickets can be resent.",
   "This ticket's payment cannot be refunded here; refund it in the Stripe Dashboard.", "Choose the city.", "Choose the badge type.", "Unknown badge type.",
   "Could not create the ticket.", "no payment to refund", "x@example.com already has a ticket for Toronto."];
 

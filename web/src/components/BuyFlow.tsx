@@ -370,7 +370,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
         </div>
         <p id="buy-code-note" role="status" className={codeError ? "buy-error" : "buy-hint"}>{err(codeError) || (percent ? tr("A code replaces the group discount when it saves you more.") : "")}</p>
       </div>}
-      <p className="buy-hint">{apply ? `${tr(tier?.review ? "We review each application and reply by email." : "We email your ticket right away.")} ${tr("ArchangX stores your details on Google Cloud in Canada and uses them only for this event.")}`
+      <p className="buy-hint">{apply ? `${tr(tier?.review ? "We review each application and reply by email." : "We email your ticket right away.")} ${tr("ArchAngX stores your details on Google Cloud in Canada and uses them only for this event.")}`
         : tr(d.qty === 1 ? "We hold your seat for 35 minutes while you pay. Stripe handles the payment; we never see your card number."
           : "We hold your seats for 35 minutes while you pay. Stripe handles the payment; we never see your card number.")} <a href="privacy.html" target="_blank">{tr("Privacy policy")}</a></p>
       {problem && <p className="buy-error" role="alert">{err(problem)}</p>}

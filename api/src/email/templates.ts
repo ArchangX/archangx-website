@@ -14,7 +14,7 @@ function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="margin:0;background:#f7f8f6;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0f1412">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;border:1px solid #e2e6e1">
-<tr><td style="background:#0b110e;color:#fff;padding:20px 28px;border-radius:16px 16px 0 0;font-weight:700;letter-spacing:.08em">ARCHANGX · ${esc(event.name.toUpperCase())}</td></tr>
+<tr><td style="background:#0b110e;color:#fff;padding:20px 28px;border-radius:16px 16px 0 0;font-weight:700;letter-spacing:.08em">ArchAngX · ${esc(event.name.toUpperCase())}</td></tr>
 <tr><td style="padding:28px">
 <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">${esc(title)}</h1>
 ${bodyHtml}
