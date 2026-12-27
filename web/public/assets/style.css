@@ -416,6 +416,18 @@ footer.site nav a:hover { color: var(--on-dark); text-decoration: underline; }
 footer.site .legal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--glass-line);
                           font: 400 12.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 footer.site .legal-line a { color: inherit; }
+footer.site .legal-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+footer.site .legal-links button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; cursor: pointer; }
+
+/* the question about statistics, over the bottom of the page until it is answered */
+.cookies { position: fixed; z-index: 60; inset: auto 16px 16px; max-width: 860px; margin-inline: auto; display: flex; align-items: center; gap: 16px 28px; padding: 18px 22px;
+           border: 1px solid var(--glass-line); background: var(--footer); color: var(--night-ink); font-size: 15px; line-height: 1.5; }
+.cookies[hidden] { display: none; }
+.cookies p { flex: 1; margin: 0; max-width: none; color: inherit; font-size: inherit; line-height: inherit; }
+.cookies a { color: inherit; }
+.cookies .actions { display: flex; flex: none; gap: 10px; margin: 0; }
+.cookies .btn { min-height: 44px; padding: 8px 18px; color: var(--on-dark); }
+@media (max-width: 760px) { .cookies { flex-direction: column; align-items: stretch; } .cookies .actions .btn { flex: 1; } }
 footer.site .version { position: absolute; right: 14px; bottom: 10px; font-size: 11px; opacity: .7; }
 
 /* registration and ticket dialogs (summit-2027.html) */

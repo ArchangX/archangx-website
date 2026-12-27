@@ -120,7 +120,8 @@ docs/                      this documentation
 - The API on Cloud Run and Firestore hold orders and tickets (in Montréal); browsers cannot reach Firestore (`firestore.rules`),
   staff sign in with ArchAngX Google accounts, Stripe keys sit in Secret Manager, and GitHub deploys with Workload
   Identity Federation (no stored key). Details: [TICKETING.md](TICKETING.md).
-- On the public pages: no cookies, analytics, trackers, external fonts or scripts: no third party sees the visitors.
+- On the public pages: no external fonts or trackers. Visit statistics (Google Tag Manager) load on the live site only, only after
+  the visitor accepts, and never on the ticket or admin pages (decision D23).
 - The contact form never transmits data; it opens the visitor's own email app with a pre-filled message.
 - Buying a pass sends the buyer's and attendees' details to our API, and payment happens on Stripe's own page.
 - The former registration form (`RegisterDialog.astro`), which posts to FormSubmit (formsubmit.co), appears only in a build

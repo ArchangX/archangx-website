@@ -77,7 +77,9 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
 - Styles go in `web/public/assets/style.css`; reuse existing classes (`wrap`, `block`, `head`, `cards`, `card`, `btn`,
   `eyebrow`, `two`, `idea`, `offer`, ...) rather than adding inline styles. The design is dark ("Version G", decision D20);
   `cream` makes a section light. Fonts are self-hosted in `web/public/assets/`.
-- No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: the Summit
+- No third-party fonts, scripts, analytics or embeds (decision D4). Deliberate exceptions: Google Tag Manager for visit
+  statistics, on the live site only and only after the visitor accepts (`CookieBanner.astro`, decision D23: a new tag in the
+  container needs a matching privacy policy first); the Summit
   registration form of a build without the API (`RegisterDialog.astro`, not on the live site) POSTs to FormSubmit
   (`formsubmit.co`) and rejects personal email domains;
   payment happens on Stripe's own pages (a redirect, no Stripe script on ours); `admin.html` (staff only) uses

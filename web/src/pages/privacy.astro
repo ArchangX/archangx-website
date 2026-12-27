@@ -2,10 +2,11 @@
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import { apiEnabled } from "../lib/api";
+import { GTM_ID } from "../lib/statistics";
 // The policy must describe what the site really does (CLAUDE.md). With the tickets API deployed (PUBLIC_API_BASE set
 // at build time) registrations and tickets are kept on Google Cloud instead of being emailed through FormSubmit, so
 // those paragraphs change with it. Set this date to the go-live day of the tickets system (docs/TICKETING.md).
-const updated = apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nbsp;2026";
+const updated = GTM_ID ? "27&nbsp;December&nbsp;2026" : apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nbsp;2026";
 ---
 <Base title={"Privacy policy — ArchAngX"} description={"How ArchAngX Corp. collects, uses, shares and protects personal information from its website, event registrations, ticket sales and LinkedIn forms, and how to exercise your rights."} path="privacy.html" ogDescription={"How ArchAngX Corp. collects, uses, shares and protects personal information, and how to exercise your rights."}>
 <div class="wrap page-hero">
@@ -17,7 +18,9 @@ const updated = apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nb
 <section class="block">
   <div class="wrap legal">
     <div class="notice"><b>In short</b>
-      <p>This website sets no cookies and runs no analytics or trackers. We collect personal information only when you
+      <p>{GTM_ID
+        ? "This website counts visits with Google Analytics cookies only if you accept them, and has no advertising. Otherwise, we collect personal information only when you"
+        : "This website sets no cookies and runs no analytics or trackers. We collect personal information only when you"}
       register for an event, buy a ticket, fill in one of our forms on LinkedIn or another event platform, or write to us.
       We use it to answer you and to run our events. We do not sell it.</p></div>
 
@@ -32,11 +35,15 @@ const updated = apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nb
     <section aria-labelledby="what">
       <h2 id="what">2. What we collect and why</h2>
       <h3>Visiting this website</h3>
-      <p>We do not use cookies, analytics, advertising tags, tracking pixels, or fonts and scripts from other companies,
-      and we receive no information about who visits.
+      <p>{GTM_ID
+        ? "We do not use advertising tags or fonts from other companies. Unless you accept visit statistics (see below), we use no cookies or analytics, load no scripts from other companies, and receive no information about who visits."
+        : "We do not use cookies, analytics, advertising tags, tracking pixels, or fonts and scripts from other companies, and we receive no information about who visits."}
       {apiEnabled
         ? <Fragment>The site is hosted on Google Cloud (Firebase Hosting); like any web host, Google records technical data such as your IP address in its server logs to run and secure the service, and we use those logs only to keep the service running and secure. If something goes wrong on a page, your browser sends us the error message, the page and your browser version, so that we can fix it; we delete these reports after 30 days. See the <a href="https://policies.google.com/privacy">Google privacy policy</a>.</Fragment>
         : <Fragment>The site is hosted on GitHub Pages; like any web host, GitHub records technical data such as your IP address in its server logs to run and secure the service. We have no access to those logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</Fragment>}</p>
+
+      {GTM_ID && <Fragment><h3>Visit statistics, only if you accept</h3>
+      <p>On your first visit we ask whether we may count it. If you accept, your browser loads Google Tag Manager and Google Analytics, which set cookies (such as _ga, kept for up to two years) and tell Google which pages you view, how you arrived, your browser and type of device, and your approximate location, worked out from your IP address. We use this only to see which pages are useful and to improve the site, not for advertising. If you decline, none of this is loaded. We never load it on ticket pages. Your answer is kept in your browser, and you can change it at any time with “Cookie choices” at the bottom of the page: declining deletes these cookies.</p></Fragment>}
 
       <h3>Registering for an event on this website</h3>
       <p>The registration form for Metatron Summit 2027 asks for your full name, work or university email, organisation,
@@ -88,7 +95,7 @@ const updated = apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nb
       other partners without your consent. We share personal information only with:</p>
       <ul>
         {apiEnabled
-          ? <li>the service providers that run these services for us: Google (Google Cloud for website hosting and our ticketing system, and Google Workspace for email and documents), Stripe (payments), Slack (messages that tell our team about a new order or application: name, job title, organisation, pass and amount), and LinkedIn or event platforms when you use their forms;</li>
+          ? <li>the service providers that run these services for us: Google (Google Cloud for website hosting and our ticketing system, and Google Workspace for email and documents{GTM_ID && "; Google Tag Manager and Google Analytics for visit statistics, if you accept them"}), Stripe (payments), Slack (messages that tell our team about a new order or application: name, job title, organisation, pass and amount), and LinkedIn or event platforms when you use their forms;</li>
           : <li>the service providers that run these services for us: GitHub (website hosting), FormSubmit (form delivery), Stripe (payments), Google Workspace (email and documents), and LinkedIn or event platforms when you use their forms;</li>}
         <li>an event venue or caterer, limited to what is needed for your accessibility or dietary needs and for access to
           the venue;</li>
@@ -110,6 +117,7 @@ const updated = apiEnabled ? "23&nbsp;December&nbsp;2026" : "24&nbsp;November&nb
         <li>Event registrations, attendee lists and accessibility or dietary needs: deleted no later than 12 months after
           the event, unless you agreed to hear about future events (then your name and email are kept until you withdraw).</li>
         <li>Payment and order records: kept as long as Canadian tax law requires, currently six years.</li>
+        {GTM_ID && <li>Visit statistics: kept in Google Analytics for no more than 14 months.</li>}
         <li>Emails and form requests: kept as long as needed to answer you and for our business records.</li>
       </ul>
     </section>
