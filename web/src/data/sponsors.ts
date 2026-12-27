@@ -3,11 +3,11 @@ export interface Package { id: string; name: string; toronto: number; spots: str
 
 export const packages: Package[] = [
   { id: "industry", name: "Industry Partner", toronto: 8000, spots: "8 spots", plus: "Includes:",
-    features: ["10×10 booth", "2 Pioneer + 3 Explorer passes", "Logo on the website and signage", "Lead scans at your booth", "1 social post"] },
+    features: ["10×10 ft booth", "2 Pioneer + 3 Explorer passes", "Logo on the website and signage", "Lead scans at your booth", "1 social post"] },
   { id: "strategic", name: "Strategic Partner", toronto: 20000, spots: "4 spots", best: true, plus: "Everything in Industry, plus:",
-    features: ["10×20 booth", "2 Pioneer + 4 Explorer more passes", "A panel seat or lightning talk", "CEO dinner · 2 seats", "2 social posts and a newsletter feature"] },
+    features: ["10×20 ft booth", "2 more Pioneer + 4 more Explorer passes", "A panel seat or lightning talk", "CEO dinner · 2 seats", "2 social posts and a newsletter feature"] },
   { id: "founding", name: "Founding Partner", toronto: 50000, spots: "1 only", plus: "Everything in Strategic, plus:",
-    features: ["“Metatron Summit, presented by …” naming", "20×20 booth", "Welcome remarks on stage", "A fireside chat", "Logo on stage and in all emails", "CEO dinner · 5 seats", "4 social posts"] },
+    features: ["“Metatron Summit, presented by …” naming", "20×20 ft booth", "Welcome remarks on stage", "A fireside chat", "Logo on stage and in all emails", "CEO dinner · 5 seats", "4 social posts"] },
 ];
 
 /** The same packages in French, by id; prices are shared. */
