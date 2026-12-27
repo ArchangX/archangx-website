@@ -28,18 +28,27 @@ const tr = translator(langOf(Astro.url));
     s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
     document.head.append(s);
   }
+  // Google Analytics cookies are set on the domain and on its parents
+  function forget() {
+    const parts = location.hostname.split(".");
+    for (const c of document.cookie.split("; ").map(x => x.split("=")[0]).filter(n => /^_g(a|id|at)/.test(n))) {
+      if (c.startsWith("_ga_")) window["ga-disable-G-" + c.slice(4)] = true; // Google's own switch: sends and writes nothing more
+      for (const d of ["", ...parts.map((_, i) => "; domain=" + parts.slice(i).join("."))]) document.cookie = c + "=; path=/; max-age=0" + d;
+    }
+  }
   function choose(yes) {
     try { localStorage.setItem(KEY, yes ? "yes" : "no"); } catch { /* not kept */ }
     box.hidden = true;
     if (yes) return load();
-    // Google Analytics cookies are set on the domain and on its parents
-    const parts = location.hostname.split(".");
-    for (const c of document.cookie.split("; ").map(x => x.split("=")[0]).filter(n => /^_g(a|id|at)/.test(n)))
-      for (const d of ["", ...parts.map((_, i) => "; domain=" + parts.slice(i).join("."))]) document.cookie = c + "=; path=/; max-age=0" + d;
+    forget();
     if (loaded) location.reload(); // the only way to stop a script that already runs
   }
   box.querySelectorAll("[data-cookies]").forEach(b => b.addEventListener("click", () => choose(b.dataset.cookies === "yes")));
   document.querySelector("[data-cookie-choices]").addEventListener("click", () => { box.hidden = false; box.focus(); });
-  if (choice === "yes") load(); else if (choice !== "no") box.hidden = false;
+  if (choice === "yes") load();
+  else {
+    forget(); // also what Google's script may have written again while the page was reloading
+    if (choice !== "no") box.hidden = false;
+  }
 })();
 </script>
