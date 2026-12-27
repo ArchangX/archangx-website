@@ -11,7 +11,7 @@ import { cityDates, day, priceName } from "../../i18n/format";
 const step = (id: CityId) => { const p = currentPrice(tiers.find(t => t.city === id)!, buildDate())!; return p.until ? ` · ${priceName(p.name!, "fr").toLowerCase()} jusqu’au ${day(p.until, "fr")}` : ""; };
 const label = { toronto: "YYZ · Édition phare", montreal: "YUL · Étudiants et recherche" };
 ---
-<Base title={"Billets : Metatron Summit 2027 à Toronto et à Montréal — ArchangX"} description={`Laissez-passer pour le Metatron Summit 2027, en personne à Toronto (21 et 22 juin) et à Montréal (14 et 15 juillet). ${ticketsText()}`} path="tickets.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="summit-2027.html">
+<Base title={"Billets : Metatron Summit 2027 à Toronto et à Montréal — ArchAngX"} description={`Laissez-passer pour le Metatron Summit 2027, en personne à Toronto (21 et 22 juin) et à Montréal (14 et 15 juillet). ${ticketsText()}`} path="tickets.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="summit-2027.html">
 <div class="wrap page-hero plain">
   <Crumbs here="Billets" trail={[{ href: "summit-2027.html", label: "Metatron Summit 2027" }]} />
   <h1>Choisissez votre <span class="flame-text">ville.</span></h1>

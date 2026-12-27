@@ -36,7 +36,7 @@ export function ics(t: Ticket, manageUrl: string): string {
   const city = cities[t.city as keyof typeof cities];
   const tier = getTier(t.tierId);
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ArchangX//Tickets//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ArchAngX//Tickets//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${t.id}@archangx.com`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
     `DTSTART:${icsDate(city.start)}`,

@@ -33,8 +33,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: FDI map data is valid and the page matches it
-        run: python3 tools/fdi_map.py --check
       - name: Build the site
         working-directory: web
         # No PUBLIC_API_BASE: GitHub Pages has no API, so the Summit page uses the Phase 0 form and Payment Links

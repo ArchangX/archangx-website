@@ -6,7 +6,7 @@ Guidance for Claude Code (and people) working in this repository.
 > 5 January 2027. Open decisions and the remaining steps: `docs/HANDOFF.md`.
 
 ## What this is
-The ArchangX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
+The ArchAngX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
 file, plus a small tickets API (`api/`, Node/TypeScript on Cloud Run, Firestore, Stripe) for Summit ticket sales.
 **Every push to `main` goes live in a few minutes**, on Firebase Hosting (the site) and Cloud Run (the API), in Google Cloud
 project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets: `docs/TICKETING.md` (decisions D12, D13).
@@ -17,15 +17,12 @@ project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets
   `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
   registration form shown only in a build without the API; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
-  `assets/`, `data/fdi-map.json`, and `CNAME` and `.nojekyll` (left from GitHub Pages). Build output: `web/dist/` (not committed).
+  `assets/`, and `CNAME` and `.nojekyll` (left from GitHub Pages). Build output: `web/dist/` (not committed).
 - French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only).
   Shared texts (nav, forms, error messages): `web/src/i18n/`, and the `fr` fields in `web/src/data/`. Decision D21.
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
 - `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying; also fails when a page
   and its French twin differ in sections, links or structure.
-- `tools/fdi_map.py`: validates `web/public/data/fdi-map.json` and generates the map, table and figures in
-  `web/src/pages/fdi-map.astro` and its French twin; CI runs it with `--check`. `tools/fdi_map_png.mjs` (dev-only) regenerates the map's
-  share images from the built site.
 - `web/search-files.mjs`: writes `sitemap.xml` and `robots.txt` for the live site only; `web/src/data/seo.ts`:
   structured data; `tools/og_images.py` (dev-only): share images. The test site stays hidden: `docs/SEO.md`.
 - `tools/fingerprint_assets.sh`: CI-only cache busting; adds `?v=<content hash>` to every `assets/...` URL in the
@@ -44,7 +41,7 @@ project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets
   e.g. the Luma pack for Summit 2027).
 
 Pages: `index`, `how-it-works`, `solutions`, `sponsor` (packages: `web/src/data/sponsors.ts`), `tickets` (choose a city), `guardian` (Metatron Guardian landing), `wildfire` (Guardian Uriel), `guardian-aurora`, `technology-stack`,
-`digital-twin`, `exhibitions`, `summit-2027`, `summit-2027-toronto` and `summit-2027-montreal` (one file, `summit-2027-[city].astro`), `fdi-map` (FDI map; generated, see `docs/fdi-map.md`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
+`digital-twin`, `exhibitions`, `summit-2027`, `summit-2027-toronto` and `summit-2027-montreal` (one file, `summit-2027-[city].astro`), `about`, `contact`, `privacy` (privacy policy; footer link only; it must
 describe what the site really collects, so update it when a form, payment flow or service provider changes; its
 tickets paragraphs switch with `PUBLIC_API_BASE`), and, outside the nav and not indexed, `ticket` (an attendee's
 ticket, opened from their email) and `admin` (staff). Product rules for Guardian: `docs/METATRON_GUARDIAN.md`
@@ -56,7 +53,6 @@ cd web && npm ci && npm run dev         # preview at http://localhost:4321 (no A
 cd web && npm run build                 # build web/dist; BUILD_DATE=2027-01-02 previews a later day
 cd web && npm test                      # the digital twin's orbit checks (web/src/twin)
 python tools/check_site.py              # checks web/dist: must report 0 problems before pushing
-python tools/fdi_map.py --check         # FDI map data valid and page up to date
 cd api && npm ci && npm test            # tickets API tests; npm run dev runs it locally (in-memory, emails printed)
 ```
 Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.md`, "Local development".
@@ -90,9 +86,6 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
   Workload Identity Federation (no key). Develop against a Stripe sandbox.
 - Biography content on `about.html` must come only from information Shahin has provided (decision D6). Don't
   invent degrees, roles or claims.
-- FDI map (decision D11): the page renders only from `web/public/data/fdi-map.json`; never type a statistic or edit a
-  generated block by hand. Every investor with links needs a source URL. The data is public: never add ArchangX's own
-  investor shortlist, priorities or approach order, or the firm the validator excludes. Follow `docs/fdi-map.md`.
 - Reference assets as plain relative paths in double quotes (`href="assets/style.css"`, `url(emblem.png)`). Never
   add `?v=` version strings by hand; the deploy adds them.
 - Line endings are LF (`.gitattributes`); keep files UTF-8.

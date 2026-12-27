@@ -94,6 +94,8 @@ to match; redraw them from their source if one exists. The Space Data Centre rep
 
 ## D11. FDI map generated from one data file (2026-11-25)
 
+*(Withdrawn 2026-12-27: the page, its data, tools and CI check were removed. They remain in git history.)*
+
 **Context.** The FDI map (`fdi-map.html`) shows foreign investors and partners and the Canadian space, defence-tech
 and AI companies they back. It is refreshed every quarter, and its figures must never drift from the data or be
 typed by hand. The site has no build step (D1) and no third-party scripts (D4).

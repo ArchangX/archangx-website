@@ -1,5 +1,5 @@
 ---
-// The home page's animation: the ArchangX satellite circling the Earth and spotting fires. Styles: .globe in style.css.
+// The home page's animation: the ArchAngX satellite circling the Earth and spotting fires. Styles: .globe in style.css.
 import { file, langOf } from "../i18n/lang";
 import { translator } from "../i18n/ui";
 const lang = langOf(Astro.url), tr = translator(lang);
@@ -10,7 +10,7 @@ const dots = [0, 1091].flatMap(dx => fires.map(([x, y], i) => ({ x: x + dx, y, d
 const orbit = { cx: 280, cy: 290, rx: 257, ry: 73 };
 const half = (sweep: 0 | 1) => `M${orbit.cx - orbit.rx} ${orbit.cy}A${orbit.rx} ${orbit.ry} 0 0 ${sweep} ${orbit.cx + orbit.rx} ${orbit.cy}`;
 ---
-<div class="globe" role="img" aria-label={tr("Animation: the ArchangX guardian satellite circling Earth and spotting fires")}>
+<div class="globe" role="img" aria-label={tr("Animation: the ArchAngX guardian satellite circling Earth and spotting fires")}>
   <svg width="560" height="560" viewBox="0 0 560 560" aria-hidden="true">
     {stars.map(s => <circle cx={s.x} cy={s.y} r={s.r.toFixed(1)} fill="#fff" opacity={s.o.toFixed(2)} />)}
     <defs><linearGradient id="halo"><stop offset="0" stop-color="#f8a83a" stop-opacity="0" /><stop offset=".5" stop-color="#f8d07a" stop-opacity=".9" /><stop offset="1" stop-color="#f8a83a" stop-opacity="0" /></linearGradient></defs>

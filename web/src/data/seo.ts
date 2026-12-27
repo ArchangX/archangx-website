@@ -8,14 +8,14 @@ export const SITE = "https://www.archangx.com/";
 
 export const organization = {
   "@type": "Organization", "@id": SITE + "#organization",
-  name: "ArchangX", legalName: "ArchAngX Corp.", url: SITE, logo: SITE + "assets/logo.png",
-  description: "ArchangX builds orbital data platforms: a space data centre technology stack and its digital twin, with machine-learning wildfire detection on top.",
+  name: "ArchAngX", legalName: "ArchAngX Corp.", url: SITE, logo: SITE + "assets/logo.png",
+  description: "ArchAngX builds orbital data platforms: a space data centre technology stack and its digital twin, with machine-learning wildfire detection on top.",
   email: event.contactEmail,
   knowsAbout: ["Space data centres", "Wildfire detection from satellites", "Digital twins"],
 };
 
 export const website = {
-  "@type": "WebSite", "@id": SITE + "#website", name: "ArchangX", alternateName: "ArchAngX", url: SITE, inLanguage: "en-CA",
+  "@type": "WebSite", "@id": SITE + "#website", name: "ArchAngX", url: SITE, inLanguage: "en-CA",
   publisher: { "@id": organization["@id"] },
 };
 
