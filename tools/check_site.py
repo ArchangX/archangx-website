@@ -6,7 +6,7 @@ Checks the built site (web/dist by default; build it first with `npm run build` 
 It also checks what search engines are told. The live site: every page has its own title and description, a canonical
 address, a share image and valid structured data, and the sitemap lists exactly the pages that may be indexed.
 Every page exists in both languages, with the same sections (ids), links and structure, so a change made in only one
-language is caught; the texts themselves are not compared. admin.html (staff) is English only.
+language is caught; the texts themselves are not compared. admin.html (staff) is English only; 404.html has both languages on one page.
 The test site (PUBLIC_STAGING=1, as for the build): every page says "noindex", and there is no sitemap or robots.txt.
 
     python tools/check_site.py              check web/dist
@@ -57,7 +57,7 @@ for ref in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8")):
 
 # search engines
 staging = os.environ.get("PUBLIC_STAGING") == "1"
-live, hidden, seen = "https://www.archangx.com/", {"admin.html", "ticket.html"}, {}
+live, hidden, seen = "https://www.archangx.com/", {"admin.html", "ticket.html", "404.html"}, {}
 indexed = set()
 for name, html in texts.items():
     french, file = name.startswith("fr/"), name.removeprefix("fr/")
@@ -93,7 +93,7 @@ for name, html in texts.items():
         problems.append(f"{name}: share image (og:image) missing")
 
 # both languages
-ENGLISH_ONLY = {"admin.html"}
+ENGLISH_ONLY = {"admin.html", "404.html"}  # 404.html has both languages on one page
 
 
 def shape(name):

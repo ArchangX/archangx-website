@@ -23,9 +23,11 @@ interface Props {
   noindex?: boolean;
   /** The page exists in English only (admin): no language link. */
   englishOnly?: boolean;
+  /** Resolves every link from the top of the site: the "not found" page is shown at any address, at any depth. */
+  fromRoot?: boolean;
 }
 
-const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex, englishOnly } = Astro.props;
+const { title, description, path, ogTitle, ogDescription, ogImage, nav, noindex, englishOnly, fromRoot } = Astro.props;
 const lang = langOf(Astro.url), other = lang === "fr" ? "en" : "fr";
 const tr = translator(lang);
 const staging = import.meta.env.PUBLIC_STAGING === "1";
@@ -40,6 +42,7 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
 <html lang={`${lang}-CA`}>
 <head>
 <meta charset="utf-8">
+{fromRoot && <base href="/">}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>

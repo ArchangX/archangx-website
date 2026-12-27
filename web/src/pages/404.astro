@@ -1,0 +1,19 @@
+---
+// Shown by Firebase Hosting, with status 404, for every address that does not exist, in English and French on one page:
+// the host has a single "not found" page for the whole site.
+import Base from "../layouts/Base.astro";
+---
+<Base title="Page not found — ArchAngX" description="This page does not exist or has moved." path="404.html" noindex englishOnly fromRoot>
+<div class="wrap page-hero">
+  <span class="eyebrow">404</span>
+  <h1>Page not found</h1>
+  <p>This page does not exist, or it has moved.</p>
+  <div class="actions"><a class="btn" href="./">Go to the home page</a><a class="btn ghost" href="contact.html">Get in touch</a></div>
+</div>
+<section class="block" lang="fr-CA">
+  <div class="wrap">
+    <div class="head"><h2>Page introuvable</h2><p>Cette page n’existe pas ou a été déplacée.</p></div>
+    <div class="actions"><a class="btn" href="fr/">Aller à l’accueil</a><a class="btn ghost" href="fr/contact.html">Nous joindre</a></div>
+  </div>
+</section>
+</Base>

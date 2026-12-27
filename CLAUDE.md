@@ -18,7 +18,7 @@ project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets
   registration form shown only in a build without the API; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, and `CNAME` and `.nojekyll` (left from GitHub Pages). Build output: `web/dist/` (not committed).
-- French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only).
+- French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only, `404` has both languages on one page).
   Shared texts (nav, forms, error messages): `web/src/i18n/`, and the `fr` fields in `web/src/data/`. Decision D21.
 - `api/`: tickets API. `api/src/tiers.json` holds the ticket tiers, shared with the Summit page. Tests: `api/test/`.
 - `tools/check_site.py`: link checker for the built site (`web/dist`), run by CI before deploying; also fails when a page
