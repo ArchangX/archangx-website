@@ -110,7 +110,7 @@ function Overview({ token }: { token: TokenFn }) {
         <div className="card"><span className="eyebrow">Tax collected</span><h3>{money(s.totals.tax, c)}</h3></div>
         <div className="card"><span className="eyebrow">Refunded</span><h3>{money(s.totals.refunded, c)}</h3></div>
       </div>
-      <div className="fdi-table-wrap"><table className="fdi-table">
+      <div className="data-table-wrap"><table className="data-table">
         <thead><tr><th>Pass</th><th>Seats taken / capacity</th><th>In checkout</th><th>To review</th><th>Confirmed</th><th>Checked in</th><th>Revenue</th></tr></thead>
         <tbody>{s.byTier.map(t => <tr key={t.id}><td>{t.name}</td><td>{t.sold} / {t.capacity}</td><td>{t.held}</td><td>{t.pending}</td><td>{t.approved}</td><td>{t.checkedIn}</td><td>{money(t.revenue, c)}</td></tr>)}</tbody>
       </table></div>
@@ -236,7 +236,7 @@ function Tickets({ token, list, msg, setMsg, load, act }: { token: TokenFn } & T
       {adding && <AddTicket token={token} onDone={m => { setMsg(m); setAdding(false); load(); }} />}
       {msg && <p className="form-msg ok" role="status">{msg}</p>}
       {!list ? <p className="muted">Loading…</p> : (
-        <div className="fdi-table-wrap"><table className="fdi-table">
+        <div className="data-table-wrap"><table className="data-table">
           <thead><tr><th>Ticket</th><th>Attendee</th><th>Pass</th><th>Paid</th><th>Status</th><th>Badge</th><th>Actions</th></tr></thead>
           <tbody>{shown.map(t => (
             <tr key={t.id}>

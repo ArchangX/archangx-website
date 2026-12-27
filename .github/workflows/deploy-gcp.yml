@@ -56,8 +56,6 @@ jobs:
       - name: API tests and type check
         working-directory: api
         run: npm ci && npm run typecheck && npm test
-      - name: FDI map data is valid and the page matches it
-        run: python3 tools/fdi_map.py --check
       - name: Build the site and check its links
         working-directory: web
         env:

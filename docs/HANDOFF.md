@@ -110,7 +110,7 @@ Without the variables, `npm run dev` shows the site as it is without the API: a 
 ```bash
 cd api && npm run typecheck && npm test
 cd web && npm run build && npx astro check
-python tools/check_site.py && python tools/fdi_map.py --check
+python tools/check_site.py
 ```
 
 ## Notes for a Claude session picking this up

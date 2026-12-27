@@ -3,7 +3,7 @@
     python tools/og_images.py
 
 Run it after changing a title below or the Summit dates in api/src/tiers.json, and commit the images. Needs Pillow and
-Edge or Chrome (BROWSER=/path/to/chrome if it is not found). The FDI map's image comes from tools/fdi_map_png.mjs.
+Edge or Chrome (BROWSER=/path/to/chrome if it is not found).
 """
 import json
 import os
