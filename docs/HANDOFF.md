@@ -58,8 +58,7 @@ taken with the user" and remove it here.
    - guests still answer for themselves from their ticket email;
    - the ticket page shows the ticket and QR code first, with the form behind "Change my details".
    The API already accepts these fields at checkout (`readDetails` in `api/src/service.ts`).
-4. **Spelling: "ArchangX" or "ArchAngX"?** The site mixes them. Search engines are told "ArchangX" is the name and
-   "ArchAngX Corp." the legal name (`web/src/data/seo.ts`).
+4. **Spelling: decided 27 December 2026.** The name is written "ArchAngX" everywhere, including the logo (lettering redrawn; the original artwork is in git history).
 5. **Venues** for Toronto and Montréal. When known, set `venue`, `venueName` and `streetAddress` in `tiers.json`.
 6. For the design: photos, speakers and the founder's note, and a service behind the forms if they should not open an email app.
 7. French: a French speaker reads the pages, and the privacy policy is checked legally in French.

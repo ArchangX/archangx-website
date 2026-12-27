@@ -10,7 +10,7 @@ import { seats } from "../data/passes";
 const step = (id: CityId) => { const p = currentPrice(tiers.find(t => t.city === id)!, buildDate())!; return p.until ? ` · ${p.name!.toLowerCase()} until ${dayText(p.until)}` : ""; };
 const label = { toronto: "YYZ · Flagship", montreal: "YUL · Students & research" };
 ---
-<Base title={"Tickets: Metatron Summit 2027 in Toronto and Montréal — ArchangX"} description={`Passes for Metatron Summit 2027, in person in Toronto (21–22 June) and Montréal (14–15 July). ${ticketsText()}`} path="tickets.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="summit-2027.html">
+<Base title={"Tickets: Metatron Summit 2027 in Toronto and Montréal — ArchAngX"} description={`Passes for Metatron Summit 2027, in person in Toronto (21–22 June) and Montréal (14–15 July). ${ticketsText()}`} path="tickets.html" ogImage="https://www.archangx.com/assets/og-summit.jpg" nav="summit-2027.html">
 <div class="wrap page-hero plain">
   <Crumbs here="Tickets" trail={[{ href: "summit-2027.html", label: "Metatron Summit 2027" }]} />
   <h1>Choose your <span class="flame-text">city.</span></h1>

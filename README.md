@@ -1,6 +1,6 @@
 # archangx.com
 
-The ArchangX website: an Astro site built to static pages, and a small tickets API for Metatron Summit 2027
+The ArchAngX website: an Astro site built to static pages, and a small tickets API for Metatron Summit 2027
 (Stripe, Cloud Run, Firestore). Published by GitHub Actions to Firebase Hosting and Cloud Run on every push. No third-party scripts or fonts on the public pages.
 
 | Page | File |

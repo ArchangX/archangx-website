@@ -20,12 +20,12 @@ assets = root / "web" / "public" / "assets"
 cities = json.loads((root / "api" / "src" / "tiers.json").read_text(encoding="utf-8"))["cities"]
 both = " · ".join(f"{c['name']} {c['dates'].rsplit(' ', 1)[0]}" for c in cities.values())
 IMAGES = {  # file: (label, title, its highlighted end, line below)
-    "home": ("ArchangX", "Data centres in orbit,", "intelligence for a planet under fire", "Space data centres, wildfire AI and digital twins"),
+    "home": ("ArchAngX", "Data centres in orbit,", "intelligence for a planet under fire", "Space data centres, wildfire AI and digital twins"),
     "summit": ("Metatron Summit 2027", "Data centres", "in orbit", both + " 2027"),
-    "guardian": ("ArchangX", "Metatron Guardian:", "The Eternal Watch", "Orbital AI for critical thermal events"),
+    "guardian": ("ArchAngX", "Metatron Guardian:", "The Eternal Watch", "Orbital AI for critical thermal events"),
     "wildfire": ("Metatron Guardian", "Guardian Uriel:", "wildfire detection from orbit", "Detecting ignitions where the data is captured"),
     "technology-stack": ("Metatron technology stack", "The space data centre,", "layer by layer", "21 layers, from orbit and power to data, AI and agents"),
-    "digital-twin": ("ArchangX digital twin", "Test the data centre", "before it flies", "Orbit, power, thermal, compute and network, coupled"),
+    "digital-twin": ("ArchAngX digital twin", "Test the data centre", "before it flies", "Orbit, power, thermal, compute and network, coupled"),
     **{f"summit-{k}": ("Space data centre conference", "Metatron Summit", c["name"], c["dates"]) for k, c in cities.items()},
 }
 browser = next((b for b in (os.environ.get("BROWSER"),
@@ -44,7 +44,7 @@ body {{ width: 1200px; height: 630px; overflow: hidden; background: var(--aurora
 main {{ box-sizing: border-box; height: 630px; padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; }}
 h1 {{ font-size: 78px; max-width: 1050px; }} p {{ font-size: 30px; color: var(--night-muted); max-width: none; }}
 .eyebrow {{ font-size: 20px; padding: 10px 20px; color: var(--wing-bright); }} footer {{ display: flex; justify-content: space-between; align-items: end; }}
-</style><main><span class="eyebrow">{escape(label)}</span><h1>{escape(title)} <span class="flame-text">{escape(end)}</span></h1>
+</style><main><span class="eyebrow">{escape(label).replace("ArchAngX", '<span class="company">ArchAngX</span>')}</span><h1>{escape(title)} <span class="flame-text">{escape(end)}</span></h1>
 <footer><p>{escape(line)}</p><img src="{logo}" width="230"></footer></main>""", encoding="utf-8")
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--window-size=1200,630",
                         f"--user-data-dir={Path(tmp) / 'profile'}", f"--screenshot={shot}", page.as_uri()],

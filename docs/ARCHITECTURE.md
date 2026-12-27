@@ -1,4 +1,4 @@
-# ArchangX website: architecture
+# ArchAngX website: architecture
 
 **What it is.** www.archangx.com is a static website (Astro, in English and French) on Firebase Hosting, plus a small tickets
 API on Cloud Run for the Summit, with Firestore and Stripe. GitHub Actions publishes both. DNS stays with Squarespace (the
@@ -85,7 +85,7 @@ web/                       the website (Astro), built to web/dist
   src/components/          React islands (tickets, ticket page, admin) and the registration form of a build without the API
   public/                  copied as is into the build:
   assets/style.css         one stylesheet for all pages (brand palette and components)
-  assets/logo.png          full logo, light backgrounds      (from Logo/Files/logo, 900 px)
+  assets/logo.png          full logo, light backgrounds      (from Logo/Files/logo, 900 px; lettering redrawn as ArchAngX)
   assets/logo-dark.png     full logo with white wordmark, dark backgrounds
   assets/emblem*.png       wings-and-flame emblem (section marks, header, watermarks)
   assets/favicon.ico, apple-touch-icon.png
@@ -118,7 +118,7 @@ docs/                      this documentation
 ## 6. Security and privacy
 
 - The API on Cloud Run and Firestore hold orders and tickets (in Montréal); browsers cannot reach Firestore (`firestore.rules`),
-  staff sign in with ArchangX Google accounts, Stripe keys sit in Secret Manager, and GitHub deploys with Workload
+  staff sign in with ArchAngX Google accounts, Stripe keys sit in Secret Manager, and GitHub deploys with Workload
   Identity Federation (no stored key). Details: [TICKETING.md](TICKETING.md).
 - On the public pages: no cookies, analytics, trackers, external fonts or scripts: no third party sees the visitors.
 - The contact form never transmits data; it opens the visitor's own email app with a pre-filled message.

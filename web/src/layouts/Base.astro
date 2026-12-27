@@ -52,7 +52,7 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
 <meta property="og:image:height" content="630">
 <meta property="og:url" content={canonical}>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ArchangX">
+<meta property="og:site_name" content="ArchAngX">
 <meta property="og:locale" content={`${lang}_CA`}>
 {!englishOnly && <meta property="og:locale:alternate" content={`${other}_CA`}>}
 <meta name="twitter:card" content="summary_large_image">
@@ -89,7 +89,7 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
 {staging && <p class="staging-bar" role="note">{tr("Test site: nothing here is real, and no card is charged. The live site is")} <a href="https://www.archangx.com">www.archangx.com</a>.</p>}
 <header class="site">
   <div class="bar">
-    <a class="brand" href="./" aria-label={tr("ArchangX home")}><img src={file(lang, "assets/emblem-96.png")} alt="" width="58" height="23">ARCHANGX</a>
+    <a class="brand" href="./" aria-label={tr("ArchAngX home")}><img src={file(lang, "assets/emblem-96.png")} alt="" width="58" height="23">ArchAngX</a>
     <nav class="main" id="menu" popover aria-label={tr("Main")}>{headerNav.map(l => <a href={l.href} aria-current={l.href === nav ? "page" : undefined}>{lang === "fr" ? l.fr : l.label}</a>)}</nav>
     {!englishOnly && <a class="lang" href={otherHref} lang={`${other}-CA`} hreflang={`${other}-CA`} aria-label={other === "fr" ? "Français" : "English"} data-lang-switch>{other.toUpperCase()}</a>}
     <a class="btn pass" href="tickets.html">{tr("Get your pass")}</a>
@@ -106,7 +106,7 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
         <p>{tr("Metatron Guardian: the platform for apps that run in orbit. Designed and tested in Canada.")}</p></div>
       <nav aria-label={tr("Footer")}>{footerNav.map(c => <div><span class="eyebrow">{lang === "fr" ? c.fr : c.title}</span>{c.links.map(l => <a href={l.href}>{lang === "fr" ? l.fr : l.label}</a>)}</div>)}</nav>
     </div>
-    <div class="legal-line"><span>© <span class="year">2026</span> ArchAngX Corp. · Canada</span><a href="privacy.html">{tr("Privacy")}</a></div>
+    <div class="legal-line"><span>© <span class="year">2026</span> <span class="company">ArchAngX</span> Corp. · Canada</span><a href="privacy.html">{tr("Privacy")}</a></div>
   </div>
   <small class="version" title={tr("Website version")}>v{version}</small>
 </footer>

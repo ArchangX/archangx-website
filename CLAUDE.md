@@ -6,7 +6,7 @@ Guidance for Claude Code (and people) working in this repository.
 > 5 January 2027. Open decisions and the remaining steps: `docs/HANDOFF.md`.
 
 ## What this is
-The ArchangX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
+The ArchAngX company website, https://www.archangx.com: an Astro site (`web/`) built to static HTML with one CSS
 file, plus a small tickets API (`api/`, Node/TypeScript on Cloud Run, Firestore, Stripe) for Summit ticket sales.
 **Every push to `main` goes live in a few minutes**, on Firebase Hosting (the site) and Cloud Run (the API), in Google Cloud
 project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets: `docs/TICKETING.md` (decisions D12, D13).

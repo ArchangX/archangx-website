@@ -5,12 +5,12 @@ import { apiEnabled } from "../../lib/api";
 // Says the same as ../privacy.astro: change both together, with the same date.
 const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&nbsp;2026";
 ---
-<Base title={"Politique de confidentialité — ArchangX"} description={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels provenant de son site Web, des inscriptions aux événements, de la vente de billets et des formulaires LinkedIn, et comment exercer vos droits."} path="privacy.html" ogDescription={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels, et comment exercer vos droits."}>
+<Base title={"Politique de confidentialité — ArchAngX"} description={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels provenant de son site Web, des inscriptions aux événements, de la vente de billets et des formulaires LinkedIn, et comment exercer vos droits."} path="privacy.html" ogDescription={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels, et comment exercer vos droits."}>
 <div class="wrap page-hero">
   <Crumbs here="Politique de confidentialité" />
   <span class="eyebrow">Confidentialité</span>
   <h1>Politique de <span class="flame-text">confidentialité</span></h1>
-  <p>Comment ArchAngX Corp. (« ArchangX », « nous ») recueille, utilise, communique et protège vos renseignements personnels. Dernière mise à jour : <Fragment set:html={updated} />.</p>
+  <p>Comment ArchAngX Corp. (« ArchAngX », « nous ») recueille, utilise, communique et protège vos renseignements personnels. Dernière mise à jour : <Fragment set:html={updated} />.</p>
 </div>
 <section class="block">
   <div class="wrap legal">
@@ -123,7 +123,7 @@ const updated = apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&n
     <section aria-labelledby="protect">
       <h2 id="protect">7. Comment nous les protégeons</h2>
       <p>{apiEnabled
-        ? <Fragment>Les inscriptions et les billets sont conservés dans notre système de billetterie sur Google Cloud. Seul ce système peut les lire et les modifier, et seul le personnel d’ArchangX connecté avec son compte Google ArchangX peut les voir, pour gérer les billets, imprimer les insignes et accueillir les participants. Stripe conserve les renseignements de paiement; nous ne voyons jamais les numéros de carte complets. Les autres renseignements que nous recevons sont conservés dans nos comptes professionnels de courriel et de documents, dont l’accès est limité aux personnes qui en ont besoin pour vous répondre ou organiser l’événement.</Fragment>
+        ? <Fragment>Les inscriptions et les billets sont conservés dans notre système de billetterie sur Google Cloud. Seul ce système peut les lire et les modifier, et seul le personnel d’ArchAngX connecté avec son compte Google ArchAngX peut les voir, pour gérer les billets, imprimer les insignes et accueillir les participants. Stripe conserve les renseignements de paiement; nous ne voyons jamais les numéros de carte complets. Les autres renseignements que nous recevons sont conservés dans nos comptes professionnels de courriel et de documents, dont l’accès est limité aux personnes qui en ont besoin pour vous répondre ou organiser l’événement.</Fragment>
         : <Fragment>Ce site Web n’a ni base de données, ni comptes d’utilisateur, ni code serveur; il ne conserve donc aucun renseignement personnel. Ce que nous recevons est conservé dans nos comptes professionnels de courriel et de documents, dont l’accès est limité aux personnes qui en ont besoin pour vous répondre ou organiser l’événement.</Fragment>} Si un incident de confidentialité présente un risque de préjudice sérieux, nous en aviserons les personnes concernées et le
       déclarerons à la Commission d’accès à l’information du Québec ou au Commissariat à la protection de la vie privée du Canada,
       comme la loi l’exige.</p>

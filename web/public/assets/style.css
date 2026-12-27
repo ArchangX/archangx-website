@@ -1,4 +1,4 @@
-/* ArchangX site styles, design "Version G": dark green-black throughout, hairline rules, square corners, wide uppercase
+/* ArchAngX site styles, design "Version G": dark green-black throughout, hairline rules, square corners, wide uppercase
    Archivo headings, IBM Plex Mono labels and the orange-to-magenta flame. A .cream section is light:
    it only sets the colour variables again. Both fonts are served from assets/ (licence: assets/fonts-license.txt). */
 @font-face { font-family: "Archivo"; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%;
@@ -53,6 +53,7 @@ a:hover { color: var(--link-hover); }
 ::selection { background: color-mix(in srgb, var(--flame-2) 40%, transparent); }
 .wrap { width: min(1152px, 100% - clamp(40px, 10vw, 128px)); margin-inline: auto; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; color: var(--title); overflow-wrap: anywhere; }
+.company { text-transform: none; } /* the name is always ArchAngX, also inside capitals */
 h1, h2 { font-stretch: 118%; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
 h1 { font-size: clamp(33px, 5.4vw, 72px); line-height: 1; }
 h2 { font-size: clamp(24px, 3.4vw, 44px); line-height: 1.05; }

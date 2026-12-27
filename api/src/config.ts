@@ -68,7 +68,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     emailAllowlist: list(env.EMAIL_ALLOWLIST).map(e => e.toLowerCase()),
     mailFrom: env.MAIL_FROM || "tickets@archangx.com",
     mailUser: env.MAIL_USER || env.MAIL_FROM || "tickets@archangx.com",
-    mailFromName: env.MAIL_FROM_NAME ?? "ArchangX Tickets",
+    mailFromName: env.MAIL_FROM_NAME ?? "ArchAngX Tickets",
     replyTo: env.MAIL_REPLY_TO ?? "contact@archangx.com",
     serviceAccountEmail: env.SERVICE_ACCOUNT_EMAIL ?? "",
     sheetId: env.SHEET_ID ?? "",

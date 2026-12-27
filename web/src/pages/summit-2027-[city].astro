@@ -26,7 +26,7 @@ const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { wee
 const [day1, day2] = [weekday(c.start), weekday(c.end)];
 const description = `${event.name} in ${c.name}, ${days}: a two-day conference on data centres in orbit and wildfire detection from space, with ten panels, workshops, a hackathon and an exhibition. ${ticketsText(id)}`;
 ---
-<Base title={`Metatron Summit ${c.name} ${year}: Space Data Centre Conference — ArchangX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
+<Base title={`Metatron Summit ${c.name} ${year}: Space Data Centre Conference — ArchAngX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
 <script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, summitEvent(id, tierViews(buildDate()), SITE + path, image, description))} />
 <div class="wrap page-hero plain">
   <Crumbs here={c.name} trail={[{ href: "summit-2027.html", label: event.name }]} />
