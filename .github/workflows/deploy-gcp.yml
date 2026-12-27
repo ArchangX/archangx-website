@@ -136,6 +136,8 @@ jobs:
           PUBLIC_API_BASE: ${{ vars.PAGES_ONLY != 'on' && '/api' || '' }}
           PUBLIC_STAGING: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
           PUBLIC_VERSION: ${{ env.VERSION }}
+          # Google Tag Manager, on the live site only (decision D23); not a secret
+          PUBLIC_GTM_ID: ${{ github.ref == 'refs/heads/main' && 'GTM-N34CSDGX' || '' }}
           BUILD_DATE: ${{ vars.TEST_NOW }}
           PUBLIC_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
           PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}

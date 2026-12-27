@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly BUILD_DATE?: string;
   /** "1" on the staging site: shows a test banner and keeps every page out of search engines. */
   readonly PUBLIC_STAGING?: string;
+  /** Google Tag Manager container, on the live site only (decision D23). */
+  readonly PUBLIC_GTM_ID?: string;
   /** Local demo only: staff token accepted by the API in demo mode (api/.env DEV_ADMIN_TOKEN). */
   readonly PUBLIC_DEV_ADMIN_TOKEN?: string;
 }

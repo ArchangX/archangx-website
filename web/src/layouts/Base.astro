@@ -4,6 +4,8 @@
 // The language follows from the address (src/i18n/lang.ts): French pages are in src/pages/fr/ and pass the same `path`.
 import { headerNav, footerNav } from "../data/nav";
 import { API_BASE, apiEnabled } from "../lib/api";
+import { GTM_ID } from "../lib/statistics";
+import CookieBanner from "../components/CookieBanner.astro";
 import { file, langDir, langOf } from "../i18n/lang";
 import { translator } from "../i18n/ui";
 
@@ -34,6 +36,8 @@ const staging = import.meta.env.PUBLIC_STAGING === "1";
 /** Set by the deploy (tools/version.sh); "dev" on your own computer. */
 const version = import.meta.env.PUBLIC_VERSION || "dev";
 const address = (l: "en" | "fr") => `https://www.archangx.com/${langDir(l)}${path}`;
+/** Never on the ticket and admin pages: their addresses are private. */
+const statistics = GTM_ID !== "" && !noindex;
 const canonical = address(lang);
 /** The same page in the other language, from this one. */
 const otherHref = (lang === "fr" ? "../" : "fr/") + path;
@@ -109,10 +113,11 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
         <p>{tr("Metatron Guardian: the platform for apps that run in orbit. Designed and tested in Canada.")}</p></div>
       <nav aria-label={tr("Footer")}>{footerNav.map(c => <div><span class="eyebrow">{lang === "fr" ? c.fr : c.title}</span>{c.links.map(l => <a href={l.href}>{lang === "fr" ? l.fr : l.label}</a>)}</div>)}</nav>
     </div>
-    <div class="legal-line"><span>© <span class="year">2026</span> <span class="company">ArchAngX</span> Corp. · Canada</span><a href="privacy.html">{tr("Privacy")}</a></div>
+    <div class="legal-line"><span>© <span class="year">2026</span> <span class="company">ArchAngX</span> Corp. · Canada</span><span class="legal-links"><a href="privacy.html">{tr("Privacy")}</a>{statistics && <button type="button" data-cookie-choices>{tr("Cookie choices")}</button>}</span></div>
   </div>
   <small class="version" title={tr("Website version")}>v{version}</small>
 </footer>
+{statistics && <CookieBanner />}
 <script is:inline>
 // the language link keeps the place on the page, and a ticket's secret link (ticket.html#...)
 document.querySelector("[data-lang-switch]")?.addEventListener("click", e => { e.currentTarget.hash = location.hash; });
