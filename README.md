@@ -23,8 +23,9 @@ The ArchAngX website: an Astro site built to static pages, and a small tickets A
 | Privacy policy (footer link only) | `web/src/pages/privacy.astro` |
 | Your ticket (from the ticket email; not in the nav, not indexed) | `web/src/pages/ticket.astro` |
 | Tickets admin (staff; not in the nav, not indexed) | `web/src/pages/admin.astro` |
+| Page not found (both languages on one page; not in the nav, not indexed) | `web/src/pages/404.astro` |
 
-Every page except the admin one also exists in French, in `web/src/pages/fr/` (for example
+Every page except the admin and "not found" ones also exists in French, in `web/src/pages/fr/` (for example
 `https://www.archangx.com/fr/contact.html`); the **FR / EN** link in the header switches and stays on the same page.
 
 Documentation: [architecture and diagrams](docs/ARCHITECTURE.md) · [deployment, DNS and HTTPS](docs/DEPLOYMENT.md) ·
