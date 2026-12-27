@@ -1,6 +1,6 @@
 # Metatron Summit 2027 Montreal: Luma event pack
 
-Copy each block into the matching Luma field (lu.ma → Create Event). Status: draft, not published. Same programme as the Toronto edition (2027-06-21-metatron-luma.md).
+Copy each block into the matching Luma field (lu.ma → Create Event). Status: draft, not published. Same program as the Toronto edition (2027-06-21-metatron-luma.md).
 No invitee is named as a speaker; add names only after each one confirms.
 
 ## Event settings

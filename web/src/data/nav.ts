@@ -25,7 +25,7 @@ export const footerNav: { title: string; fr: string; links: NavLink[] }[] = [
     { href: "digital-twin.html", label: "Digital twin", fr: "Jumeau numérique" },
   ] },
   { title: "Summit 2027", fr: "Sommet 2027", links: [
-    { href: "summit-2027.html", label: "Programme", fr: "Programme" },
+    { href: "summit-2027.html", label: "Program", fr: "Programme" },
     { href: "summit-2027.html#hackathon", label: "Hackathon", fr: "Hackathon" },
     { href: "tickets.html", label: "Passes", fr: "Laissez-passer" },
     { href: "sponsor.html", label: "Sponsor", fr: "Commandites" },
@@ -34,7 +34,6 @@ export const footerNav: { title: string; fr: string; links: NavLink[] }[] = [
   { title: "Company", fr: "Entreprise", links: [
     { href: "about.html", label: "About", fr: "À propos" },
     { href: "contact.html", label: "Get in touch", fr: "Nous joindre" },
-    { href: "fdi-map.html", label: "FDI map", fr: "Carte des IDE" },
     { href: "privacy.html", label: "Privacy", fr: "Confidentialité" },
   ] },
 ];

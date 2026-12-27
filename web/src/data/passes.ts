@@ -16,7 +16,7 @@ export const passText: Record<PassId, PassText> = {
       "Summit community access after the event", "Day 2 hackathon"],
   },
   explorer: {
-    name: "Explorer", audience: "For industry teams and delegations who want the full programme.", plus: "Everything in Discovery, plus:",
+    name: "Explorer", audience: "For industry teams and delegations who want the full program.", plus: "Everything in Discovery, plus:",
     features: ["Breakout sessions (10 panels)", "Technical workshops on Day 2", "Lunch and refreshments, both days", "Hands-on time in the digital twin with our engineers",
       "Evening celebration", "Certificate of attendance"],
   },
