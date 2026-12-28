@@ -614,6 +614,8 @@ describe("badges", () => {
     const r = await post(app, "/api/admin/tickets", { city: "toronto", badgeKind: "staff", sendEmail: true, attendee: { name: "Sam Staff", email: "sam@archangx.com" } }, "Bearer staff");
     expect(r.status).toBe(201);
     expect(mailer.sent.at(-1)!.subject).toContain("Your ticket");
+    await post(app, "/api/admin/tickets", { city: "montreal", badgeKind: "press", lang: "fr", sendEmail: true, attendee: { name: "Zoé Roy", email: "zoe@media.ca" } }, "Bearer staff");
+    expect(mailer.sent.at(-1)!.subject).toContain("Votre billet");
   });
 
   it("lists badges with a QR, marks them printed, and lists them again after a change", async () => {

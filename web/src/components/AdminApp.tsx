@@ -22,7 +22,7 @@ interface Ticket {
   id: string; number: string; tierId: string; city: string; status: string; source: string; amountPaid: number; currency: string;
   attendee: { name: string; email: string; organization: string; role: string; phone?: string; linkedin?: string; days?: string[]; evening?: string; notes?: string };
   orderId: string | null; createdAt: string; checkedInAt?: string | null; detailsComplete: boolean; emails: { type: string; ok: boolean; at: string }[];
-  badgeKind?: string; badgePrintedAt?: string | null; proof?: string | null; buyerEmail: string | null;
+  lang?: "fr"; badgeKind?: string; badgePrintedAt?: string | null; proof?: string | null; buyerEmail: string | null;
 }
 interface Badge {
   id: string; number: string; city: string; cityName: string; dates: string; kind: string; firstLine: string; name: string;
@@ -139,7 +139,7 @@ function useTickets(token: TokenFn) {
     let json: unknown = {};
     if (action === "cancel") {
       const pending = t.status === "pending_review", paid = t.amountPaid > 0;
-      const reason = prompt(`Reason for ${pending ? "rejecting" : "cancelling"} ${t.number} (sent to the attendee${t.buyerEmail ? " and the buyer" : ""}).${pending && paid ? ` ${money(t.amountPaid, t.currency)} will be refunded.` : ""}`);
+      const reason = prompt(`Reason for ${pending ? "rejecting" : "cancelling"} ${t.number} (sent to the attendee${t.buyerEmail ? " and the buyer" : ""}${t.lang === "fr" ? ", whose emails are in French: please write it in French" : ""}).${pending && paid ? ` ${money(t.amountPaid, t.currency)} will be refunded.` : ""}`);
       if (reason === null) return;
       const refund = paid && !pending && confirm(`Refund ${money(t.amountPaid, t.currency)} to the buyer's card?`);
       json = { reason, refund };
@@ -240,7 +240,7 @@ function Tickets({ token, list, msg, setMsg, load, act }: { token: TokenFn } & T
           <thead><tr><th>Ticket</th><th>Attendee</th><th>Pass</th><th>Paid</th><th>Status</th><th>Badge</th><th>Actions</th></tr></thead>
           <tbody>{shown.map(t => (
             <tr key={t.id}>
-              <td>{t.number}<br /><span className="muted small">{t.createdAt.slice(0, 10)} · {t.source}</span></td>
+              <td>{t.number}<br /><span className="muted small">{t.createdAt.slice(0, 10)} · {t.source}{t.lang === "fr" && " · French"}</span></td>
               <td><b>{t.attendee.name}</b><br />{t.attendee.email}<br />{t.attendee.organization} · {t.attendee.role}
                 {t.proof && <><br /><span className="small"><b>Eligibility:</b> {t.proof}</span></>}
                 {t.attendee.notes && <><br /><span className="muted small">{t.attendee.notes}</span></>}</td>
@@ -348,7 +348,7 @@ function CheckIn({ token }: { token: TokenFn }) {
 // ---- speaker, staff, sponsor, press and volunteer tickets ----------------------------------------------------
 
 function AddTicket({ token, onDone }: { token: TokenFn; onDone: (msg: string) => void }) {
-  const [f, setF] = useState({ city: CITIES[0].id, badgeKind: "speaker", name: "", email: "", organization: "", role: "", badgeName: "" });
+  const [f, setF] = useState({ city: CITIES[0].id, badgeKind: "speaker", name: "", email: "", organization: "", role: "", badgeName: "", lang: "en" });
   const [sendEmail, setSendEmail] = useState(true);
   const [err, setErr] = useState("");
   const bind = (k: keyof typeof f) => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
@@ -356,7 +356,7 @@ function AddTicket({ token, onDone }: { token: TokenFn; onDone: (msg: string) =>
     e.preventDefault();
     try {
       const t = await api<{ number: string }>("/admin/tickets", { method: "POST", token: await token(), json: {
-        city: f.city, badgeKind: f.badgeKind, sendEmail,
+        city: f.city, badgeKind: f.badgeKind, lang: f.lang, sendEmail,
         attendee: { name: f.name, email: f.email, organization: f.organization, role: f.role, badgeName: f.badgeName } } });
       onDone(`${t.number}: ${f.badgeKind} ticket created for ${f.name}${sendEmail ? ", ticket emailed" : ""}`);
     } catch (x) { setErr((x as ApiError).message); }
@@ -367,6 +367,7 @@ function AddTicket({ token, onDone }: { token: TokenFn; onDone: (msg: string) =>
       <div className="admin-filters">
         <select aria-label="City" {...bind("city")}>{CITIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <select aria-label="Badge type" {...bind("badgeKind")}>{BADGE_KINDS.map(k => <option key={k} value={k}>{cap(k)}</option>)}</select>
+        <select aria-label="Language of the emails" {...bind("lang")}><option value="en">Emails in English</option><option value="fr">Emails in French</option></select>
       </div>
       <label>Full name<input required {...bind("name")} /></label>
       <label>Email (any address; the ticket is sent here)<input type="email" required {...bind("email")} /></label>

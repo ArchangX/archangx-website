@@ -536,7 +536,7 @@ export class TicketService {
     if (await this.hasTicket(tier.city, attendee.email)) throw new HttpError(409, `${attendee.email} already has a ticket for ${cities[tier.city].name}.`);
     const created = await this.d.store.createTickets([{
       ...this.newTicket(tier, attendee, { source: "staff", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency,
-        detailsComplete: !!(attendee.organization && attendee.role) }),
+        detailsComplete: !!(attendee.organization && attendee.role), ...langOf(b.lang) }),
       status: "approved", approvedAt: now(), badgeKind: kind, badgePrintedAt: null, createdBy: by,
     }], Number.MAX_SAFE_INTEGER);
     if (created === "sold_out") throw new HttpError(409, "Could not create the ticket.");

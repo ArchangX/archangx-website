@@ -258,8 +258,8 @@ Not taken from it: French page addresses, which need redirects; its bracketed pl
 student code ETUDIANT, until it exists in Stripe next to STUDENT; and the space before ? and ;, which Canadian French leaves out.
 **Update (2026-12-28, emails).** Someone who buys or applies on a French page gets every email about it in French, with the calendar file and
 a link to the French ticket page; so do the attendees they name. The language is kept on the order and on each ticket (`lang`), and the French
-names are shared by the API and the site in `api/src/french.ts`. Emails and Slack messages to the team, badges, share images, the admin page
-and the pass names in Stripe are still English, and so are the emails of tickets that staff create.
+names are shared by the API and the site in `api/src/french.ts`. For a ticket that staff create, they choose the language.
+Emails and Slack messages to the team, badges, share images, the admin page and the pass names in Stripe are still English.
 
 ## D22. Production on Google Cloud; GitHub Pages switched off (2026-12-23)
 
