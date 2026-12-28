@@ -8,9 +8,9 @@ const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet"
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const nth = (d: number) => (d === 1 ? "1er" : String(d));
 
-/** "CA$1,095" or "1 095 $ CA" */
+/** "CA$1,095" or "1 095 $"; the French pages say once that prices are in Canadian dollars */
 export const price = (cents: number, lang: Lang) => (lang === "en" ? priceText(cents)
-  : (cents / 100).toLocaleString("fr-CA", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).replace(/\s/g, "\u00a0") + "\u00a0$\u00a0CA");
+  : (cents / 100).toLocaleString("fr-CA", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).replace(/\s/g, "\u00a0") + "\u00a0$");
 
 /** "31 March" or "31 mars", from 2027-03-31 */
 export const day = (iso: string, lang: Lang) => (lang === "en" ? dayText(iso) : `${nth(Number(iso.slice(8, 10)))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`);
@@ -28,15 +28,18 @@ export const weekday = (iso: string, lang: Lang) => (lang === "en"
   ? new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: event.timezone })
   : `${new Date(iso).toLocaleDateString("fr-CA", { weekday: "long", timeZone: event.timezone })} ${day(iso, "fr")}`);
 
-const STEP: Record<string, string> = { "Early bird": "Prévente", Standard: "Tarif courant", Final: "Tarif final" };
-/** The name of a price: "Early bird" or "Prévente". */
+const STEP: Record<string, string> = { "Early bird": "Tarif lève-tôt", Standard: "Tarif régulier", Final: "Tarif final" };
+/** The name of a price: "Early bird" or "Tarif lève-tôt". */
 export const priceName = (name: string, lang: Lang) => (lang === "en" ? name : STEP[name] ?? name);
 
-export const passNameFr = (pass: PassId) => `Laissez-passer ${pass[0].toUpperCase()}${pass.slice(1)}`;
+/** The event's name on French pages; tickets, emails and Stripe use the English one. */
+export const EVENT_FR = "Sommet Metatron 2027";
+const PASS: Record<PassId, string> = { discovery: "Découverte", explorer: "Explorateur", pioneer: "Pionnier" };
+export const passNameFr = (pass: PassId) => `Laissez-passer ${PASS[pass]}`;
 const SUMMARY: Record<PassId, string> = {
-  discovery: "Pour les étudiants et les professionnels : les conférences principales, le hall d’exposition et la démonstration de détection de feux le jour 1, et le hackathon le jour 2.",
-  explorer: "Pour l’industrie et les délégations : conférence d’ouverture, dix tables rondes et exposition le jour 1, ateliers et hackathon le jour 2, repas du midi et soirée festive.",
-  pioneer: "Pour les dirigeants : tout ce que comprend le laissez-passer Explorer, plus la réception et le salon VIP, un souper privé avec le chef de la direction et des rencontres individuelles.",
+  discovery: "Pour les étudiants et les professionnels : les conférences principales, la salle d’exposition et la démonstration de détection de feux le jour 1, et le hackathon le jour 2.",
+  explorer: "Pour l’industrie et les délégations : conférence d’ouverture, dix tables rondes et exposition le jour 1, ateliers et hackathon le jour 2, dîner et soirée festive.",
+  pioneer: "Pour les dirigeants : tout ce que comprend le laissez-passer Explorateur, plus la réception et le salon VIP, un souper privé avec le PDG et des rencontres individuelles.",
 };
 const DAYS: Record<DayId, string> = {
   conference: "Jour 1 : conférence", hackathon: "Jour 2 : hackathon sur place", workshops: "Jour 2 : ateliers",
@@ -44,7 +47,7 @@ const DAYS: Record<DayId, string> = {
 };
 const venueFr = (id: CityId) => (cities[id].venueName ? cities[id].venue : `${cities[id].name} (lieu à confirmer)`);
 
-/** "Prévente jusqu’au 31 mars, puis 1 095 $ CA jusqu’au 31 mai, puis 1 295 $ CA"; empty when the price stays. */
+/** "Tarif lève-tôt jusqu’au 31 mars, puis 1 095 $ jusqu’au 31 mai, puis 1 295 $"; empty when the price stays. */
 export function priceNoteFr(tier: Tier, now = new Date()): string {
   const p = currentPrice(tier, now);
   if (!p?.until) return "";

@@ -1,7 +1,7 @@
 // The French site: every message a visitor can get has a translation, and prices, dates and spaces are written the French way.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cityDates, day, price } from "../src/i18n/format";
+import { apiText, cityDates, day, price } from "../src/i18n/format";
 import { frenchSpaces, frenchSpacesHtml } from "../src/i18n/spaces.mjs";
 import { errorFr, translator } from "../src/i18n/ui";
 
@@ -39,12 +39,16 @@ describe("messages", () => {
 
 describe("format", () => {
   it("writes prices, days and city dates", () => {
-    expect(price(29500, "fr")).toBe(`295${nb}$${nb}CA`);
-    expect(price(109500, "fr")).toBe(`1${nb}095${nb}$${nb}CA`);
+    expect(price(29500, "fr")).toBe(`295${nb}$`);
+    expect(price(109500, "fr")).toBe(`1${nb}095${nb}$`);
     expect(price(109500, "en")).toBe("CA$1,095");
     expect(day("2027-04-01", "fr")).toBe("1er avril");
     expect(cityDates("toronto", "fr")).toBe("21 et 22 juin 2027");
     expect(cityDates("montreal", "fr")).toBe("14 et 15 juillet 2027");
+  });
+  it("names the passes in French", () => {
+    expect(["Discovery", "Explorer", "Pioneer"].map(p => apiText(`${p} pass, Toronto`, "fr")))
+      .toEqual(["Découverte", "Explorateur", "Pionnier"].map(p => `Laissez-passer ${p}, Toronto`));
   });
   it("puts no-break spaces where French needs them, and nowhere else", () => {
     expect(frenchSpaces("Prix : 50 %")).toBe(`Prix${nb}: 50${nb}%`);

@@ -102,7 +102,7 @@ const bands: Band[] = [
     { id: "l12", title: "Services de plateforme",
       what: "Comment les logiciels sont conditionnés, déployés, ordonnancés et mis à jour, en orbite et au sol.",
       tech: "En orbite : Kubernetes léger (classe K3s/KubeEdge) et environnements d’exécution WebAssembly, conçus pour des grappes qui perdent le contact. Au sol : Kubernetes (Google Kubernetes Engine Autopilot avec nœuds confidentiels), Terraform, CI/CD et GitOps.",
-      choices: ["« Après Kubernetes » : l’ordonnanceur en orbite doit continuer de fonctionner pendant une heure sans plan de contrôle; les décisions sont donc prises localement et rapprochées plus tard.",
+      choices: ["« L’après-Kubernetes » : l’ordonnanceur en orbite doit continuer de fonctionner pendant une heure sans plan de contrôle; les décisions sont donc prises localement et rapprochées plus tard.",
         "Le placement tient compte de l’énergie, de la chaleur et des liaisons : une tâche s’exécute là où il y a de la puissance, une marge thermique et un chemin vers son destinataire.",
         "Chaque artefact déployé (conteneur, modèle, politique, invite) est signé et adressé par son contenu."],
       numbers: "Dépassements d’un budget de livraison de <b>20 minutes</b> : <b>18–29 %</b> sans relais → <b>0,5–2,3 %</b> avec placement appris.",
@@ -180,8 +180,8 @@ const bands: Band[] = [
       tech: "Transmission des alertes aux organismes et aux intervenants; consoles d’exploitation; tableaux de bord; un site Web public bilingue; le jumeau numérique offert comme service.",
       choices: ["Détection des feux de forêt et alertes pour le CIFFC, les organismes provinciaux et les intervenants.",
         "Alerte précoce pour la défense et le NORAD.",
-        "Services de calcul et de données pour les exploitants de satellites et les télécommunicateurs canadiens (Telus, Bell, Rogers, Québecor Média).",
-        "Le jumeau numérique comme produit : les exploitants mettent leur constellation à l’essai avant de la lancer."],
+        "Services de calcul et de données pour les opérateurs de satellites et les télécommunicateurs canadiens (Telus, Bell, Rogers, Québecor Média).",
+        "Le jumeau numérique comme produit : les opérateurs mettent leur constellation à l’essai avant de la lancer."],
       numbers: "Alerte au sol en <b>~1,5 min</b> (p95), contre <b>~3 heures</b> pour les produits satellitaires actuels sur les feux.",
       watched: "Agent de la mission feux de forêt (M8), agent d’exploitation des locataires (M12) · jumeau : scénarios de bout en bout." }] },
 ];
@@ -308,7 +308,7 @@ const models: [string, string[]][] = [["Orbite et éclairement", ["L01", "L04"]]
 <section class="block night">
   <div class="wrap two">
     <div class="head"><span class="eyebrow">Pour finir</span><h2>Bâtissez-la avec nous</h2>
-      <p>Metatron Summit 2027 : à Toronto, les 21 et 22 juin, et à Montréal, les 14 et 15 juillet. <a href="mailto:contact@archangx.com">contact@archangx.com</a></p></div>
+      <p>Sommet Metatron 2027 : à Toronto, les 21 et 22 juin, et à Montréal, les 14 et 15 juillet. <a href="mailto:contact@archangx.com">contact@archangx.com</a></p></div>
     <div class="actions center"><a class="btn" href="summit-2027.html">Sommet 2027</a><a class="btn ghost" href="contact.html">Nous joindre</a></div>
   </div>
 </section>

@@ -7,9 +7,9 @@ import { buildDate, notYetOnSale } from "./tickets";
 
 export { buildDate, notYetOnSale };
 
-export const groupText = frenchSpaces(`Rabais de groupe : ${groupDiscounts.map(g => `${g.percentOff} % dès ${g.min} laissez-passer`).join(", ")}, appliqué automatiquement.`);
+export const groupText = frenchSpaces(`Les rabais de groupe s’appliquent automatiquement : ${groupDiscounts.map((g, i) => `${g.percentOff} % pour ${g.min}${i ? "" : " laissez-passer"} ou plus`).join(", ").replace(/, (?=[^,]*$)/, " et ")}.`);
 
-/** priceOf("explorer", "toronto") is "795 $ CA". */
+/** priceOf("explorer", "toronto") is "795 $". */
 export const priceOf = (pass: PassId, city: CityId, at = buildDate()) => price(currentPrice(tiers.find(t => t.pass === pass && t.city === city)!, at)!.price, "fr");
 
 /** What the cheapest pass costs on the day: in one city, or in both. */
@@ -24,7 +24,7 @@ export const ticketsText = (city?: CityId, at = buildDate()) => `${notYetOnSale(
 
 export const groupNote = apiEnabled ? `${groupText} ` : "";
 
-/** "Prévente jusqu’au 31 mars · tarif courant jusqu’au 31 mai · puis tarif final" */
+/** "Tarif lève-tôt jusqu’au 31 mars · tarif régulier jusqu’au 31 mai · puis tarif final" */
 export function priceStepsText(city?: CityId, at = buildDate()): string {
   const of = (id: CityId) => {
     const t = tiers.find(t => t.city === id && t.pass === "explorer")!;
@@ -33,7 +33,8 @@ export function priceStepsText(city?: CityId, at = buildDate()): string {
   const all = (city ? [city] : (Object.keys(cities) as CityId[])).map(of);
   const steps = all[0].map((p, i) => {
     const days = [...new Set(all.map(a => a[i]?.until && day(a[i].until!, "fr")))].filter(Boolean);
-    return `${priceName(p.name!, "fr")} jusqu’au ${days.join(" / ")}`;
+    const name = priceName(p.name!, "fr");
+    return `${i ? name.toLowerCase() : name} jusqu’au ${days.join(" / ")}`;
   });
   return steps.length ? [...steps, "puis tarif final"].join(" · ") : "Tarif final";
 }

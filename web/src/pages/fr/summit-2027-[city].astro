@@ -8,8 +8,8 @@ import { apiEnabled } from "../../lib/api";
 import { tierViews } from "../../data/tickets";
 import { buildDate, groupText, notYetOnSale, priceOf, salesOpenText, ticketsText } from "../../data/tickets.fr";
 import { jsonLd, organization, SITE, summitEvent } from "../../data/seo";
-import { cityDates, localTier, priceName, weekday } from "../../i18n/format";
-import { cities, currentPrice, event, tiers, type CityId } from "../../../../api/src/tiers";
+import { cityDates, EVENT_FR, localTier, priceName, weekday } from "../../i18n/format";
+import { cities, currentPrice, tiers, type CityId } from "../../../../api/src/tiers";
 
 export const getStaticPaths = () => Object.keys(cities).map(city => ({ params: { city } }));
 
@@ -21,15 +21,15 @@ const step = currentPrice(tiers.find(t => t.city === id && t.pass === "explorer"
 const path = `summit-2027-${id}.html`;
 const image = `${SITE}assets/og-summit-${id}.jpg`;
 const [day1, day2] = [weekday(c.start, "fr"), weekday(c.end, "fr")];
-const description = `${event.name} à ${c.name}, les ${cityDates(id, "fr", false)} : deux jours sur les centres de données en orbite et la détection des feux de forêt depuis l’espace, avec dix tables rondes, des ateliers, un hackathon et une exposition. ${ticketsText(id)}`;
+const description = `${EVENT_FR} à ${c.name}, les ${cityDates(id, "fr", false)} : deux jours sur les centres de données en orbite et la détection des feux de forêt depuis l’espace, avec dix tables rondes, des ateliers, un hackathon et une exposition. ${ticketsText(id)}`;
 ---
-<Base title={`Metatron Summit ${c.name} ${c.start.slice(0, 4)} : conférence sur les centres de données spatiaux — ArchAngX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
-<script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, summitEvent(id, tierViews(buildDate()).map(t => localTier(t, "fr")), `${SITE}fr/${path}`, image, description))} />
+<Base title={`Sommet Metatron ${c.name} ${c.start.slice(0, 4)} : conférence sur les centres de données spatiaux — ArchAngX`} description={description} path={path} ogImage={image} nav="summit-2027.html">
+<script is:inline type="application/ld+json" slot="head-end" set:html={jsonLd(organization, { ...summitEvent(id, tierViews(buildDate()).map(t => localTier(t, "fr")), `${SITE}fr/${path}`, image, description), name: `${EVENT_FR}, ${c.name}` })} />
 <div class="wrap page-hero plain">
-  <Crumbs here={c.name} trail={[{ href: "summit-2027.html", label: event.name }]} />
+  <Crumbs here={c.name} trail={[{ href: "summit-2027.html", label: EVENT_FR }]} />
   <div class="head row"><div><span class="eyebrow">{id === "toronto" ? "YYZ" : "YUL"} · {cityDates(id, "fr")} · en personne</span>
-    <h1>{c.name} : <span class="flame-text">laissez-passer.</span></h1></div><a class="btn ghost" href={`summit-2027-${other}.html`}>Voir plutôt {cities[other].name}</a></div>
-  <Route steps={["Choisir la ville", "Choisir le laissez-passer", "Vos renseignements", "Paiement"]} at={2} />
+    <h1>Laissez-passer <span class="flame-text">pour {c.name}.</span></h1></div><a class="btn ghost" href={`summit-2027-${other}.html`}>Passer à {cities[other].name}</a></div>
+  <Route steps={["Choisissez votre ville", "Choisissez votre laissez-passer", "Vos coordonnées", "Paiement"]} at={2} />
 </div>
 
 <SummitTickets city={id} />
@@ -51,8 +51,8 @@ const description = `${event.name} à ${c.name}, les ${cityDates(id, "fr", false
     <div class="head"><span class="eyebrow">Questions</span><h2>Avant de réserver</h2></div>
     <div class="cards wide">
       <div class="card"><h3>Où se tient le Sommet à {c.name}?</h3><p>{c.venueName ? `${c.venueName}${c.streetAddress ? `, ${c.streetAddress}` : ""}, ${c.name}.` : `Le lieu à ${c.name} sera annoncé sur cette page.`}</p></div>
-      <div class="card"><h3>Combien coûte un laissez-passer?</h3><p>{notYetOnSale(now) && `${salesOpenText} `}Discovery coûte {priceOf("discovery", id)}, Explorer {priceOf("explorer", id)} et Pioneer {priceOf("pioneer", id)}, taxes en sus.{step.until && ` Ces prix correspondent au tarif « ${priceName(step.name!, "fr").toLowerCase()} » : ils augmenteront plus tard, et chaque laissez-passer ci-dessus indique quand.`}</p></div>
-      <div class="card"><h3>Que comprend un laissez-passer?</h3><p>Tous comprennent les conférences principales et l’exposition le jour 1, ainsi que le hackathon le jour 2. Explorer ajoute les dix tables rondes, les ateliers, le repas du midi et la soirée festive; Pioneer ajoute la réception et le salon VIP, un souper privé avec le chef de la direction et des rencontres individuelles.</p></div>
+      <div class="card"><h3>Combien coûte un laissez-passer?</h3><p>{notYetOnSale(now) && `${salesOpenText} `}Découverte coûte {priceOf("discovery", id)}, Explorateur {priceOf("explorer", id)} et Pionnier {priceOf("pioneer", id)}, taxes en sus.{step.until && ` Ces prix correspondent au ${priceName(step.name!, "fr").toLowerCase()} : ils augmenteront plus tard, et chaque laissez-passer ci-dessus indique quand.`}</p></div>
+      <div class="card"><h3>Que comprend un laissez-passer?</h3><p>Tous comprennent les conférences principales et l’exposition le jour 1, ainsi que le hackathon le jour 2. Explorateur ajoute les dix tables rondes, les ateliers, le dîner et la soirée festive; Pionnier ajoute la réception et le salon VIP, un souper privé avec le PDG et des rencontres individuelles.</p></div>
       <div class="card"><h3>Qui peut participer?</h3><p>Toute personne ayant une adresse courriel professionnelle ou universitaire. Les adresses personnelles, comme Gmail ou Outlook, ne sont pas acceptées à la réservation.</p></div>
       <div class="card"><h3>Puis-je réserver pour mon équipe?</h3><p>Oui. Achetez plusieurs laissez-passer à la fois et nommez chaque participant : chacun reçoit son propre billet par courriel.{apiEnabled && ` ${groupText}`}</p></div>
       <div class="card"><h3>Y a-t-il une autre date?</h3><p>Le même programme est offert à <a href={`summit-2027-${other}.html`}>{cities[other].name}, les {cityDates(other, "fr")}</a>.</p></div>

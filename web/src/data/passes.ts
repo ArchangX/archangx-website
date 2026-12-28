@@ -28,19 +28,19 @@ export const passText: Record<PassId, PassText> = {
 
 const passTextFr: Record<PassId, PassText> = {
   discovery: {
-    name: "Discovery", audience: "Pour les étudiants et les professionnels qui découvrent le domaine.", plus: "Ce que vous obtenez :",
+    name: "Découverte", audience: "Pour les étudiants et les professionnels qui découvrent le domaine.", plus: "Ce qui est inclus :",
     tip: "avec votre courriel d’une université canadienne pour obtenir 50 % de rabais.",
-    features: ["Conférence d’ouverture et conférences principales", "Hall d’exposition", "Vitrine technologique avec la démonstration en direct d’Uriel", "Réseautage général",
+    features: ["Conférence d’ouverture et conférences de la scène principale", "Salle d’exposition", "Vitrine technologique avec la démonstration en direct d’Uriel sur les feux de forêt", "Réseautage général",
       "Accès à la communauté du Sommet après l’événement", "Hackathon du jour 2"],
   },
   explorer: {
-    name: "Explorer", audience: "Pour les équipes de l’industrie et les délégations qui veulent le programme complet.", plus: "Tout ce que comprend Discovery, plus :",
-    features: ["Séances thématiques (10 tables rondes)", "Ateliers techniques le jour 2", "Repas du midi et rafraîchissements, les deux jours", "Essai du jumeau numérique avec nos ingénieurs",
+    name: "Explorateur", audience: "Pour les équipes de l’industrie et les délégations qui veulent le programme complet.", plus: "Tout ce qu’offre Découverte, plus :",
+    features: ["Séances en petits groupes (10 tables rondes)", "Ateliers techniques le jour 2", "Dîner et rafraîchissements, les deux jours", "Séance pratique dans le jumeau numérique avec nos ingénieurs",
       "Soirée festive", "Attestation de participation"],
   },
   pioneer: {
-    name: "Pioneer", audience: "Pour les dirigeants, les chefs de file de l’industrie et les invités VIP.", plus: "Tout ce que comprend Explorer, plus :",
-    features: ["Réception de réseautage VIP", "Échanges exclusifs avec les conférenciers", "Places et inscription prioritaires", "Accès au salon VIP", "Souper privé avec le chef de la direction", "Jumelage pour des rencontres individuelles"],
+    name: "Pionnier", audience: "Pour les dirigeants, les leaders de l’industrie et les invités VIP.", plus: "Tout ce qu’offre Explorateur, plus :",
+    features: ["Réception de réseautage VIP", "Échanges exclusifs avec les conférenciers", "Places et inscription prioritaires", "Accès au salon VIP", "Souper privé avec le PDG", "Jumelage pour des rencontres individuelles"],
   },
 };
 const spaced = (p: PassText): PassText => ({ ...p, plus: frenchSpaces(p.plus), tip: p.tip && frenchSpaces(p.tip) });
