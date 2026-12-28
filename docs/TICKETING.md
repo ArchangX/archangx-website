@@ -38,6 +38,9 @@ random codes: a **manage token** (only in the emailed link, `ticket.html#…`, w
 edits their details) and a **check-in code** (in the QR code and printed under it; it means something only to the
 staff check-in page). The QR code holds no personal data.
 
+**Languages.** Our emails are in English, or in French for orders and applications made on a French page (`lang` on the order and the ticket;
+texts in `api/src/email/templates.ts`). Tickets that staff create are emailed in English. A reason typed when rejecting or cancelling is sent as typed.
+
 **Receipts.** Stripe emails the buyer a receipt for every purchase, with the tax lines (Settings → Customer emails →
 *Successful payments* must be on), and our order confirmation links to it too. No invoices are created. Refunds
 produce Stripe's refund receipt.

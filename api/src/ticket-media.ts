@@ -1,7 +1,7 @@
 // What goes with a ticket: the QR code (holds only the check-in code) and the calendar file.
 import QRCode from "qrcode";
-import { cities, event, getTier } from "./tiers.js";
-import { venueOf } from "./email/templates.js";
+import { cities, event } from "./tiers.js";
+import { cityOf, eventName, passOf, venueOf } from "./email/templates.js";
 import type { Ticket } from "./types.js";
 
 export const qrText = (t: Ticket) => `${event.code}:${t.checkinCode}`;
@@ -34,16 +34,16 @@ function fold(line: string): string {
 
 export function ics(t: Ticket, manageUrl: string): string {
   const city = cities[t.city as keyof typeof cities];
-  const tier = getTier(t.tierId);
+  const fr = t.lang === "fr";
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ArchAngX//Tickets//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//ArchAngX//Tickets//${fr ? "FR" : "EN"}`, "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${t.id}@archangx.com`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
     `DTSTART:${icsDate(city.start)}`,
     `DTEND:${icsDate(city.end)}`,
-    `SUMMARY:${icsText(`${event.name}, ${city.name}`)}`,
-    `LOCATION:${icsText(venueOf(t))}`,
-    `DESCRIPTION:${icsText(`${tier?.name ?? "Ticket"} ${t.number}. Your ticket: ${manageUrl}`)}`,
+    `SUMMARY:${icsText(`${eventName(t.lang)}, ${cityOf(t).name}`)}`,
+    `LOCATION:${icsText(venueOf(t, t.lang))}`,
+    `DESCRIPTION:${icsText(`${passOf(t.tierId, t.lang)} ${t.number}. ${fr ? "Votre billet\u00a0:" : "Your ticket:"} ${manageUrl}`)}`,
     `URL:${manageUrl}`,
     "END:VEVENT", "END:VCALENDAR",
   ];

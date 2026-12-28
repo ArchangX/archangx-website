@@ -1,27 +1,24 @@
 // Prices, days and the names from api/src/tiers.json in the page's language. The API and tiers.json stay in English.
 import { cities, currentPrice, dayText, days, event, getTier, priceText, tiers, type CityId, type DayId, type PassId, type Tier } from "../../../api/src/tiers";
 import type { TierView } from "../../../api/src/tiers";
+import { datesFr, dayFr, DAYS_FR, EVENT_FR, MONTHS_FR, nth, passNameFr, venueFr } from "../../../api/src/french";
 import { frenchSpaces } from "./spaces.mjs";
 import type { Lang } from "./lang";
 
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export { EVENT_FR };
+
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const nth = (d: number) => (d === 1 ? "1er" : String(d));
 
 /** "CA$1,095" or "1 095 $"; the French pages say once that prices are in Canadian dollars */
 export const price = (cents: number, lang: Lang) => (lang === "en" ? priceText(cents)
   : (cents / 100).toLocaleString("fr-CA", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).replace(/\s/g, "\u00a0") + "\u00a0$");
 
 /** "31 March" or "31 mars", from 2027-03-31 */
-export const day = (iso: string, lang: Lang) => (lang === "en" ? dayText(iso) : `${nth(Number(iso.slice(8, 10)))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`);
+export const day = (iso: string, lang: Lang) => (lang === "en" ? dayText(iso) : dayFr(iso));
 
 /** A city's dates: "21–22 June 2027" or "21 et 22 juin 2027". Both days are in the same month. */
-export function cityDates(id: CityId, lang: Lang, year = true): string {
-  const c = cities[id];
-  if (lang === "en") return year ? c.dates : c.dates.slice(0, -5);
-  const [a, b] = [c.start, c.end].map(s => s.slice(0, 10));
-  return `${nth(Number(a.slice(8)))} et ${day(b, "fr")}${year ? ` ${b.slice(0, 4)}` : ""}`;
-}
+export const cityDates = (id: CityId, lang: Lang, year = true) =>
+  (lang === "fr" ? datesFr(id, year) : year ? cities[id].dates : cities[id].dates.slice(0, -5));
 
 /** "Monday 21 June" or "lundi 21 juin" */
 export const weekday = (iso: string, lang: Lang) => (lang === "en"
@@ -32,20 +29,11 @@ const STEP: Record<string, string> = { "Early bird": "Tarif lève-tôt", Standar
 /** The name of a price: "Early bird" or "Tarif lève-tôt". */
 export const priceName = (name: string, lang: Lang) => (lang === "en" ? name : STEP[name] ?? name);
 
-/** The event's name on French pages; tickets, emails and Stripe use the English one. */
-export const EVENT_FR = "Sommet Metatron 2027";
-const PASS: Record<PassId, string> = { discovery: "Découverte", explorer: "Explorateur", pioneer: "Pionnier" };
-export const passNameFr = (pass: PassId) => `Laissez-passer ${PASS[pass]}`;
 const SUMMARY: Record<PassId, string> = {
   discovery: "Pour les étudiants et les professionnels : les conférences principales, la salle d’exposition et la démonstration de détection de feux le jour 1, et le hackathon le jour 2.",
   explorer: "Pour l’industrie et les délégations : conférence d’ouverture, dix tables rondes et exposition le jour 1, ateliers et hackathon le jour 2, dîner et soirée festive.",
   pioneer: "Pour les dirigeants : tout ce que comprend le laissez-passer Explorateur, plus la réception et le salon VIP, un souper privé avec le PDG et des rencontres individuelles.",
 };
-const DAYS: Record<DayId, string> = {
-  conference: "Jour 1 : conférence", hackathon: "Jour 2 : hackathon sur place", workshops: "Jour 2 : ateliers",
-  "conference-online": "Jour 1 : conférence en ligne", "hackathon-online": "Jour 2 : hackathon en ligne",
-};
-const venueFr = (id: CityId) => (cities[id].venueName ? cities[id].venue : `${cities[id].name} (lieu à confirmer)`);
 
 /** "Tarif lève-tôt jusqu’au 31 mars, puis 1 095 $ jusqu’au 31 mai, puis 1 295 $"; empty when the price stays. */
 export function priceNoteFr(tier: Tier, now = new Date()): string {
@@ -59,7 +47,7 @@ export function priceNoteFr(tier: Tier, now = new Date()): string {
 const KNOWN = new Map<string, string>([
   ...tiers.map(t => [t.name, `${passNameFr(t.pass)}, ${cities[t.city].name}`] as const),
   ...(Object.keys(cities) as CityId[]).flatMap(id => [[cities[id].dates, cityDates(id, "fr")], [cities[id].venue, venueFr(id)]] as const),
-  ...(Object.keys(days) as DayId[]).map(id => [days[id], DAYS[id]] as const),
+  ...(Object.keys(days) as DayId[]).map(id => [days[id], DAYS_FR[id]] as const),
 ].map(([en, fr]) => [en, frenchSpaces(fr)]));
 
 /** A text from the API in the page's language; dates such as "7 June 2027" too. Unknown text stays as it is. */
@@ -67,7 +55,7 @@ export function apiText(text: string, lang: Lang): string {
   if (lang === "en") return text;
   const known = KNOWN.get(text);
   if (known) return known;
-  return text.replace(/\b(\d{1,2}) ([A-Z][a-z]+)\b/g, (all, d, m) => (EN_MONTHS.includes(m) ? `${nth(Number(d))} ${MONTHS[EN_MONTHS.indexOf(m)]}` : all));
+  return text.replace(/\b(\d{1,2}) ([A-Z][a-z]+)\b/g, (all, d, m) => (EN_MONTHS.includes(m) ? `${nth(Number(d))} ${MONTHS_FR[EN_MONTHS.indexOf(m)]}` : all));
 }
 
 /** A tier as the page shows it, in the page's language. */

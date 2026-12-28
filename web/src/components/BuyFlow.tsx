@@ -188,7 +188,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     setBusy(true); setProblem("");
     try {
       if (apply) {
-        const r = await api<{ number: string }>("/register", { method: "POST", json: { tierId: d.tierId, _honey: honey, proof: d.proof, attendee: {
+        const r = await api<{ number: string }>("/register", { method: "POST", json: { tierId: d.tierId, _honey: honey, lang, proof: d.proof, attendee: {
           ...d.buyer, role: d.role, linkedin: linkOf(d), days: daysOf(d, tier!).map(x => x.id), evening: tier!.online ? "No" : d.evening, notes: d.notes } } });
         onSent(d, r.number);
         return;
