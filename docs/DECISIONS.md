@@ -54,6 +54,9 @@ Architect at EQ Bank, public-sector data architect (Invest in Canada), 5G and cl
 Ericsson, PwC, a bachelor's and master's in electrical and computer engineering, many published papers, the Frank
 Gehry dream and being a proud Canadian. No public Google Scholar profile was found, so the page links a Scholar
 search and ORCID 0000-0002-6281-9543 (the ID publication databases list for his papers).
+**Update (2026-12-28).** The founder biography was replaced with a supplied text. New facts in it: self-funded company,
+a 40-person team at Telesat, credit risk at EQ Bank, mining sites at Nutrien, about 25 peer-reviewed papers, teaching
+cloud computing at the University of Toronto, and working in English and French.
 
 ## D7. Cache busting at deploy time, not in the source (2026-11-07)
 
