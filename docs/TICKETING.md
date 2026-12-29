@@ -304,7 +304,7 @@ Compared with Luma: Luma Plus is US$59 a month with no platform fee (the free pl
 | Staff approve or reject one of these | no | `#summit-tickets` | yes |
 | Error in the API, or in a visitor's browser | no | `#website-errors`, once an hour per error | yes, every time |
 | The API stops answering | yes, from Google | no | no |
-| A deploy of staging or production ends | no | `#deployments` (a nightly rebuild only if it fails) | GitHub Actions |
+| A deploy of staging or production ends | no | `#deployments` (a nightly rebuild only if it fails); a production release with its release notes | GitHub Actions |
 
 On staging, everything except deploys goes to one channel, `#staging-alerts`.
 

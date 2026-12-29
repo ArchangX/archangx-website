@@ -22,7 +22,11 @@ cd web && npm run build && cd .. && python tools/check_site.py   # must report 0
 
 1. Commit on a `feature/...` branch and open a pull request into `staging`. The tests run on it.
 2. Merge it, and check the change on https://staging.archangx.com.
-3. Open a pull request from `staging` into `main` and merge it. The live site changes in a few minutes.
+3. Open a pull request from `staging` into `main`. Within a minute its description gets a **Release notes** section, drafted from
+   the titles of the pull requests in it. To write your own, edit the description and delete the "Drafted from" line; otherwise
+   the draft is redone when `staging` changes.
+4. Merge it. The live site changes in a few minutes, then `#deployments` in Slack gets the release notes. If the deploy failed, run
+   it again from the **Actions** tab (*Re-run failed jobs*): the notes are sent once it succeeds.
 
 Watch the run in the repo's **Actions** tab (*deploy-gcp*), or the Slack channel `#deployments`. If the tests fail, the live site was
 **not** changed. The version at the bottom right of every page tells which commit is live.

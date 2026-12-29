@@ -100,6 +100,10 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
   the staging site, then merge `staging` into `main`. Never push to `staging` or `main` directly.
 - Push to `main` = deploy to production (Google Cloud project `archangx-website`, live Stripe). Push to `staging` = deploy to
   staging (project `archangx-staging`, Stripe sandbox).
+- **Every pull request from `staging` into `main` has a `## Release notes` section** in its description: what changes for visitors,
+  buyers and the team, in plain words, one bullet each, then anything to do after the release. CI drafts it from the pull request
+  titles (`tools/release_notes.py`); replace that draft, marker line included. It is posted in Slack `#deployments` once the release is
+  live, so never put anything confidential in it (the repository is public too).
 - Roll back at once in the Firebase console (site) and with Cloud Run revisions (API), then revert the commit through the usual
   pull requests: `docs/OPERATIONS.md`.
 - Domain DNS is at Squarespace (`www` CNAME to `archangx-website.web.app`, bare domain A `199.36.158.100`); don't touch
