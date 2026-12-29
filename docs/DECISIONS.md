@@ -54,6 +54,9 @@ Architect at EQ Bank, public-sector data architect (Invest in Canada), 5G and cl
 Ericsson, PwC, a bachelor's and master's in electrical and computer engineering, many published papers, the Frank
 Gehry dream and being a proud Canadian. No public Google Scholar profile was found, so the page links a Scholar
 search and ORCID 0000-0002-6281-9543 (the ID publication databases list for his papers).
+**Update (2026-12-28).** The founder biography was replaced with a supplied text. New facts in it: self-funded company,
+a 40-person team at Telesat, credit risk at EQ Bank, mining sites at Nutrien, about 25 peer-reviewed papers, teaching
+cloud computing at the University of Toronto, and working in English and French.
 
 ## D7. Cache busting at deploy time, not in the source (2026-11-07)
 
@@ -247,6 +250,16 @@ A buyer on a French page gets Stripe's page in French and comes back to `/fr/`. 
 images and the admin page are still English. Values sent to the API stay in English, so staff lists are the same for all.
 Firebase's `trailingSlash: false` was removed: `/fr` must become `/fr/` for its relative links to work.
 **Revisit when.** Ticket emails are translated, or a third language is added.
+**Update (2026-12-28).** French wording follows Gabrielle's "French content (Version G_3)" of 28 December 2026. Fixed names: Gardien Uriel,
+Gardien Aurora, Sommet Metatron 2027, laissez-passer Découverte / Explorateur / Pionnier, tarif lève-tôt / régulier / final, PDG,
+opérateurs de satellites, salle d'exposition, dîner (lunch) and souper; Metatron Guardian and ArchAngX stay as they are. Prices are
+written `295 $`, without CA. Where the English page has changed since G_3 (for example "is designed to"), the French follows the page.
+Not taken from it: French page addresses, which need redirects; its bracketed placeholders and the texts for sections the site does not have; the
+student code ETUDIANT, until it exists in Stripe next to STUDENT; and the space before ? and ;, which Canadian French leaves out.
+**Update (2026-12-28, emails).** Someone who buys or applies on a French page gets every email about it in French, with the calendar file and
+a link to the French ticket page; so do the attendees they name. The language is kept on the order and on each ticket (`lang`), and the French
+names are shared by the API and the site in `api/src/french.ts`. For a ticket that staff create, they choose the language.
+Emails and Slack messages to the team, badges, share images, the admin page and the pass names in Stripe are still English.
 
 ## D22. Production on Google Cloud; GitHub Pages switched off (2026-12-23)
 
@@ -265,6 +278,8 @@ because GitHub's Free plan does not give private repositories the environments t
 **Decision.** An exception to D4: the live site loads Google Tag Manager, container `GTM-N34CSDGX`, once the visitor accepts in a
 banner (`web/src/components/CookieBanner.astro`). Accept and Decline look the same; "Cookie choices" in the footer changes the
 answer, and declining deletes the Google Analytics cookies. Consent mode allows statistics and denies advertising.
+The tag is the first thing in the `<head>` (`web/src/components/TagManager.astro`), but contacts Google only after consent, so Google's
+tag checkers find it only once "Accept" is clicked.
 **Why.** To know which pages are useful. Quebec's Law 25 expects tracking to be off until the visitor agrees.
 **Limits.** `PUBLIC_GTM_ID` is set for `main` only (`deploy-gcp.yml`), so staging and local builds have no banner. It never loads on
 `ticket.html`, `admin.html` or the "not found" page, nor on the address a buyer returns to from Stripe, which holds the order number:

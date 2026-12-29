@@ -188,7 +188,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
     setBusy(true); setProblem("");
     try {
       if (apply) {
-        const r = await api<{ number: string }>("/register", { method: "POST", json: { tierId: d.tierId, _honey: honey, proof: d.proof, attendee: {
+        const r = await api<{ number: string }>("/register", { method: "POST", json: { tierId: d.tierId, _honey: honey, lang, proof: d.proof, attendee: {
           ...d.buyer, role: d.role, linkedin: linkOf(d), days: daysOf(d, tier!).map(x => x.id), evening: tier!.online ? "No" : d.evening, notes: d.notes } } });
         onSent(d, r.number);
         return;
@@ -383,7 +383,7 @@ export default function BuyFlow({ tiers, city: start, tierId, cancelled, onClose
         <i style={{ width: `${((at + 1) / steps.length) * 100}%` }} /></div>
       <div className="buy-top">
         {at > 0 ? <button type="button" className="buy-back" disabled={busy} onClick={() => go(steps[at - 1])}>← {tr("Back")}</button> : <span />}
-        <span className="buy-brand">Metatron Summit 2027</span>
+        <span className="buy-brand">{tr("Metatron Summit 2027")}</span>
         <CloseButton />
       </div>
       <form ref={form} className="buy-body" noValidate onSubmit={e => { e.preventDefault(); if (busy) return; if (step === "review") void finish(); else next(); }}>
@@ -408,7 +408,7 @@ export function Thanks({ d, tier, number, onClose }: { d: Draft | null; tier: Ti
   return (
     <FullScreen label={heading} onClose={onClose}>
       <div className="buy-progress"><i style={{ width: "100%" }} /></div>
-      <div className="buy-top"><span /><span className="buy-brand">Metatron Summit 2027</span><CloseButton /></div>
+      <div className="buy-top"><span /><span className="buy-brand">{tr("Metatron Summit 2027")}</span><CloseButton /></div>
       <div className="buy-body">
         <div className="buy-step">
           <span className="buy-tick" aria-hidden="true">✓</span>

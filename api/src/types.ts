@@ -32,6 +32,8 @@ export interface Ticket {
   city: string;
   status: TicketStatus;
   source: "checkout" | "register" | "backfill" | "staff";
+  /** The language of this ticket's emails and calendar file, when it is not English: the buyer's or applicant's. */
+  lang?: "fr";
   orderId: string | null;
   buyerEmail: string | null;
   attendee: Attendee;
@@ -78,7 +80,7 @@ export interface Order {
   status: OrderStatus;
   buyer: { name: string; email: string; organization: string; phone?: string };
   attendees: Attendee[];
-  /** The language the buyer used on the site, when it is not English: the payment page and the way back follow it. */
+  /** The language the buyer used on the site, when it is not English: the payment page, the way back and the emails follow it. */
   lang?: "fr";
   stripeSessionId?: string | null;
   paymentIntentId?: string | null;

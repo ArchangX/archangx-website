@@ -1,0 +1,20 @@
+---
+// Google Tag Manager, the first thing in the <head> (Base.astro). It contacts Google only if the visitor has accepted
+// (decision D23): at once when they did so on an earlier page, or when CookieBanner.astro calls startStatistics().
+// Not on the address a buyer returns to from Stripe: it holds the order number until the page removes it.
+// Keep it short and in plain ASCII: <meta charset> comes after it and must be within the first 1024 bytes of the page.
+import { GTM_ID } from "../lib/statistics";
+---
+<script is:inline define:vars={{ id: GTM_ID }}>
+window.startStatistics = () => {
+  if (window.dataLayer || /[?&]order=/.test(location.search)) return;
+  window.dataLayer = [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+  dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+  document.head.append(s);
+};
+try { if (localStorage.getItem("statistics") === "yes") startStatistics(); } catch {}
+</script>

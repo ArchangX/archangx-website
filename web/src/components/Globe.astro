@@ -13,8 +13,6 @@ const half = (sweep: 0 | 1) => `M${orbit.cx - orbit.rx} ${orbit.cy}A${orbit.rx} 
 <div class="globe" role="img" aria-label={tr("Animation: the ArchAngX guardian satellite circling Earth and spotting fires")}>
   <svg width="560" height="560" viewBox="0 0 560 560" aria-hidden="true">
     {stars.map(s => <circle cx={s.x} cy={s.y} r={s.r.toFixed(1)} fill="#fff" opacity={s.o.toFixed(2)} />)}
-    <defs><linearGradient id="halo"><stop offset="0" stop-color="#f8a83a" stop-opacity="0" /><stop offset=".5" stop-color="#f8d07a" stop-opacity=".9" /><stop offset="1" stop-color="#f8a83a" stop-opacity="0" /></linearGradient></defs>
-    <ellipse cx="280" cy="103" rx="108" ry="24" fill="none" stroke="url(#halo)" stroke-width="4" stroke-dasharray="2 9" />
     <path d={half(1)} transform="rotate(-14 280 290)" fill="none" stroke="rgba(248,168,58,.35)" stroke-width="1.2" stroke-dasharray="3 6" />
   </svg>
   <div class="ball" aria-hidden="true"><div class="land">{dots.map(f => <span class="fire" style={`left:${f.x}px;top:${f.y}px;--d:${f.d.toFixed(1)}s`} />)}</div></div>

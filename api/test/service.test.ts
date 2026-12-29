@@ -614,6 +614,8 @@ describe("badges", () => {
     const r = await post(app, "/api/admin/tickets", { city: "toronto", badgeKind: "staff", sendEmail: true, attendee: { name: "Sam Staff", email: "sam@archangx.com" } }, "Bearer staff");
     expect(r.status).toBe(201);
     expect(mailer.sent.at(-1)!.subject).toContain("Your ticket");
+    await post(app, "/api/admin/tickets", { city: "montreal", badgeKind: "press", lang: "fr", sendEmail: true, attendee: { name: "Zoé Roy", email: "zoe@media.ca" } }, "Bearer staff");
+    expect(mailer.sent.at(-1)!.subject).toContain("Votre billet");
   });
 
   it("lists badges with a QR, marks them printed, and lists them again after a change", async () => {
@@ -748,5 +750,54 @@ describe("alerts and logs", () => {
     const alerts = new Alerts(conf("production"), l => lines.push(l), (async () => { throw new Error("no network"); }) as typeof fetch);
     await alerts.tickets("hello");
     expect(lines.join()).toContain("Slack message not sent: no network");
+  });
+});
+
+describe("French emails", () => {
+  const nb = "\u00a0", ENGLISH = /\b(Hello|Your|Ticket|Thank|Order|Pass|Name|Days|Questions\? Reply|Privacy|Summit|Explorer|Discovery|June|July|badge|please)\b/;
+  const buy = async (app: ReturnType<typeof createApp>, lang?: string, tierId = "pass-toronto") => {
+    const r = await post(app, "/api/checkout", { tierId, quantity: 1, buyer: { name: "Ada Lovelace", email: "ada@co.ca", organization: "Co", phone: "+1 514 555 0123" },
+      attendees: [person("guest@co.ca", { name: "Émile Roy", days: [] })], proof: "x", lang });
+    const { orderId } = (await r.json()) as { orderId: string };
+    await webhook(app, "checkout.session.completed", { id: "cs_" + orderId, payment_status: "paid", metadata: { orderId } });
+    return (await store.ticketsForOrder(orderId))[0]!;
+  };
+
+  it("follow the language the buyer used, up to the calendar file and the reminders", async () => {
+    const app = setup(FEB), t = await buy(app, "fr");
+    expect(t.lang).toBe("fr");
+    const [order, ticket] = mailer.sent;
+    expect(order!.subject).toBe(`Commande confirmée${nb}: Sommet Metatron 2027 (1 laissez-passer)`);
+    expect(order!.text).toContain(`Laissez-passer${nb}: 1 × Explorateur, Toronto`);
+    expect(order!.text).toContain(`Total payé${nb}: 5${nb}082,94${nb}$`);
+    expect(ticket!.subject).toBe(`Votre billet${nb}: Sommet Metatron 2027, Toronto (${t.number})`);
+    expect(ticket!.text).toContain("21 et 22 juin 2027");
+    expect(ticket!.text).toContain(`https://www.archangx.com/fr/ticket.html#${t.manageToken}`);
+    expect(ticket!.html).toContain('<html lang="fr-CA">');
+    const cal = ticket!.attachments![0]!.data.toString("utf8").replace(/\r\n /g, "");
+    expect(cal).toContain("SUMMARY:Sommet Metatron 2027\\, Toronto");
+    expect(cal).toContain("/fr/ticket.html#");
+
+    const run = async (at: string) => { clock = new Date(at); await post(app, "/api/tasks/reminders", {}, "Bearer scheduler"); return mailer.sent.at(-1)!; };
+    expect((await run("2027-06-02T12:00:00Z")).subject).toContain(`au plus tard le 7 juin 2027`);
+    expect((await run("2027-06-16T12:00:00Z")).subject).toContain(`Rappel${nb}: Sommet Metatron 2027, Toronto, 21 et 22 juin 2027`);
+    await post(app, `/api/admin/tickets/${t.id}/cancel`, { reason: "", refund: true }, "Bearer staff");
+    expect(mailer.sent.at(-1)!.subject).toContain(`Billet annulé${nb}:`);
+    for (const m of mailer.sent) expect([m.subject, m.text.replace(/https?:\S+/g, "")].join("\n")).not.toMatch(ENGLISH);
+  });
+
+  it("are used for reduced prices waiting for review, and for applications", async () => {
+    let app = setup(FEB);
+    await buy(app, "fr", "test-reduced");
+    expect(mailer.sent.at(-1)!.subject).toContain("veuillez ajouter vos renseignements");
+    app = setup(FEB);
+    await post(app, "/api/register", { tierId: "test-free", attendee: person("a@co.ca"), proof: "x", lang: "fr" });
+    expect(mailer.sent.at(-1)!.subject).toBe(`Demande reçue${nb}: Sommet Metatron 2027, Toronto`);
+  });
+
+  it("are not sent to anyone else", async () => {
+    const app = setup(FEB), t = await buy(app, "de");
+    expect(t).not.toHaveProperty("lang");
+    expect(mailer.sent.map(m => m.subject)).toEqual(["Order confirmed: Metatron Summit 2027 (1 pass)", `Your ticket: Metatron Summit 2027, Toronto (${t.number})`]);
   });
 });

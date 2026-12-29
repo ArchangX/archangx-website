@@ -5,6 +5,7 @@
 import { headerNav, footerNav } from "../data/nav";
 import { API_BASE, apiEnabled } from "../lib/api";
 import { GTM_ID } from "../lib/statistics";
+import TagManager from "../components/TagManager.astro";
 import CookieBanner from "../components/CookieBanner.astro";
 import { file, langDir, langOf } from "../i18n/lang";
 import { translator } from "../i18n/ui";
@@ -44,7 +45,7 @@ const otherHref = (lang === "fr" ? "../" : "fr/") + path;
 ---
 <!doctype html>
 <html lang={`${lang}-CA`}>
-<head>
+<head>{statistics && <TagManager />}
 <meta charset="utf-8">
 {fromRoot && <base href="/">}
 <meta name="viewport" content="width=device-width, initial-scale=1">
