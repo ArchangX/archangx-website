@@ -4,7 +4,7 @@ import Crumbs from "../../components/Crumbs.astro";
 import { apiEnabled } from "../../lib/api";
 import { GTM_ID } from "../../lib/statistics";
 // Says the same as ../privacy.astro: change both together, with the same date.
-const updated = GTM_ID ? "27&nbsp;décembre&nbsp;2026" : apiEnabled ? "23&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&nbsp;2026";
+const updated = apiEnabled ? "29&nbsp;décembre&nbsp;2026" : "24&nbsp;novembre&nbsp;2026";
 ---
 <Base title={"Politique de confidentialité — ArchAngX"} description={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels provenant de son site Web, des inscriptions aux événements, de la vente de billets et des formulaires LinkedIn, et comment exercer vos droits."} path="privacy.html" ogDescription={"Comment ArchAngX Corp. recueille, utilise, communique et protège les renseignements personnels, et comment exercer vos droits."}>
 <div class="wrap page-hero">
@@ -73,9 +73,11 @@ const updated = GTM_ID ? "27&nbsp;décembre&nbsp;2026" : apiEnabled ? "23&nbsp;d
       <a href="https://www.linkedin.com/legal/privacy-policy">politique de confidentialité de LinkedIn</a>.</p>
 
       <h3>Nous écrire</h3>
-      <p>Le formulaire de contact de ce site Web n’envoie rien : il ouvre un courriel prérempli dans votre propre application de
-      courriel. Lorsque vous nous écrivez, nous recevons votre adresse et votre message, et nous les utilisons pour vous répondre.
-      Notre courriel fonctionne sur Google Workspace.</p>
+      <p>Lorsque vous remplissez le formulaire de contact, de commandite ou de demande spéciale de ce site Web, notre système sur
+      Google Cloud nous envoie par courriel ce que vous y entrez : votre nom, votre courriel, votre organisation si vous
+      l’indiquez, vos choix et votre message. Le site Web n’en conserve aucune autre copie. Lorsque vous nous écrivez par courriel,
+      nous recevons votre adresse et votre message. Nous utilisons ces renseignements pour vous répondre. Notre courriel fonctionne
+      sur Google Workspace.</p>
 
       <h3>Accessibilité et besoins alimentaires</h3>
       <p>Ces renseignements peuvent révéler de l’information sur la santé ou la religion. Ne les donnez que si vous souhaitez que

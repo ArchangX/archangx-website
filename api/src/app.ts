@@ -9,13 +9,13 @@ import type { Config } from "./config.js";
 import { HttpError, type TicketService } from "./service.js";
 
 /** Small fixed-window limit per client IP for the public write endpoints. */
-function limiter(perMinute: number) {
+function limiter(max: number, ms = 60_000) {
   const hits = new Map<string, { n: number; until: number }>();
   return (ip: string) => {
     const t = Date.now();
     const h = hits.get(ip);
-    if (!h || t > h.until) { hits.set(ip, { n: 1, until: t + 60_000 }); if (hits.size > 10_000) hits.clear(); return true; }
-    return ++h.n <= perMinute;
+    if (!h || t > h.until) { hits.set(ip, { n: 1, until: t + ms }); if (hits.size > 10_000) hits.clear(); return true; }
+    return ++h.n <= max;
   };
 }
 
@@ -24,6 +24,8 @@ const clientIp = (c: Context) => (c.req.header("x-forwarded-for") ?? "").split("
 export function createApp(service: TicketService, verifier: Verifier, config: Config, alerts: Alerts) {
   const app = new Hono();
   const allow = limiter(20), allowReport = limiter(10);
+  // messages share the mailbox's daily limit with the tickets, so a flood of them must stop early
+  const allowMessage = limiter(5), allowMessages = limiter(60, 3_600_000);
 
   if (config.corsOrigins.length) {
     app.use("/api/*", cors({ origin: config.corsOrigins, allowHeaders: ["Content-Type", "Authorization"], allowMethods: ["GET", "POST", "PUT"] }));
@@ -64,6 +66,15 @@ export function createApp(service: TicketService, verifier: Verifier, config: Co
     const b = await body(c);
     if (b && typeof b === "object" && (b as Record<string, unknown>)._honey) return c.json({ number: "", status: "pending_review" }); // bots
     return c.json(await service.register(b), 201);
+  });
+
+  // the contact, sponsor and special request forms (web/src/components/MailForm.astro)
+  app.post("/api/contact", async c => {
+    if (!allowMessage(clientIp(c))) throw new HttpError(429, "Too many requests. Please wait a minute.");
+    const b = await body(c);
+    if (b && typeof b === "object" && (b as Record<string, unknown>)._honey) return c.json({ ok: true }); // bots
+    await service.contact(b, () => allowMessages("all"));
+    return c.json({ ok: true });
   });
 
   // errors in visitors' browsers, sent by the script in web/src/layouts/Base.astro

@@ -15,7 +15,7 @@ project `archangx-website`. GitHub Pages is switched off (decision D22). Tickets
 - `web/`: the website (Astro). `web/src/pages/<page>.astro` is one page each (URL `<page>.html`);
   `web/src/layouts/Base.astro` holds the `<head>`, header and footer of every page; `web/src/data/nav.ts` is the nav;
   `web/src/components/*.tsx` are the React islands (TicketPicker with BuyFlow, the step-by-step purchase; TicketView, AdminApp) and `RegisterDialog.astro` the
-  registration form shown only in a build without the API; `PassCard`, `Route`, `Faq`, `MailForm` (opens an email) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
+  registration form shown only in a build without the API; `PassCard`, `Route`, `Faq`, `MailForm` (emails the team through `/api/contact`, decision D24) and `Globe` are shared pieces. `web/src/twin/` is the 3D digital-twin preview on `digital-twin.html`, kept apart from the site's code
   (Three.js; partly copied from the digital-twin repository: read its README.md before changing it). `web/public/` is copied as is: `assets/style.css` (shared by every page), logos and icons in
   `assets/`, and `CNAME` and `.nojekyll` (left from GitHub Pages). Build output: `web/dist/` (not committed).
 - French: `web/src/pages/fr/<page>.astro` is the French twin of each page (URL `fr/<page>.html`; `admin` is English only, `404` has both languages on one page).
@@ -83,7 +83,7 @@ Node 22.23.4 or newer and Python 3. Local API + site together: `docs/TICKETING.m
   registration form of a build without the API (`RegisterDialog.astro`, not on the live site) POSTs to FormSubmit
   (`formsubmit.co`) and rejects personal email domains;
   payment happens on Stripe's own pages (a redirect, no Stripe script on ours); `admin.html` (staff only) uses
-  Firebase Auth. React islands are bundled and self-hosted. The contact form only opens a `mailto:` link.
+  Firebase Auth. React islands are bundled and self-hosted. The contact, sponsor and request forms go through our own API (D24).
 - Never commit Stripe keys, `.env` files or service account keys. Secrets live in Secret Manager; GitHub uses
   Workload Identity Federation (no key). Develop against a Stripe sandbox.
 - Biography content on `about.html` must come only from information Shahin has provided (decision D6). Don't

@@ -204,3 +204,17 @@ export function reviewRequest(siteUrl: string, tickets: Ticket[]): Rendered {
     html: layout(paid ? "Reduced price to check" : "New application", `<p>${esc(line)}</p>${table(rows)}${button(url, "Approve or reject")}`),
   };
 }
+
+export interface ContactMessage { topic: string; name: string; email: string; org: string; package: string; city: string; message: string; french: boolean }
+
+/** To the team: a message from a form on the website. */
+export function contactMessage(m: ContactMessage): Rendered {
+  const rows = ([["Topic", m.topic], ["Name", m.name], ["Email", m.email], ["Organisation", m.org], ["Package", m.package], ["City", m.city],
+    ["Page", m.french ? "French" : "English"]] as [string, string][]).filter(([, v]) => v);
+  return {
+    subject: `[${m.topic || "Message"}] ${[m.name, m.org].filter(Boolean).join(", ")}`,
+    text: `${textTable(rows)}\n\n${m.message}\n`,
+    html: `<!doctype html><html><body style="font:16px/1.6 system-ui,'Segoe UI',Arial,sans-serif;color:#0f1412">${table(rows)}` +
+      `<p style="white-space:pre-wrap">${esc(m.message)}</p></body></html>`,
+  };
+}

@@ -5,15 +5,18 @@ import { GoogleAuth } from "google-auth-library";
 import type { Config } from "../config.js";
 import { address, buildMime, type Message } from "./mime.js";
 
+/** `replyTo`: who gets the answer, when it is not contact@archangx.com. */
+export type Outgoing = Omit<Message, "from">;
+
 export interface Mailer {
-  send(m: Omit<Message, "from" | "replyTo">): Promise<void>;
+  send(m: Outgoing): Promise<void>;
 }
 
 /** Prints emails instead of sending them (local runs). Tests read `sent`. */
 export class LogMailer implements Mailer {
-  sent: Omit<Message, "from" | "replyTo">[] = [];
+  sent: Outgoing[] = [];
   constructor(private quiet = false) {}
-  async send(m: Omit<Message, "from" | "replyTo">) {
+  async send(m: Outgoing) {
     this.sent.push(m);
     if (!this.quiet) console.log(`[email] to ${m.to.join(", ")}${m.cc?.length ? ` cc ${m.cc.join(", ")}` : ""}: ${m.subject}\n${m.text}\n`);
   }
@@ -53,8 +56,8 @@ export class GmailMailer implements Mailer {
     return j.access_token;
   }
 
-  async send(m: Omit<Message, "from" | "replyTo">) {
-    const raw = buildMime({ ...m, from: address(this.config.mailFromName, this.config.mailFrom), replyTo: this.config.replyTo });
+  async send(m: Outgoing) {
+    const raw = buildMime({ ...m, from: address(this.config.mailFromName, this.config.mailFrom), replyTo: m.replyTo ?? this.config.replyTo });
     const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
       method: "POST",
       headers: { Authorization: `Bearer ${await this.accessToken()}`, "Content-Type": "application/json" },
@@ -68,7 +71,7 @@ export class GmailMailer implements Mailer {
 export class AllowlistMailer implements Mailer {
   constructor(private real: Mailer, private other: Mailer, private allowed: string[]) {}
   private ok = (email: string) => this.allowed.some(a => (a.startsWith("@") ? email.toLowerCase().endsWith(a) : email.toLowerCase() === a));
-  async send(m: Omit<Message, "from" | "replyTo">) {
+  async send(m: Outgoing) {
     const to = m.to.filter(this.ok), cc = m.cc?.filter(this.ok);
     if (to.length) await this.real.send({ ...m, to, cc: cc?.length ? cc : undefined, subject: `[TEST] ${m.subject}` });
     else await this.other.send(m);

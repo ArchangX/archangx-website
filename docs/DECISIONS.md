@@ -233,7 +233,7 @@ The checks for reviewed, deposit, free and online passes stay in the API, unused
 design files "Version G_3". New pages: `how-it-works`, `solutions`, `sponsor` and `tickets`. Every earlier page and address
 stays, in the same style and linked from the footer. The fonts are served from our own site, so D4 holds.
 **Differences from the design files.** Its placeholders are left out (photos, speakers, venues, the founder's note, PDF
-downloads). Forms open the visitor's email app, because there is no service behind them; the newsletter field is left out for the same reason. The city
+downloads). Forms open the visitor's email app, because there is no service behind them (changed by D24); the newsletter field is left out for the same reason. The city
 pass pages keep their addresses (`summit-2027-toronto.html`). Seat numbers come from `tiers.json`. Claims stay within D8.
 
 ## D21. The site in French, next to the English one (2026-12-22)
@@ -287,3 +287,15 @@ so purchases are not measured.
 **Trade-off.** Whoever can publish in the container can run scripts on the live site without a pull request: keep that access small.
 The privacy policy covers Google Analytics only, kept 14 months at most: any other tag needs a new policy text first.
 **Revisit when.** Advertising tags or purchase tracking are wanted.
+
+## D24. Forms send through our own API (2026-12-29)
+
+**Decision.** The contact, sponsor and special request forms no longer open the visitor's email app. They post to `/api/contact`,
+which emails contact@archangx.com through Gmail, with the visitor's address as Reply-To. The email address is required; personal ones
+are accepted.
+**Why.** Many visitors have no email app set up, and the API could already send email. A form service (Web3Forms, Formspree,
+FormSubmit) would give the messages to one more company and need an exception to D4.
+**Limits.** Nothing is stored: if Gmail refuses a message, the visitor is told to write to us and keeps their text. Spam: a hidden
+field, 5 messages a minute per visitor and 60 an hour in total per running copy of the API, because messages share Gmail's daily limit with the tickets.
+A build without the API cannot send, and says so.
+**Revisit when.** Spam gets through: add a CAPTCHA, which needs a new privacy text.

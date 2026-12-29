@@ -47,13 +47,14 @@ import { seats } from "../data/passes";
 <section class="block night" id="reserve">
   <div class="wrap idea">
     <div><span class="eyebrow">Step 2 of 4</span><h2>Reserve your package</h2><p>Our partnerships team replies within 2 business days with the agreement and invoice.</p></div>
-    <MailForm id="sponsor-form" subject="Sponsor" button="Send">
+    <MailForm id="sponsor-form" button="Send">
       <input type="hidden" name="topic" value="Sponsor Metatron Summit 2027">
-      <label>Company<input name="org" required autocomplete="organization"></label>
-      <label>Your name<input name="name" required autocomplete="name"></label>
+      <label>Company<input name="org" maxlength="160" required autocomplete="organization"></label>
+      <label>Your name<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label class="full">Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
       <label>Package<select name="package">{[...packages, ...oneOffs].map(p => <option selected={"best" in p && p.best}>{p.name}</option>)}</select></label>
       <label>City<select name="city"><option>Toronto</option><option>Montréal</option><option>Both cities</option></select></label>
-      <label class="full">Anything we should know (optional)<textarea name="notes"></textarea></label>
+      <label class="full">Anything we should know (optional)<textarea name="message" maxlength="5000"></textarea></label>
     </MailForm>
   </div>
 </section>
