@@ -38,6 +38,10 @@ random codes: a **manage token** (only in the emailed link, `ticket.html#…`, w
 edits their details) and a **check-in code** (in the QR code and printed under it; it means something only to the
 staff check-in page). The QR code holds no personal data.
 
+**Languages.** Our emails are in English, or in French for orders and applications made on a French page (`lang` on the order and the ticket;
+texts in `api/src/email/templates.ts`). For tickets that staff create, the form has the choice.
+A reason typed when rejecting or cancelling is sent as typed; `admin.html` marks the French tickets, and says so when it asks for the reason.
+
 **Receipts.** Stripe emails the buyer a receipt for every purchase, with the tax lines (Settings → Customer emails →
 *Successful payments* must be on), and our order confirmation links to it too. No invoices are created. Refunds
 produce Stripe's refund receipt.
@@ -258,7 +262,7 @@ cancel the ticket: that frees the seat. This tests staff sign-in, the database a
 
 | Task | Where |
 |---|---|
-| Speaker, staff, sponsor, press or volunteer ticket | `admin.html` → Tickets → *Add speaker or staff ticket*: city, badge type, name, email (any address), organization, job title; optionally email the ticket. Confirmed at once; takes a seat but is never refused for capacity |
+| Speaker, staff, sponsor, press or volunteer ticket | `admin.html` → Tickets → *Add speaker or staff ticket*: city, badge type, language of the emails, name, email (any address), organization, job title; optionally email the ticket. Confirmed at once; takes a seat but is never refused for capacity |
 | Change a badge type (e.g. a paying attendee who also speaks) | `admin.html` → Tickets → the *Badge* menu on the ticket's row |
 | Print badges in advance | After the badge deadline: `admin.html` → Badges → city → *Not printed yet* → paper (*Letter sheet, 6 badges of 4 × 3 in*, for ready-made perforated badge sheets, or *one per page* for a label printer) → *Print*. In the print dialog: scale 100%, headers and footers off. Then *Mark as printed*. A badge whose details change afterwards comes back on the *Not printed yet* list |
 | Print badges at the door | `admin.html` → Check-in → *Print each badge on check-in* (a 4 × 3 in label printer set as the default printer), or *Print badge* after a scan. Bookmark `admin.html#checkin` on the door laptop |

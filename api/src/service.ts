@@ -6,6 +6,7 @@ import { slackText, type Alerts } from "./alerts.js";
 import type { Config } from "./config.js";
 import type { Mailer } from "./email/mailer.js";
 import * as T from "./email/templates.js";
+import { nth, type Lang } from "./french.js";
 import { CHECKOUT_MINUTES, type Line, type Payments } from "./payments.js";
 import { coversTier, isCanadianUniversityEmail, promoRules, promoSaving, type Promo } from "./promos.js";
 import type { SheetLog } from "./sheets.js";
@@ -30,7 +31,10 @@ export function badgeDeadline(city: string): Date {
   const c = cities[city as keyof typeof cities];
   return new Date(new Date(c.start).getTime() - (event.badgeDeadlineDays ?? 14) * DAY_MS);
 }
-const longDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: event.timezone });
+const longDate = (d: Date, lang: Lang = "en") => d.toLocaleDateString(lang === "fr" ? "fr-CA" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: event.timezone })
+  .replace(/^1 /, lang === "fr" ? `${nth(1)} ` : "1 ");
+/** What to store on an order or a ticket: nothing for English. */
+const langOf = (v: unknown): { lang?: "fr" } => (v === "fr" ? { lang: "fr" } : {});
 
 /** The large first line of a badge. */
 export const badgeFirstLine = (a: Attendee) => (a.badgeName || a.name.split(/\s+/)[0] || "").trim();
@@ -150,7 +154,7 @@ export class TicketService {
       id: "ord_" + randomUUID().replace(/-/g, "").slice(0, 20), tierId: tier.id, quantity, status: "pending", buyer, attendees,
       items: [{ tierId: tier.id, quantity, product: price.product }], proof, promotionCode: promo?.code ?? null,
       offer: saved ? { name: `Group discount, ${percent}% off`, saved } : null,
-      ...(b.lang === "fr" ? { lang: "fr" as const } : {}),
+      ...langOf(b.lang),
       currency: price.currency, createdAt: ts, updatedAt: ts, expiresAt: new Date(Date.now() + CHECKOUT_MINUTES * 60_000).toISOString(),
     };
     if ((await this.d.store.createPendingOrder(order, id => getTier(id)!.capacity)) === "sold_out") {
@@ -225,7 +229,7 @@ export class TicketService {
       throw new HttpError(409, "You are already registered for this pass. Check your email for the confirmation.");
     }
     const created = await this.d.store.createTickets([this.newTicket(tier, attendee, {
-      source: "register", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency, detailsComplete: true, proof,
+      source: "register", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency, detailsComplete: true, proof, ...langOf(b.lang),
     })], tier.capacity);
     if (created === "sold_out") throw new HttpError(409, "Sorry, this pass is full. Please contact us to join the waitlist.");
     const t = created[0];
@@ -245,7 +249,7 @@ export class TicketService {
     return (await Promise.all(ids.map(id => this.d.store.findActiveTicket(id, email)))).some(Boolean);
   }
 
-  private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete" | "proof">): NewTicket {
+  private newTicket(tier: Tier, attendee: Attendee, rest: Pick<NewTicket, "source" | "orderId" | "buyerEmail" | "amountPaid" | "currency" | "detailsComplete" | "proof" | "lang">): NewTicket {
     return {
       ...rest, tierId: tier.id, city: tier.city, attendee, status: tier.review ? "pending_review" : "approved",
       manageToken: token(), checkinCode: checkinCode(), approvedAt: tier.review ? null : now(), checkedInAt: null, statusReason: null,
@@ -297,7 +301,7 @@ export class TicketService {
       const each = Math.floor(total / item.quantity), extra = total - each * item.quantity;
       return o.attendees.map((a, i) => this.newTicket(getTier(item.tierId)!, a, {
         source: "checkout", orderId: o.id, buyerEmail: o.buyer.email, amountPaid: each + (i === 0 ? extra : 0),
-        currency: o.currency, detailsComplete: !!a.days?.length, proof: o.proof ?? null,
+        currency: o.currency, detailsComplete: !!a.days?.length, proof: o.proof ?? null, ...langOf(o.lang),
       }));
     }));
     if (!res) return "unknown order";
@@ -532,7 +536,7 @@ export class TicketService {
     if (await this.hasTicket(tier.city, attendee.email)) throw new HttpError(409, `${attendee.email} already has a ticket for ${cities[tier.city].name}.`);
     const created = await this.d.store.createTickets([{
       ...this.newTicket(tier, attendee, { source: "staff", orderId: null, buyerEmail: null, amountPaid: 0, currency: event.currency,
-        detailsComplete: !!(attendee.organization && attendee.role) }),
+        detailsComplete: !!(attendee.organization && attendee.role), ...langOf(b.lang) }),
       status: "approved", approvedAt: now(), badgeKind: kind, badgePrintedAt: null, createdBy: by,
     }], Number.MAX_SAFE_INTEGER);
     if (created === "sold_out") throw new HttpError(409, "Could not create the ticket.");
@@ -642,7 +646,7 @@ export class TicketService {
         const toDeadline = (deadline.getTime() - at) / DAY_MS;
         const dk = toDeadline > 0 && toDeadline <= 2 ? "details-2" : toDeadline > 2 && toDeadline <= 7 ? "details-7" : null;
         if (dk && !t.emails.some(e => e.type === dk && e.ok)) {
-          await this.send(t, dk, T.detailsReminder(this.d.config.siteUrl, t, longDate(deadline)));
+          await this.send(t, dk, T.detailsReminder(this.d.config.siteUrl, t, longDate(deadline, t.lang)));
           sent++;
         }
       }

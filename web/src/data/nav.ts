@@ -5,7 +5,7 @@ export interface NavLink { href: string; label: string; fr: string }
 
 /** The last link stands on the right of the header. */
 export const headerNav: NavLink[] = [
-  { href: "how-it-works.html", label: "How it works", fr: "Comment ça marche" },
+  { href: "how-it-works.html", label: "How it works", fr: "Fonctionnement" },
   { href: "solutions.html", label: "Solutions", fr: "Solutions" },
   { href: "summit-2027.html", label: "Summit 2027", fr: "Sommet 2027" },
   { href: "sponsor.html", label: "Sponsor", fr: "Commandites" },
@@ -16,11 +16,11 @@ export const headerNav: NavLink[] = [
 /** Every page of the site, in columns: pages that are not in the header are found here. */
 export const footerNav: { title: string; fr: string; links: NavLink[] }[] = [
   { title: "Platform", fr: "Plateforme", links: [
-    { href: "how-it-works.html", label: "How it works", fr: "Comment ça marche" },
+    { href: "how-it-works.html", label: "How it works", fr: "Fonctionnement" },
     { href: "solutions.html", label: "Solutions", fr: "Solutions" },
     { href: "guardian.html", label: "Metatron Guardian", fr: "Metatron Guardian" },
-    { href: "wildfire.html", label: "Guardian Uriel", fr: "Guardian Uriel" },
-    { href: "guardian-aurora.html", label: "Guardian Aurora", fr: "Guardian Aurora" },
+    { href: "wildfire.html", label: "Guardian Uriel", fr: "Gardien Uriel" },
+    { href: "guardian-aurora.html", label: "Guardian Aurora", fr: "Gardien Aurora" },
     { href: "technology-stack.html", label: "Technology stack", fr: "Pile technologique" },
     { href: "digital-twin.html", label: "Digital twin", fr: "Jumeau numérique" },
   ] },
