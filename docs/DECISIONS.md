@@ -268,6 +268,8 @@ because GitHub's Free plan does not give private repositories the environments t
 **Decision.** An exception to D4: the live site loads Google Tag Manager, container `GTM-N34CSDGX`, once the visitor accepts in a
 banner (`web/src/components/CookieBanner.astro`). Accept and Decline look the same; "Cookie choices" in the footer changes the
 answer, and declining deletes the Google Analytics cookies. Consent mode allows statistics and denies advertising.
+The tag is the first thing in the `<head>` (`web/src/components/TagManager.astro`), but contacts Google only after consent, so Google's
+tag checkers find it only once "Accept" is clicked.
 **Why.** To know which pages are useful. Quebec's Law 25 expects tracking to be off until the visitor agrees.
 **Limits.** `PUBLIC_GTM_ID` is set for `main` only (`deploy-gcp.yml`), so staging and local builds have no banner. It never loads on
 `ticket.html`, `admin.html` or the "not found" page, nor on the address a buyer returns to from Stripe, which holds the order number:

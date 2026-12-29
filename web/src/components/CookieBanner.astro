@@ -1,8 +1,8 @@
 ---
-// Asks before any statistics: nothing is loaded from Google until the visitor accepts (decision D23). The choice is
+// Asks before any statistics: nothing is loaded from Google until the visitor accepts (decision D23). The tag itself is
+// in TagManager.astro, first in the <head>, and is started from here when the visitor accepts. The choice is
 // kept in this browser (localStorage); "Cookie choices" in the footer opens the question again.
 // Not on pages that search engines may not index either: a ticket's address holds its secret link.
-import { GTM_ID } from "../lib/statistics";
 import { langOf } from "../i18n/lang";
 import { translator } from "../i18n/ui";
 const tr = translator(langOf(Astro.url));
@@ -11,23 +11,11 @@ const tr = translator(langOf(Astro.url));
   <p><b id="cookies-title">{tr("May we count your visit?")}</b> {tr("With your consent, we use Google Analytics cookies to see which pages are useful. No advertising. The site works the same if you decline.")} <a href="privacy.html">{tr("Privacy")}</a></p>
   <div class="actions"><button class="btn ghost" type="button" data-cookies="no">{tr("Decline")}</button><button class="btn ghost" type="button" data-cookies="yes">{tr("Accept")}</button></div>
 </div>
-<script is:inline define:vars={{ id: GTM_ID }}>
+<script is:inline>
 (() => {
   const KEY = "statistics", box = document.getElementById("cookies");
-  let choice = null, loaded = false;
+  let choice = null;
   try { choice = localStorage.getItem(KEY); } catch { /* storage is off: asked on each page */ }
-  function load() {
-    // back from paying, the address holds the order number until the page removes it: not for Google
-    if (loaded || /[?&]order=/.test(location.search)) return;
-    loaded = true;
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
-    gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
-    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-    const s = document.createElement("script");
-    s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
-    document.head.append(s);
-  }
   // Google Analytics cookies are set on the domain and on its parents
   function forget() {
     const parts = location.hostname.split(".");
@@ -39,14 +27,13 @@ const tr = translator(langOf(Astro.url));
   function choose(yes) {
     try { localStorage.setItem(KEY, yes ? "yes" : "no"); } catch { /* not kept */ }
     box.hidden = true;
-    if (yes) return load();
+    if (yes) return window.startStatistics();
     forget();
-    if (loaded) location.reload(); // the only way to stop a script that already runs
+    if (window.dataLayer) location.reload(); // the only way to stop a script that already runs
   }
   box.querySelectorAll("[data-cookies]").forEach(b => b.addEventListener("click", () => choose(b.dataset.cookies === "yes")));
   document.querySelector("[data-cookie-choices]").addEventListener("click", () => { box.hidden = false; box.focus(); });
-  if (choice === "yes") load();
-  else {
+  if (choice !== "yes") { // "yes": already started in the <head>
     forget(); // also what Google's script may have written again while the page was reloading
     if (choice !== "no") box.hidden = false;
   }
