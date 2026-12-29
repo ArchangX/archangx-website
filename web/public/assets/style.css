@@ -98,7 +98,7 @@ header.site .lang { display: grid; place-items: center; min-width: 44px; height:
                     font: 600 12.5px/1 var(--sans); letter-spacing: .12em; text-decoration: none; }
 header.site .lang:hover { border-color: var(--flame-2); }
 /* smaller laptops: a tighter bar, so that the French links and "Get your pass" fit next to the name */
-@media (min-width: 1241px) and (max-width: 1480px) {
+@media (min-width: 1161px) and (max-width: 1480px) {
   .bar { gap: 22px; padding-inline: clamp(20px, 3vw, 44px); }
   .brand { letter-spacing: .2em; }
   nav.main { gap: 20px; }
@@ -106,7 +106,14 @@ header.site .lang:hover { border-color: var(--flame-2); }
   header.site .pass { padding: 0 14px; letter-spacing: .06em; }
   header.site .lang { margin-left: 0; }
 }
-@media (max-width: 1240px) {
+@media (min-width: 1481px) and (max-width: 1640px) { .bar:lang(fr) nav.main { gap: 20px; } .bar:lang(fr) nav.main a { letter-spacing: .08em; } }
+/* French is longer: the emblem alone while "Get your pass" shows, as on phones */
+@media (min-width: 1161px) and (max-width: 1320px) {
+  .bar:lang(fr) { gap: 18px; }
+  .bar:lang(fr) nav.main { gap: 16px; }
+  header.site.past .brand:lang(fr) { gap: 0; font-size: 0; }
+}
+@media (max-width: 1160px) {
   :root { --bar: 72px; }
   .bar { gap: 14px; }
   header.site .lang { margin-left: 0; }
