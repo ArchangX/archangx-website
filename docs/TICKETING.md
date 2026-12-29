@@ -184,6 +184,21 @@ Change a secret: `gcloud secrets versions add stripe-secret-key --data-file=-`, 
 
 Gmail sends up to 2,000 messages a day per Workspace user, enough for the Summit.
 
+### Who receives contact@ and tickets@ (Google Workspace admin)
+The same four team members get both, since 29 December 2026. These are two separate lists: when someone joins or leaves, change both.
+
+| Address | What it is | Change who receives it (admin.google.com) |
+|---|---|---|
+| contact@archangx.com | a Google Group, *ArchangX Contact*; anyone may write to it, only members can read it | Directory → Groups → ArchangX Contact → Members |
+| tickets@archangx.com | an alias of the mailbox that sends the tickets (`MAIL_USER`), plus a rule that also delivers to the others | Apps → Google Workspace → Gmail → Default routing → the rule for `tickets@archangx.com` → Edit → *Also deliver to* |
+
+- Don't turn tickets@ into a group or remove the alias: the API sends the ticket emails from it.
+- The rule must stay on *non-recognized and recognized addresses*; with the other option it never runs, because the alias is a
+  recognized address.
+- Members see personal details (applications, messages from the forms), so keep both lists to people who need them.
+- Buyers who reply to a ticket email write to contact@ (`MAIL_REPLY_TO`).
+- Check after a change: write to both from an address outside the company. Missing mail: Email Log Search in the admin console.
+
 ## 4. Stripe for the API (in addition to §2)
 
 - **API key** (Developers → API keys). Staging: the sandbox secret key is fine. Production: a **restricted key** with

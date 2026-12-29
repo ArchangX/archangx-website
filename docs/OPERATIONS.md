@@ -50,6 +50,7 @@ the traffic back to the *latest* revision once the fix is deployed: until then, 
 | "Site Not Found" from Firebase | Firebase does not see our DNS records, or its cache kept the error | check the records (DEPLOYMENT.md section 2), then run Actions → deploy-gcp → **Run workflow** on `main` |
 | "There isn't a GitHub Pages site here" | the visitor's network still has the DNS records from before 23 December 2026 | it passes within a day; on Windows, `ipconfig /flushdns` as administrator, then restart the browser |
 | Something fails on the ticket pages | an error in the API or the page | Error Reporting and the logs: [TICKETING.md](TICKETING.md), section 8 |
+| Someone does not get mail sent to contact@ or tickets@ | not in the group, or not in the routing rule | [TICKETING.md](TICKETING.md) section 3, "Who receives contact@ and tickets@" |
 | Email stopped working | MX/TXT records changed | restore the Google Workspace records (DEPLOYMENT.md section 2) |
 
 ## Tickets

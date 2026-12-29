@@ -62,7 +62,8 @@ taken with the user" and remove it here.
 5. **Venues** for Toronto and Montréal. When known, set `venue`, `venueName` and `streetAddress` in `tiers.json`.
 6. For the design: photos, speakers and the founder's note.
 7. French: a French speaker reads the pages, and the privacy policy is checked legally in French.
-8. **contact@archangx.com** is the only address on the site and gets the alerts and the messages from the forms: who reads it?
+8. **Who reads contact@: decided 29 December 2026.** Four team members get everything sent to contact@archangx.com (alerts, applications,
+   messages from the forms) and tickets@archangx.com. How it is set up, and how to change it: TICKETING.md §3, "Who receives".
 
 **Search engines (SEO.md)**
 9. Which goal comes first: Summit tickets (recommended), investors and partners, or being known for space data centres?
