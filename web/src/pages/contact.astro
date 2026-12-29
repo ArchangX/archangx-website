@@ -20,11 +20,12 @@ const topics = [
   <div class="wrap idea">
     <fieldset class="topics"><legend class="eyebrow">1 · Your topic</legend>
       {topics.map(([name, text], i) => <label><input type="radio" name="topic" form="contact-form" value={name} checked={i === 0}><span><b>{name}</b><small>{text}</small></span></label>)}</fieldset>
-    <MailForm id="contact-form" subject="Message" button="Open in my email app">
+    <MailForm id="contact-form" button="Send message">
       <span class="eyebrow">2 · Your message</span>
-      <label>Name<input name="name" required autocomplete="name"></label>
-      <label>Organisation<input name="org" autocomplete="organization"></label>
-      <label class="full">Message<textarea name="message" required></textarea></label>
+      <label>Name<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+      <label class="full">Organisation<input name="org" maxlength="160" autocomplete="organization"></label>
+      <label class="full">Message<textarea name="message" maxlength="5000" required></textarea></label>
     </MailForm>
   </div>
 </section>

@@ -51,13 +51,14 @@ const oneOffs = oneOffsEn.map((o, i) => ({ ...o, ...oneOffsFr[i] }));
 <section class="block night" id="reserve">
   <div class="wrap idea">
     <div><span class="eyebrow">Étape 2 sur 4</span><h2>Réservez votre forfait</h2><p>Notre équipe des partenariats vous répondra dans un délai de 2 jours ouvrables avec l’entente et la facture.</p></div>
-    <MailForm id="sponsor-form" subject="Commandite" button="Envoyer">
+    <MailForm id="sponsor-form" button="Envoyer">
       <input type="hidden" name="topic" value="Commandite du Sommet Metatron 2027">
-      <label>Entreprise<input name="org" required autocomplete="organization"></label>
-      <label>Votre nom<input name="name" required autocomplete="name"></label>
+      <label>Entreprise<input name="org" maxlength="160" required autocomplete="organization"></label>
+      <label>Votre nom<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label class="full">Courriel<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
       <label>Forfait<select name="package">{[...packages, ...oneOffs].map(p => <option selected={"best" in p && p.best}>{p.name}</option>)}</select></label>
       <label>Ville<select name="city"><option>Toronto</option><option>Montréal</option><option>Les deux villes</option></select></label>
-      <label class="full">Autre chose à nous dire (facultatif)<textarea name="notes"></textarea></label>
+      <label class="full">Autre chose à nous dire (facultatif)<textarea name="message" maxlength="5000"></textarea></label>
     </MailForm>
   </div>
 </section>

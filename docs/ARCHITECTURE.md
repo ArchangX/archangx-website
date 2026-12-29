@@ -108,7 +108,7 @@ docs/                      this documentation
 | Layout and nav (`web/src/layouts/Base.astro`, `web/src/data/nav.ts`) | Head, header and footer of every page | edit once, push |
 | Tickets API (`api/`) and tiers (`api/src/tiers.json`) | Sales rules, tickets, emails, check-in | [TICKETING.md](TICKETING.md) |
 | Stylesheet (`web/public/assets/style.css`) | Look and layout of every page | edit, push |
-| Contact form (`contact.html`) | Composes an email in the visitor's own mail app (`mailto:`); nothing is sent or stored by the site | inline script on the page |
+| Contact, sponsor and special request forms | Sent to our API (`POST /api/contact`), which emails contact@archangx.com; nothing is stored | `web/src/components/MailForm.astro`, `contact()` in `api/src/service.ts` |
 | Link checker (`tools/check_site.py`) | Blocks a deploy with a broken link or missing file | Python, no dependencies |
 | Asset fingerprinting (`tools/fingerprint_assets.sh`) | Gives changed CSS and images new URLs, so browsers never show stale styles | Bash, runs in CI only |
 | GitHub Actions workflow | Test, build and publish on every push to `staging` or `main` | `.github/workflows/deploy-gcp.yml` |
@@ -122,7 +122,7 @@ docs/                      this documentation
   Identity Federation (no stored key). Details: [TICKETING.md](TICKETING.md).
 - On the public pages: no external fonts or trackers. Visit statistics (Google Tag Manager) load on the live site only, only after
   the visitor accepts, and never on the ticket or admin pages (decision D23).
-- The contact form never transmits data; it opens the visitor's own email app with a pre-filled message.
+- The contact, sponsor and request forms go to our own API, which emails them to the team and keeps no copy (decision D24).
 - Buying a pass sends the buyer's and attendees' details to our API, and payment happens on Stripe's own page.
 - The former registration form (`RegisterDialog.astro`), which posts to FormSubmit (formsubmit.co), appears only in a build
   without the API (`PUBLIC_API_BASE` empty). It is not on the live site.

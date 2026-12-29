@@ -26,11 +26,12 @@ const label = { toronto: "YYZ · Édition phare", montreal: "YUL · Étudiants e
 <section class="block" id="requests">
   <div class="wrap idea">
     <div><span class="eyebrow">Demandes spéciales</span><h2>Un besoin que les laissez-passer ne couvrent pas?</h2><p>Presse et médias, conférenciers, besoins d’accessibilité ou toute autre demande : écrivez-nous et notre équipe vous répondra dans un délai de 2 jours ouvrables.</p></div>
-    <MailForm id="request-form" subject="Demande pour le Sommet" button="Envoyer ma demande">
-      <label>Nom complet<input name="name" required autocomplete="name"></label>
-      <label>Organisation ou média<input name="org" autocomplete="organization"></label>
+    <MailForm id="request-form" button="Envoyer ma demande">
+      <label>Nom complet<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label>Courriel<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+      <label class="full">Organisation ou média<input name="org" maxlength="160" autocomplete="organization"></label>
       <label class="full">Ma demande concerne<select name="topic"><option>Presse et médias</option><option>Prise de parole</option><option>Accessibilité</option><option value="Demande pour le Sommet">Autre</option></select></label>
-      <label class="full">Précisez votre demande<textarea name="message" required></textarea></label>
+      <label class="full">Précisez votre demande<textarea name="message" maxlength="5000" required></textarea></label>
     </MailForm>
   </div>
 </section>

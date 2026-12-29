@@ -298,6 +298,7 @@ Compared with Luma: Luma Plus is US$59 a month with no platform fee (the free pl
 
 | What happens | Email to contact@archangx.com | Slack | Log |
 |---|---|---|---|
+| Message from the contact, sponsor or request form | yes; Reply answers the visitor | only if it could not be sent | yes, without its content |
 | New application (investor, online student) | yes | `#summit-tickets` | yes |
 | Purchase at a reduced price | yes, to check it | `#summit-tickets` | yes |
 | Purchase at the normal price | no | `#summit-tickets` | yes |

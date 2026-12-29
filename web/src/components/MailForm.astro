@@ -1,25 +1,41 @@
 ---
-// A form that opens a pre-filled email in the visitor's own email app: nothing is sent to or stored by this site.
-// Every named field goes into the email under its label; the field named "topic" starts the subject.
+// A form that our API emails to contact@archangx.com (POST /api/contact, decision D24); the visitor stays on the page.
+// Fields the API knows: topic, name, email, org, package, city, message. If sending fails, what was typed stays in the form.
 import { langOf } from "../i18n/lang";
-import { translator } from "../i18n/ui";
-const tr = translator(langOf(Astro.url));
-interface Props { id: string; subject: string; button: string }
-const { id, subject, button } = Astro.props;
+import { errorFr, translator } from "../i18n/ui";
+const lang = langOf(Astro.url), tr = translator(lang);
+interface Props { id: string; button: string }
+const { id, button } = Astro.props;
+// what the script says: the API's messages, by their English text
+const texts = {
+  sending: tr("Sending…"), sent: tr("Thank you! We received your message and will reply by email."),
+  failed: tr("Sorry, it could not be sent. Please email contact@archangx.com instead."),
+  errors: Object.fromEntries(["Please enter your name.", "Please enter a valid email address.", "Please enter a message.", "Too many requests. Please wait a minute.",
+    "We could not reach the server. Check your connection and try again."].map(m => [m, lang === "fr" ? errorFr(m) ?? m : m])),
+};
 ---
-<form class="contact pairs" id={id} data-mail={subject}>
+<form class="contact pairs" id={id} method="post" data-mail={JSON.stringify(texts)} data-lang={lang}>
   <slot />
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn" type="submit">{button}</button>
-  <p class="muted small">{tr("This opens a pre-filled email in your own email app; nothing is sent or stored by this website. Or write to")} <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>
+  <p class="form-msg" role="status"></p>
+  <p class="muted small">{tr("We use your details only to answer you. See the")} <a href="privacy.html">{tr("privacy policy")}</a>. {tr("Or write to")} <a href="mailto:contact@archangx.com">contact@archangx.com</a>.</p>
 </form>
 <script>
-document.querySelectorAll<HTMLFormElement>("form[data-mail]").forEach(f => f.addEventListener("submit", e => {
-  e.preventDefault();
-  const v = (n: string) => String(new FormData(f).get(n) ?? "").trim();
-  const lines = [...f.querySelectorAll<HTMLInputElement>("label [name]")].filter(i => i.type !== "radio" && i.value.trim())
-    .map(i => i instanceof HTMLTextAreaElement ? `\n${i.value.trim()}` : `${i.closest("label")!.firstChild!.textContent!.trim()}: ${i.value.trim()}`);
-  const who = [v("name"), v("org")].filter(Boolean).join(", ");
-  const subject = `[${v("topic") || f.dataset.mail}]${who ? ` ${who}` : ""}`;
-  location.href = `mailto:contact@archangx.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-}));
+import { api, ApiError } from "../lib/api";
+document.querySelectorAll<HTMLFormElement>("form[data-mail]").forEach(f => {
+  const texts = JSON.parse(f.dataset.mail!), msg = f.querySelector<HTMLElement>(".form-msg")!, btn = f.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  const say = (text: string, ok: boolean) => { msg.textContent = text; msg.className = `form-msg ${ok ? "ok" : "err"}`; };
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    btn.disabled = true; say(texts.sending, true);
+    try {
+      await api("/contact", { method: "POST", json: { ...Object.fromEntries(new FormData(f)), lang: f.dataset.lang } });
+      f.reset(); say(texts.sent, true);
+    } catch (err) {
+      say((err instanceof ApiError && texts.errors[err.message]) || texts.failed, false);
+    } finally { btn.disabled = false; }
+  });
+});
 </script>

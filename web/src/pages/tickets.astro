@@ -25,11 +25,12 @@ const label = { toronto: "YYZ · Flagship", montreal: "YUL · Students & researc
 <section class="block" id="requests">
   <div class="wrap idea">
     <div><span class="eyebrow">Special requests</span><h2>Something the passes don’t cover?</h2><p>Press and media, speakers, accessibility needs or anything else: tell us and our team replies within 2 business days.</p></div>
-    <MailForm id="request-form" subject="Summit request" button="Send my request">
-      <label>Full name<input name="name" required autocomplete="name"></label>
-      <label>Organisation or outlet<input name="org" autocomplete="organization"></label>
+    <MailForm id="request-form" button="Send my request">
+      <label>Full name<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+      <label class="full">Organisation or outlet<input name="org" maxlength="160" autocomplete="organization"></label>
       <label class="full">My request is about<select name="topic"><option>Press and media</option><option>Speaking</option><option>Accessibility</option><option value="Summit request">Something else</option></select></label>
-      <label class="full">Tell us more<textarea name="message" required></textarea></label>
+      <label class="full">Tell us more<textarea name="message" maxlength="5000" required></textarea></label>
     </MailForm>
   </div>
 </section>
