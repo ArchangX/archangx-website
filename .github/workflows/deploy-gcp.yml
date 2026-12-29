@@ -46,6 +46,26 @@ jobs:
             exit 1
           fi
 
+  release-notes:
+    # a pull request from staging into main: drafts its release notes, unless someone wrote them
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    continue-on-error: true # never blocks a release
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draft the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 tools/release_notes.py draft "$NUMBER" > "$RUNNER_TEMP/body.md"
+          [ ! -s "$RUNNER_TEMP/body.md" ] || gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F body=@"$RUNNER_TEMP/body.md" --silent
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -179,10 +199,14 @@ jobs:
       ((github.ref == 'refs/heads/staging' && vars.STAGING == 'on') ||
        (github.ref == 'refs/heads/main' && vars.HOSTING == 'firebase'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the release notes
     steps:
       - uses: actions/checkout@v4
       - name: Tell the Slack deployments channel
         env:
+          GH_TOKEN: ${{ github.token }}
           SLACK_DEPLOYMENTS_WEBHOOK: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
           WHERE: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
           SITE: ${{ github.ref == 'refs/heads/main' && 'https://www.archangx.com' || 'https://staging.archangx.com' }}
