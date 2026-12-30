@@ -46,6 +46,26 @@ jobs:
             exit 1
           fi
 
+  release-notes:
+    # a pull request from staging into main: drafts its release notes, unless someone wrote them
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    continue-on-error: true # never blocks a release
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draft the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 tools/release_notes.py draft "$NUMBER" > "$RUNNER_TEMP/body.md"
+          [ ! -s "$RUNNER_TEMP/body.md" ] || gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F body=@"$RUNNER_TEMP/body.md" --silent
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -164,11 +184,20 @@ jobs:
           PROJECT: ${{ vars.GCP_PROJECT_ID }}
           PAGES_ONLY: ${{ vars.PAGES_ONLY }}
         run: |
-          curl -fsS --retry 5 --retry-all-errors -o /dev/null "https://$PROJECT.web.app/summit-2027.html"
+          # Firebase says "release complete" a few seconds before the new version is served everywhere: try for a minute.
+          # shows <text> <address> [curl option]: a new ?check= each time, so that no cached copy answers
+          shows() {
+            for i in {1..13}; do
+              [ "$i" = 1 ] || sleep 5
+              if curl -fsS -m 10 $3 "$2?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i" | grep -i "$1" > /dev/null; then return 0; fi
+              echo "Not yet (try $i): $2"
+            done
+            return 1
+          }
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            curl -fsSI "https://$PROJECT.web.app/assets/logo.png" | grep -i '^x-robots-tag: noindex' || { echo "::error::The test site is visible to search engines."; exit 1; }
+            shows '^x-robots-tag: noindex' "https://$PROJECT.web.app/assets/logo.png" -I || { echo "::error::The test site is visible to search engines."; exit 1; }
           fi
-          curl -fsS "https://$PROJECT.web.app/summit-2027.html" | grep -q "v$VERSION<" || { echo "::error::The site does not show version $VERSION."; exit 1; }
+          shows "v$VERSION<" "https://$PROJECT.web.app/summit-2027.html" || { echo "::error::The site does not show version $VERSION."; exit 1; }
           [ "$PAGES_ONLY" = on ] || curl -fsS --retry 5 --retry-all-errors "https://$PROJECT.web.app/api/health"
 
   notify:
@@ -179,10 +208,14 @@ jobs:
       ((github.ref == 'refs/heads/staging' && vars.STAGING == 'on') ||
        (github.ref == 'refs/heads/main' && vars.HOSTING == 'firebase'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the release notes
     steps:
       - uses: actions/checkout@v4
       - name: Tell the Slack deployments channel
         env:
+          GH_TOKEN: ${{ github.token }}
           SLACK_DEPLOYMENTS_WEBHOOK: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
           WHERE: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }}
           SITE: ${{ github.ref == 'refs/heads/main' && 'https://www.archangx.com' || 'https://staging.archangx.com' }}

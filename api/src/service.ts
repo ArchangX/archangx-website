@@ -660,6 +660,27 @@ export class TicketService {
     return { sent };
   }
 
+  // ---- messages from the website ---------------------------------------------------------------------------
+
+  /** Emails a message to the team; "Reply" answers the visitor. Nothing is stored, so a failure must reach the visitor. */
+  async contact(body: unknown, allowed: () => boolean = () => true): Promise<void> {
+    const b = (body ?? {}) as Record<string, unknown>;
+    const m: T.ContactMessage = { topic: str(b.topic, 100), name: str(b.name, 120), email: str(b.email, 254), org: str(b.org, 160),
+      package: str(b.package, 100), city: str(b.city, 60), message: str(b.message, 5000), french: b.lang === "fr" };
+    if (!m.name) throw new HttpError(400, "Please enter your name.");
+    // no lists of addresses: this one goes into Reply-To
+    if (!isEmail(m.email) || /[,;:<>()"\\]/.test(m.email)) throw new HttpError(400, "Please enter a valid email address.");
+    if (!m.message && !m.package) throw new HttpError(400, "Please enter a message.");
+    if (!allowed()) throw new HttpError(429, "Your message could not be sent. Please email contact@archangx.com instead.");
+    const r = T.contactMessage(m);
+    try {
+      await this.d.mailer.send({ to: this.team(event.contactEmail), replyTo: m.email, subject: r.subject, text: r.text, html: r.html });
+    } catch (e) {
+      throw new HttpError(502, "Your message could not be sent. Please email contact@archangx.com instead.", e);
+    }
+    this.d.alerts.info("contact message sent");
+  }
+
   // ---- email ---------------------------------------------------------------------------------------------
 
   private async send(t: Ticket, type: string, r: T.Rendered, extra: Partial<Parameters<Mailer["send"]>[0]> = {}) {
@@ -702,13 +723,22 @@ export class TicketService {
       `${slackText(`${t.attendee.name}, ${t.attendee.organization}`)} · ${t.number}${refunded ? ` · ${T.money(refunded, t.currency)} refunded` : ""}`);
   }
 
+  /**
+   * Who gets an email to the team. contact@ is a group, and Gmail keeps what a member sends to their own group out of that
+   * member's inbox: the person whose mailbox sends our emails (MAIL_USER) must be addressed directly too.
+   */
+  private team(address: string): string[] {
+    const { mailUser, mailFrom } = this.d.config;
+    return mailUser === mailFrom || mailUser === address ? [address] : [address, mailUser];
+  }
+
   /** Emails the team that tickets wait for a review: one email per application or order. */
   private async askForReview(tickets: Ticket[]) {
     if (!this.d.config.reviewEmail) return;
     const r = T.reviewRequest(this.d.config.siteUrl, tickets);
     const test = this.d.config.environment === "production" ? "" : `[${this.d.config.environment}] `;
     try {
-      await this.d.mailer.send({ to: [this.d.config.reviewEmail], subject: test + r.subject, text: r.text, html: r.html });
+      await this.d.mailer.send({ to: this.team(this.d.config.reviewEmail), subject: test + r.subject, text: r.text, html: r.html });
     } catch (e) {
       await this.d.alerts.error("The team was not emailed about an application", e, { ticket: tickets[0].number });
     }

@@ -801,3 +801,65 @@ describe("French emails", () => {
     expect(mailer.sent.map(m => m.subject)).toEqual(["Order confirmed: Metatron Summit 2027 (1 pass)", `Your ticket: Metatron Summit 2027, Toronto (${t.number})`]);
   });
 });
+
+describe("messages from the website", () => {
+  const message = { topic: "Press", name: "Zoé Roy", email: "zoe@gmail.com", org: "Le Média", message: "Hello <b>there</b>\nSecond line", lang: "fr" };
+
+  it("emails the team, and a reply goes to the visitor", async () => {
+    const r = await post(setup(DEC), "/api/contact", message);
+    expect([r.status, await r.json()]).toEqual([200, { ok: true }]);
+    expect(mailer.sent).toHaveLength(1);
+    const m = mailer.sent[0];
+    expect(m).toMatchObject({ to: ["contact@archangx.com"], replyTo: "zoe@gmail.com", subject: "[Press] Zoé Roy, Le Média" });
+    expect(m.text).toContain("Email: zoe@gmail.com");
+    expect(m.text).toContain("Hello <b>there</b>\nSecond line");
+    expect(m.html).toContain("&lt;b&gt;there");
+    expect(JSON.stringify(logs)).not.toContain("zoe"); // no personal details in the log
+  });
+
+  it("also addresses the mailbox that sends, or Gmail keeps the message out of its inbox", async () => {
+    const env = { ...ENV, MAIL_USER: "ops@archangx.com", REVIEW_EMAIL: "contact@archangx.com" };
+    const app = setup(FEB, loadConfig(env)), both = ["contact@archangx.com", "ops@archangx.com"];
+    await post(app, "/api/contact", message);
+    expect(mailer.sent.map(m => m.to)).toEqual([both]);
+    await post(app, "/api/register", { tierId: "test-free", proof: "Orbit Fund", attendee: person("vc@fund.example") });
+    expect(mailer.sent.slice(1).map(m => m.to)).toEqual([["vc@fund.example"], both]); // the applicant's own email is unchanged
+    await post(setup(FEB, loadConfig({ ...env, MAIL_USER: "contact@archangx.com" })), "/api/contact", message);
+    expect(mailer.sent[0].to).toEqual(["contact@archangx.com"]); // never twice
+  });
+
+  it("refuses a missing name, email or message; a sponsor may leave the notes empty", async () => {
+    for (const bad of [{ name: " " }, { email: "" }, { email: "zoe@media" }, { email: "a,b@media.ca" }, { message: "" }]) {
+      expect((await post(setup(DEC), "/api/contact", { ...message, ...bad })).status).toBe(400);
+      expect(mailer.sent).toHaveLength(0);
+    }
+    expect((await post(setup(DEC), "/api/contact", { ...message, message: "", package: "Gold", city: "Toronto" })).status).toBe(200);
+    expect(mailer.sent[0].text).toContain("Package: Gold");
+  });
+
+  it("keeps line breaks out of the email's headers", async () => {
+    await post(setup(DEC), "/api/contact", { ...message, name: "Zoe\r\nBcc: x@evil.example", org: "" });
+    expect(buildMime({ ...mailer.sent[0], from: "a@archangx.com" }).split("\r\n\r\n")[0]).not.toMatch(/^Bcc:/m);
+  });
+
+  it("drops bots, and stops a flood from one visitor or from many", async () => {
+    let app = setup(DEC);
+    expect((await post(app, "/api/contact", { ...message, _honey: "x" })).status).toBe(200);
+    expect(mailer.sent).toHaveLength(0);
+    for (let i = 0; i < 4; i++) expect((await post(app, "/api/contact", message)).status).toBe(200);
+    expect((await post(app, "/api/contact", message)).status).toBe(429);
+    app = setup(DEC);
+    const from = (ip: string) => app.request("/api/contact", { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify(message) });
+    for (let i = 0; i < 60; i++) expect((await from(`10.0.0.${i}`)).status).toBe(200);
+    expect((await from("10.0.1.1")).status).toBe(429);
+    expect(mailer.sent).toHaveLength(60);
+  });
+
+  it("tells the visitor and the team when the email fails", async () => {
+    const app = setup(DEC);
+    mailer.send = async () => { throw new Error("Gmail send 500"); };
+    const r = await post(app, "/api/contact", message);
+    expect([r.status, await r.json()]).toEqual([502, { error: "Your message could not be sent. Please email contact@archangx.com instead." }]);
+    expect(logs.some(l => l.severity === "ERROR")).toBe(true);
+  });
+});
