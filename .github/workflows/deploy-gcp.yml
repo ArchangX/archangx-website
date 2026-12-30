@@ -184,11 +184,20 @@ jobs:
           PROJECT: ${{ vars.GCP_PROJECT_ID }}
           PAGES_ONLY: ${{ vars.PAGES_ONLY }}
         run: |
-          curl -fsS --retry 5 --retry-all-errors -o /dev/null "https://$PROJECT.web.app/summit-2027.html"
+          # Firebase says "release complete" a few seconds before the new version is served everywhere: try for a minute.
+          # shows <text> <address> [curl option]: a new ?check= each time, so that no cached copy answers
+          shows() {
+            for i in {1..13}; do
+              [ "$i" = 1 ] || sleep 5
+              if curl -fsS -m 10 $3 "$2?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i" | grep -i "$1" > /dev/null; then return 0; fi
+              echo "Not yet (try $i): $2"
+            done
+            return 1
+          }
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            curl -fsSI "https://$PROJECT.web.app/assets/logo.png" | grep -i '^x-robots-tag: noindex' || { echo "::error::The test site is visible to search engines."; exit 1; }
+            shows '^x-robots-tag: noindex' "https://$PROJECT.web.app/assets/logo.png" -I || { echo "::error::The test site is visible to search engines."; exit 1; }
           fi
-          curl -fsS "https://$PROJECT.web.app/summit-2027.html" | grep -q "v$VERSION<" || { echo "::error::The site does not show version $VERSION."; exit 1; }
+          shows "v$VERSION<" "https://$PROJECT.web.app/summit-2027.html" || { echo "::error::The site does not show version $VERSION."; exit 1; }
           [ "$PAGES_ONLY" = on ] || curl -fsS --retry 5 --retry-all-errors "https://$PROJECT.web.app/api/health"
 
   notify:
