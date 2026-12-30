@@ -196,6 +196,8 @@ The same four team members get both, since 29 December 2026. These are two separ
 - The rule must stay on *non-recognized and recognized addresses*; with the other option it never runs, because the alias is a
   recognized address.
 - Members see personal details (applications, messages from the forms), so keep both lists to people who need them.
+- The API's own emails to contact@ also go directly to `MAIL_USER`: Gmail keeps what a member sends to their own group out of that
+  member's inbox, and these are sent from that mailbox (`team()` in `api/src/service.ts`).
 - Buyers who reply to a ticket email write to contact@ (`MAIL_REPLY_TO`).
 - Check after a change: write to both from an address outside the company. Missing mail: Email Log Search in the admin console.
 
