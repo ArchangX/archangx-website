@@ -674,7 +674,7 @@ export class TicketService {
     if (!allowed()) throw new HttpError(429, "Your message could not be sent. Please email contact@archangx.com instead.");
     const r = T.contactMessage(m);
     try {
-      await this.d.mailer.send({ to: [event.contactEmail], replyTo: m.email, subject: r.subject, text: r.text, html: r.html });
+      await this.d.mailer.send({ to: this.team(event.contactEmail), replyTo: m.email, subject: r.subject, text: r.text, html: r.html });
     } catch (e) {
       throw new HttpError(502, "Your message could not be sent. Please email contact@archangx.com instead.", e);
     }
@@ -723,13 +723,22 @@ export class TicketService {
       `${slackText(`${t.attendee.name}, ${t.attendee.organization}`)} · ${t.number}${refunded ? ` · ${T.money(refunded, t.currency)} refunded` : ""}`);
   }
 
+  /**
+   * Who gets an email to the team. contact@ is a group, and Gmail keeps what a member sends to their own group out of that
+   * member's inbox: the person whose mailbox sends our emails (MAIL_USER) must be addressed directly too.
+   */
+  private team(address: string): string[] {
+    const { mailUser, mailFrom } = this.d.config;
+    return mailUser === mailFrom || mailUser === address ? [address] : [address, mailUser];
+  }
+
   /** Emails the team that tickets wait for a review: one email per application or order. */
   private async askForReview(tickets: Ticket[]) {
     if (!this.d.config.reviewEmail) return;
     const r = T.reviewRequest(this.d.config.siteUrl, tickets);
     const test = this.d.config.environment === "production" ? "" : `[${this.d.config.environment}] `;
     try {
-      await this.d.mailer.send({ to: [this.d.config.reviewEmail], subject: test + r.subject, text: r.text, html: r.html });
+      await this.d.mailer.send({ to: this.team(this.d.config.reviewEmail), subject: test + r.subject, text: r.text, html: r.html });
     } catch (e) {
       await this.d.alerts.error("The team was not emailed about an application", e, { ticket: tickets[0].number });
     }

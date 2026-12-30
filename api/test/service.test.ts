@@ -817,6 +817,17 @@ describe("messages from the website", () => {
     expect(JSON.stringify(logs)).not.toContain("zoe"); // no personal details in the log
   });
 
+  it("also addresses the mailbox that sends, or Gmail keeps the message out of its inbox", async () => {
+    const env = { ...ENV, MAIL_USER: "ops@archangx.com", REVIEW_EMAIL: "contact@archangx.com" };
+    const app = setup(FEB, loadConfig(env)), both = ["contact@archangx.com", "ops@archangx.com"];
+    await post(app, "/api/contact", message);
+    expect(mailer.sent.map(m => m.to)).toEqual([both]);
+    await post(app, "/api/register", { tierId: "test-free", proof: "Orbit Fund", attendee: person("vc@fund.example") });
+    expect(mailer.sent.slice(1).map(m => m.to)).toEqual([["vc@fund.example"], both]); // the applicant's own email is unchanged
+    await post(setup(FEB, loadConfig({ ...env, MAIL_USER: "contact@archangx.com" })), "/api/contact", message);
+    expect(mailer.sent[0].to).toEqual(["contact@archangx.com"]); // never twice
+  });
+
   it("refuses a missing name, email or message; a sponsor may leave the notes empty", async () => {
     for (const bad of [{ name: " " }, { email: "" }, { email: "zoe@media" }, { email: "a,b@media.ca" }, { message: "" }]) {
       expect((await post(setup(DEC), "/api/contact", { ...message, ...bad })).status).toBe(400);
