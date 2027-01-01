@@ -133,7 +133,6 @@ header.site .lang:hover { border-color: var(--flame-2); }
 /* heroes: full-bleed backdrop drawn behind the .wrap-sized hero */
 .page-hero { position: relative; isolation: isolate; display: grid; align-content: end; gap: 22px;
              padding-block: calc(var(--bar) + clamp(56px, 7vw, 88px)) clamp(56px, 7vw, 88px); }
-.page-hero.tall { min-height: min(820px, 92vh); }
 .page-hero::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
   background: linear-gradient(0deg, rgba(11, 17, 14, .92), rgba(11, 17, 14, .35) 55%, rgba(11, 17, 14, .15)), var(--glow, var(--aurora)), #121a16; }
 .page-hero.ember { --glow: var(--ember); } .page-hero.gold { --glow: var(--gold-glow); } .page-hero.plain { --glow: none; }
