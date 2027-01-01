@@ -68,6 +68,56 @@ Details: [architecture](docs/ARCHITECTURE.md), [tickets, Google Cloud and logs](
 - Build and check links: `cd web && npm run build`, then `python tools/check_site.py`
 - Tickets API tests: `cd api && npm ci && npm test`
 
+## Run locally for debugging
+Needs Node 22.23.4 or newer, and Python 3 for the link checker. No Stripe, Google Cloud or email account is needed: the API
+runs in **demo mode**, with data in memory, a fake checkout page, and emails printed in its terminal.
+
+**Only the pages** (no ticket sales; a registration form instead): `cd web`, `npm ci`, `npm run dev`, then open
+http://localhost:4321.
+
+**The site with the tickets API**: two terminals, both starting at the root of the repository.
+
+1. The API, on http://localhost:8080:
+   ```bash
+   cd api
+   npm ci
+   cp .env.example .env     # first time only; never commit .env
+   npm run dev
+   ```
+   Before 5 January 2027, set `NOW=2027-01-06` in `api/.env` to see passes on sale. It should print `LOCAL DEMO MODE`;
+   http://localhost:8080/api/health answers `{"ok":true,"version":"dev"}`.
+2. The site, on http://localhost:4321. In PowerShell:
+   ```powershell
+   cd web
+   npm ci
+   $env:PUBLIC_API_BASE="http://localhost:8080/api"; $env:PUBLIC_DEV_ADMIN_TOKEN="local-demo"
+   $env:BUILD_DATE="2027-01-06"     # only if you set NOW: use the same date
+   npm run dev
+   ```
+   In bash: `PUBLIC_API_BASE=http://localhost:8080/api PUBLIC_DEV_ADMIN_TOKEN=local-demo BUILD_DATE=2027-01-06 npm run dev`
+
+Then try http://localhost:4321/summit-2027.html (buy a pass; promo code `PARTNER10`), the ticket link printed in the API
+terminal, and http://localhost:4321/admin.html (staff page, no sign-in). Both servers reload when you save a file;
+restarting the API erases its orders and tickets.
+
+**Breakpoints**
+- Site: the browser's developer tools (F12), *Sources*. Code at the top of an `.astro` file runs in the terminal, not in
+  the browser: use `console.log` there.
+- API: in `api/`, run this instead of `npm run dev`, then open `chrome://inspect` in Chrome, or use *Debug: Attach to Node
+  Process* in VS Code:
+  ```bash
+  node --inspect --env-file-if-exists=.env --watch --import tsx src/server.ts
+  ```
+
+**If it does not start**
+- `EACCES` or `EADDRINUSE`: another program uses the port (on Windows, often IIS). For example, to use 8090 and 4331: in
+  `api/.env` set `PORT=8090`, `API_URL=http://localhost:8090`, and `SITE_URL` and `CORS_ORIGINS` to `http://localhost:4331`;
+  set `PUBLIC_API_BASE` to `http://localhost:8090/api`, and start the site with `npm run dev -- --port 4331`.
+- Calls to the API fail in the browser: `CORS_ORIGINS` must be exactly the address of the site, port included.
+
+With a real Stripe sandbox: [docs/TICKETING.md](docs/TICKETING.md), "Local development". Checks to run before a push:
+[docs/HANDOFF.md](docs/HANDOFF.md), "Checks before any push".
+
 ## CI/CD
 GitHub Actions. Branches move **feature → `staging` → `main`, always by pull request**; a pull request into `main` is
 accepted only from `staging`.
